@@ -1,0 +1,269 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Helpers
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(key) {
+      return key is string && key.size() == 10 && key.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'studentName', 'grade', 'dailyTarget', 'streak', 'lastStudyDate',
+        'xp', 'voiceSpeed', 'reminderTime', 'notificationsEnabled', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'studentName', 'grade', 'dailyTarget', 'streak', 'lastStudyDate',
+        'xp', 'voiceSpeed', 'reminderTime', 'notificationsEnabled', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid == request.auth.uid &&
+      data.uid == userId &&
+      data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 80 &&
+      data.grade is string && data.grade.size() >= 1 && data.grade.size() <= 20 &&
+      data.dailyTarget is int && data.dailyTarget >= 5 && data.dailyTarget <= 100 &&
+      data.streak is int && data.streak >= 0 && data.streak <= 3650 &&
+      data.lastStudyDate is string && data.lastStudyDate.size() <= 16 &&
+      data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+      data.voiceSpeed is number && data.voiceSpeed >= 0.5 && data.voiceSpeed <= 2.0 &&
+      data.reminderTime is string && data.reminderTime.size() <= 16 &&
+      data.notificationsEnabled is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidLessonProgress(data, userId, lessonId) {
+      return data.keys().hasAll([
+        'uid', 'lessonId', 'subjectId', 'completed', 'mcqBest', 'practicalBest',
+        'speakingBest', 'readingBest', 'attemptsCount', 'masteryPercent', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'lessonId', 'subjectId', 'completed', 'mcqBest', 'practicalBest',
+        'speakingBest', 'readingBest', 'attemptsCount', 'masteryPercent', 'updatedAt'
+      ]) &&
+      data.uid == request.auth.uid &&
+      data.uid == userId &&
+      data.lessonId == lessonId &&
+      data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 64 &&
+      data.completed is bool &&
+      data.mcqBest is int && data.mcqBest >= 0 && data.mcqBest <= 100 &&
+      data.practicalBest is int && data.practicalBest >= 0 && data.practicalBest <= 100 &&
+      data.speakingBest is int && data.speakingBest >= 0 && data.speakingBest <= 100 &&
+      data.readingBest is int && data.readingBest >= 0 && data.readingBest <= 100 &&
+      data.attemptsCount is int && data.attemptsCount >= 0 && data.attemptsCount <= 100000 &&
+      data.masteryPercent is int && data.masteryPercent >= 0 && data.masteryPercent <= 100 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidDailyStat(data, userId, dateKey) {
+      return data.keys().hasAll([
+        'uid', 'dateKey', 'questionsAnswered', 'correctCount', 'targetMet', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'dateKey', 'questionsAnswered', 'correctCount', 'targetMet', 'updatedAt'
+      ]) &&
+      data.uid == request.auth.uid &&
+      data.uid == userId &&
+      data.dateKey == dateKey &&
+      isValidDateKey(data.dateKey) &&
+      data.questionsAnswered is int && data.questionsAnswered >= 0 && data.questionsAnswered <= 5000 &&
+      data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 5000 &&
+      data.targetMet is bool &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidWeakTopic(data, userId, topicId) {
+      return data.keys().hasAll([
+        'uid', 'topicId', 'subjectId', 'lessonId', 'topicTitle', 'lastMistakeQuestion',
+        'lastExplanationSi', 'wrongCount', 'correctStreak', 'resolved', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'topicId', 'subjectId', 'lessonId', 'topicTitle', 'lastMistakeQuestion',
+        'lastExplanationSi', 'wrongCount', 'correctStreak', 'resolved', 'updatedAt'
+      ]) &&
+      data.uid == request.auth.uid &&
+      data.uid == userId &&
+      data.topicId == topicId &&
+      data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 64 &&
+      data.lessonId is string && data.lessonId.size() >= 1 && data.lessonId.size() <= 128 &&
+      data.topicTitle is string && data.topicTitle.size() >= 1 && data.topicTitle.size() <= 160 &&
+      data.lastMistakeQuestion is string && data.lastMistakeQuestion.size() <= 600 &&
+      data.lastExplanationSi is string && data.lastExplanationSi.size() <= 2000 &&
+      data.wrongCount is int && data.wrongCount >= 0 && data.wrongCount <= 10000 &&
+      data.correctStreak is int && data.correctStreak >= 0 && data.correctStreak <= 10000 &&
+      data.resolved is bool &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidCustomLesson(data, userId, lessonId) {
+      return data.keys().hasAll([
+        'uid', 'lessonId', 'subjectId', 'term', 'unitNumber', 'title', 'titleSi',
+        'overview', 'overviewSi', 'fileName', 'imageCount', 'readingPassage',
+        'speakingPrompt', 'contentPayload', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'lessonId', 'subjectId', 'term', 'unitNumber', 'title', 'titleSi',
+        'overview', 'overviewSi', 'fileName', 'imageCount', 'readingPassage',
+        'speakingPrompt', 'contentPayload', 'createdAt'
+      ]) &&
+      data.uid == request.auth.uid &&
+      data.uid == userId &&
+      data.lessonId == lessonId &&
+      data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 64 &&
+      data.term is string && data.term.size() <= 20 &&
+      data.unitNumber is int && data.unitNumber >= 1 && data.unitNumber <= 40 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+      data.titleSi is string && data.titleSi.size() <= 240 &&
+      data.overview is string && data.overview.size() <= 2000 &&
+      data.overviewSi is string && data.overviewSi.size() <= 3000 &&
+      data.fileName is string && data.fileName.size() <= 180 &&
+      data.imageCount is int && data.imageCount >= 0 && data.imageCount <= 20 &&
+      data.readingPassage is string && data.readingPassage.size() <= 4000 &&
+      data.speakingPrompt is string && data.speakingPrompt.size() <= 1200 &&
+      data.contentPayload is map &&
+      data.contentPayload.keys().size() <= 10 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidGameScore(data, userId, gameId) {
+      return data.keys().hasAll(['uid', 'gameId', 'bestScore', 'gamesPlayed', 'updatedAt']) &&
+      data.keys().hasOnly(['uid', 'gameId', 'bestScore', 'gamesPlayed', 'updatedAt']) &&
+      data.uid == request.auth.uid &&
+      data.uid == userId &&
+      data.gameId == gameId &&
+      data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 1000000 &&
+      data.gamesPlayed is int && data.gamesPlayed >= 0 && data.gamesPlayed <= 100000 &&
+      data.updatedAt is timestamp;
+    }
+
+    // Student Profile (Owner-isolated PII & settings)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'studentName', 'grade', 'dailyTarget', 'streak', 'lastStudyDate',
+          'xp', 'voiceSpeed', 'reminderTime', 'notificationsEnabled', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      // Lesson Progress Subcollection
+      match /progress/{lessonId} {
+        allow get: if isValidId(userId) && isValidId(lessonId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(lessonId) && isOwner(userId)
+          && isValidLessonProgress(incoming(), userId, lessonId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(lessonId) && isOwner(userId)
+          && isValidLessonProgress(incoming(), userId, lessonId)
+          && incoming().uid == existing().uid
+          && incoming().lessonId == existing().lessonId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'subjectId', 'completed', 'mcqBest', 'practicalBest', 'speakingBest',
+            'readingBest', 'attemptsCount', 'masteryPercent', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      // Daily Stats Subcollection
+      match /dailyStats/{dateKey} {
+        allow get: if isValidId(userId) && isValidDateKey(dateKey) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidDateKey(dateKey) && isOwner(userId)
+          && isValidDailyStat(incoming(), userId, dateKey)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidDateKey(dateKey) && isOwner(userId)
+          && isValidDailyStat(incoming(), userId, dateKey)
+          && incoming().uid == existing().uid
+          && incoming().dateKey == existing().dateKey
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'questionsAnswered', 'correctCount', 'targetMet', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      // Adaptive Weak Topics Subcollection
+      match /weakTopics/{topicId} {
+        allow get: if isValidId(userId) && isValidId(topicId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(topicId) && isOwner(userId)
+          && isValidWeakTopic(incoming(), userId, topicId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(topicId) && isOwner(userId)
+          && isValidWeakTopic(incoming(), userId, topicId)
+          && incoming().uid == existing().uid
+          && incoming().topicId == existing().topicId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'subjectId', 'lessonId', 'topicTitle', 'lastMistakeQuestion',
+            'lastExplanationSi', 'wrongCount', 'correctStreak', 'resolved', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(topicId) && isOwner(userId);
+      }
+
+      // Custom Lessons Extracted from Uploaded Textbooks
+      match /customLessons/{lessonId} {
+        allow get: if isValidId(userId) && isValidId(lessonId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(lessonId) && isOwner(userId)
+          && isValidCustomLesson(incoming(), userId, lessonId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(lessonId) && isOwner(userId);
+      }
+
+      // Memory Game Scores Subcollection
+      match /gameScores/{gameId} {
+        allow get: if isValidId(userId) && isValidId(gameId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(gameId) && isOwner(userId)
+          && isValidGameScore(incoming(), userId, gameId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(gameId) && isOwner(userId)
+          && isValidGameScore(incoming(), userId, gameId)
+          && incoming().uid == existing().uid
+          && incoming().gameId == existing().gameId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'bestScore', 'gamesPlayed', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+    }
+  }
+}

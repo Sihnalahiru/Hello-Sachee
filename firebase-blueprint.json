@@ -1,0 +1,138 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile and daily study settings for Hello Sachee.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "grade": { "type": "string", "maxLength": 20 },
+        "dailyTarget": { "type": "integer" },
+        "streak": { "type": "integer" },
+        "lastStudyDate": { "type": "string", "maxLength": 16 },
+        "xp": { "type": "integer" },
+        "voiceSpeed": { "type": "number" },
+        "reminderTime": { "type": "string", "maxLength": 16 },
+        "notificationsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "studentName", "grade", "dailyTarget", "streak", "lastStudyDate", "xp", "voiceSpeed", "reminderTime", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Per-lesson mastery across MCQ, practical, reading, and speaking.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lessonId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 64 },
+        "completed": { "type": "boolean" },
+        "mcqBest": { "type": "integer" },
+        "practicalBest": { "type": "integer" },
+        "speakingBest": { "type": "integer" },
+        "readingBest": { "type": "integer" },
+        "attemptsCount": { "type": "integer" },
+        "masteryPercent": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "lessonId", "subjectId", "completed", "mcqBest", "practicalBest", "speakingBest", "readingBest", "attemptsCount", "masteryPercent", "updatedAt"]
+    },
+    "DailyStat": {
+      "title": "DailyStat",
+      "description": "Daily question count and target completion record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "questionsAnswered": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "targetMet": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "dateKey", "questionsAnswered", "correctCount", "targetMet", "updatedAt"]
+    },
+    "WeakTopic": {
+      "title": "WeakTopic",
+      "description": "Adaptive tracker for mistakes needing Sinhala+English re-explanation and retry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "topicId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 64 },
+        "lessonId": { "type": "string", "maxLength": 128 },
+        "topicTitle": { "type": "string", "maxLength": 160 },
+        "lastMistakeQuestion": { "type": "string", "maxLength": 600 },
+        "lastExplanationSi": { "type": "string", "maxLength": 2000 },
+        "wrongCount": { "type": "integer" },
+        "correctStreak": { "type": "integer" },
+        "resolved": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "topicId", "subjectId", "lessonId", "topicTitle", "lastMistakeQuestion", "lastExplanationSi", "wrongCount", "correctStreak", "resolved", "updatedAt"]
+    },
+    "CustomLesson": {
+      "title": "CustomLesson",
+      "description": "Structured lesson extracted from uploaded textbook PDF or photos (page images stored in IndexedDB).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lessonId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 64 },
+        "term": { "type": "string", "maxLength": 20 },
+        "unitNumber": { "type": "integer" },
+        "title": { "type": "string", "maxLength": 180 },
+        "titleSi": { "type": "string", "maxLength": 240 },
+        "overview": { "type": "string", "maxLength": 2000 },
+        "overviewSi": { "type": "string", "maxLength": 3000 },
+        "fileName": { "type": "string", "maxLength": 180 },
+        "imageCount": { "type": "integer" },
+        "readingPassage": { "type": "string", "maxLength": 4000 },
+        "speakingPrompt": { "type": "string", "maxLength": 1200 },
+        "contentPayload": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "lessonId", "subjectId", "term", "unitNumber", "title", "titleSi", "overview", "overviewSi", "fileName", "imageCount", "readingPassage", "speakingPrompt", "contentPayload", "createdAt"]
+    },
+    "GameScore": {
+      "title": "GameScore",
+      "description": "Best score records for memorization games.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gameId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bestScore": { "type": "integer" },
+        "gamesPlayed": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "gameId", "bestScore", "gamesPlayed", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profile and settings owned by userId."
+    },
+    "/users/{userId}/progress/{lessonId}": {
+      "schema": { "$ref": "#/entities/LessonProgress" },
+      "description": "Per-lesson mastery records for Sachee."
+    },
+    "/users/{userId}/dailyStats/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyStat" },
+      "description": "Daily question target completion records."
+    },
+    "/users/{userId}/weakTopics/{topicId}": {
+      "schema": { "$ref": "#/entities/WeakTopic" },
+      "description": "Adaptive weak topic tracker with Sinhala explanations."
+    },
+    "/users/{userId}/customLessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/CustomLesson" },
+      "description": "Lessons extracted from uploaded Grade 8 textbook PDFs."
+    },
+    "/users/{userId}/gameScores/{gameId}": {
+      "schema": { "$ref": "#/entities/GameScore" },
+      "description": "Best scores for Match Pairs, Flashcards, and Rapid Recall games."
+    }
+  }
+}

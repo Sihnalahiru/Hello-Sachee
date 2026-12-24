@@ -1,0 +1,6 @@
+{
+  "name": "Hello Sachee",
+  "description": "Grade 8 Sri Lankan syllabus PWA study companion with Sinhala and English mix native voice tutoring, textbook PDF uploads, daily question targets, speaking and reading evaluation, and memory games.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
