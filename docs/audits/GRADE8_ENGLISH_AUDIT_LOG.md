@@ -413,3 +413,13 @@
 - WB p039 provides a personal-letter writing frame, while p027 is a note-writing task; their large writing areas are intentional response spaces, not blank-page defects.
 - Cumulative visual sample coverage: 79 distinct images (28 PB and 51 WB). The total increases by 15 from Batch 36; this remains a representative sample, not a complete visual audit.
 - No source code or page-image assets were modified. Only the audit log was appended.
+
+
+### Batch 38 – Workbook visual review, fourth expanded sample
+- Visually opened 15 additional WB page images not included in earlier samples: p007, p013, p019, p022, p026, p029, p032, p035, p037, p041, p044, p049, p051, p054, and p056.
+- The sample pages retain upright orientation and visible printed page identifiers; text, tables, diagrams, illustrations, writing areas, and word-search grids appear intact. No obvious blank-page defect, severe blur, gross crop, or image-render corruption was observed.
+- WB p007 is a continuation of the weekly-planning exercise from p006; its remaining questions and partner discussion instruction are visible.
+- WB p013 includes the Weaver-bird fact passage and Magpie note table; WB p022 continues collective-noun grammar practice. These are content-dense pages, but the main text and task structure remain visible.
+- WB p026 contains a telephone-response listening task; audio and answer correctness remain unverified. WB p035 shows the biography timeline template; WB p041 contains nine numbered source-of-water pictures; WB p049 contains a word-search grid; WB p054 contains the Sigiriya trip information table. Their visual structures are present in the sampled renders.
+- Cumulative visual sample coverage: 94 distinct images (28 PB and 66 WB). This batch adds 15 new WB images; 12 WB and 81 PB images remain outside the individual visual sample.
+- No source code or textbook image assets were modified in this batch. Only the audit log was appended.
