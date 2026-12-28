@@ -456,3 +456,14 @@
 - Cumulative visual sample coverage: 121 of 187 images (43 PB and 78 WB). Workbook visual inspection remains complete at 78/78; 66 PB images remain for individual visual review.
 - This is visual review of repository page renders only. It does not establish full original-PDF matching, OCR accuracy, audio correctness, or small-screen usability.
 - No source code or page-image assets were modified. Only this audit log entry was appended.
+
+
+### Batch 42 – Pupil's Book visual review, second expanded sample
+- Visually opened 15 additional PB page images not included in the earlier PB samples: p002, p005, p008, p012, p015, p018, p022, p025, p028, p032, p035, p037, p040, p042, and p046.
+- The inspected renders show upright page orientation, visible page boundaries and printed page identifiers, and intact text, illustrations, photographs, tables, and exercise areas. No obvious blank-page defect, severe blur, gross crop, or rendering corruption was observed in this sample.
+- PB p008 contains a numbered packing-sequence illustration and corresponding checklist; p042 contains a labelled preposition picture chart. These are intact visual learning aids.
+- PB p046 includes a listening-based building-drawing grid with a printed example label ("Mr. Raj"); the remaining labels depend on teacher audio and cannot be verified from the image alone.
+- PB p035 continues a dialogue and includes a silent-letter task; PB p037 combines a factual reading passage, a response grid, and a writing prompt. Their writing/answer areas are intentional.
+- Cumulative visual sample coverage: 136 of 187 images (58 PB and 78 WB). Workbook visual inspection remains complete at 78/78; 51 PB images remain for individual visual review.
+- This is repository-image visual QA only; it does not prove original-PDF source fidelity, audio answer correctness, OCR accuracy, or mobile-screen readability.
+- No source code or page-image assets were modified. Only this audit log entry was appended.
