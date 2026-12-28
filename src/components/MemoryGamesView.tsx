@@ -168,6 +168,7 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
 
   const [cardIdx, setCardIdx] = useState(0);
   const [masteredIds, setMasteredIds] = useState<string[]>([]);
+  const [cardRevealed, setCardRevealed] = useState(false);
   const currentCard = vocabPool.length ? vocabPool[cardIdx % vocabPool.length] : null;
 
   const markCardMastered = () => {
@@ -176,6 +177,7 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
     const nextMastered = alreadyMastered ? masteredIds : [...masteredIds, currentCard.id];
     setMasteredIds(nextMastered);
     onSaveGameScore('flashcards', nextMastered.length);
+    setCardRevealed(false);
     setCardIdx((index) => (index + 1) % vocabPool.length);
   };
 
@@ -417,7 +419,7 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
                   const matched = matchedPairIds.includes(tile.pairId);
                   const selected = selectedIds.includes(tile.id);
                   return (
-                    <button key={tile.id} disabled={matched || selectedIds.length === 2} onClick={() => { if (!matched && !selected) { setMatchMoves((moves) => moves + 1); setSelectedIds((ids) => [...ids, tile.id]); } }} className={`min-h-24 rounded-2xl border p-3 text-center transition ${matched ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : selected ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-slate-50 text-slate-900 hover:border-blue-300'}`}>
+                    <button key={tile.id} disabled={matched || selectedIds.length === 2} onClick={() => { if (!matched && !selected && selectedIds.length < 2) { if (selectedIds.length === 1) setMatchMoves((moves) => moves + 1); setSelectedIds((ids) => [...ids, tile.id]); } }} className={`min-h-24 rounded-2xl border p-3 text-center transition ${matched ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : selected ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-slate-50 text-slate-900 hover:border-blue-300'}`}>
                       <span className={`mb-1 block text-[10px] font-bold uppercase tracking-wider ${selected ? 'text-blue-100' : 'text-slate-400'}`}>{tile.kind === 'term' ? 'Term' : 'Sinhala meaning'}</span>
                       <span className={`text-sm font-semibold leading-snug ${tile.kind === 'meaning' ? 'sinhala-text' : ''}`}>{tile.label}</span>
                     </button>
@@ -444,13 +446,16 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
                 <p className="mt-3 text-xs text-slate-500">{currentCard.lessonTitle}</p>
                 <VoiceButton text={currentCard.term} label="Listen" language="en-US" speed={voiceSpeed} variant="subtle" onError={onToast} />
                 <div className="my-5 border-t border-blue-100" />
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Sinhala meaning</p>
-                <p className="mt-2 text-xl font-bold text-slate-900 sinhala-text">{currentCard.meaning}</p>
-                {currentCard.example && <p className="mt-3 text-sm text-slate-600">{currentCard.example}</p>}
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Recall check</p>
+                {cardRevealed ? (
+                  <><p className="mt-2 text-xl font-bold text-slate-900 sinhala-text">{currentCard.meaning}</p>{currentCard.example && <p className="mt-3 text-sm text-slate-600">{currentCard.example}</p>}</>
+                ) : (
+                  <button onClick={() => setCardRevealed(true)} className="mt-3 min-h-11 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700">Reveal Sinhala meaning</button>
+                )}
               </div>
               <div className="mt-4 flex flex-wrap justify-center gap-3">
-                <button onClick={() => setCardIdx((index) => (index + 1) % vocabPool.length)} className="min-h-11 rounded-xl border border-slate-200 px-5 text-sm font-bold text-slate-700">Review later</button>
-                <button onClick={markCardMastered} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white hover:bg-emerald-700"><CheckCircle2 className="h-4 w-4" /> I know this</button>
+                <button onClick={() => { setCardRevealed(false); setCardIdx((index) => (index + 1) % vocabPool.length); }} className="min-h-11 rounded-xl border border-slate-200 px-5 text-sm font-bold text-slate-700">Review later</button>
+                <button disabled={!cardRevealed} onClick={markCardMastered} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white hover:bg-emerald-700"><CheckCircle2 className="h-4 w-4" /> I know this</button>
               </div>
             </>
           )}
