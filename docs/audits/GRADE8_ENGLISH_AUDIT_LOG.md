@@ -560,3 +560,15 @@
 - No syllabus/lesson source data was intentionally changed. No previously completed content audit was repeated.
 - Verification scope: source files and commit updates were retrieved from GitHub. Automated build/lint and actual iOS/Android browser rendering remain pending until the latest GitHub Actions run completes and device testing is performed.
 - Remaining visual work: lesson tab/navigation polish, MCQ/CBT screens, interactive practice, textbook library, games, profile/settings, and full responsive/accessibility regression testing.
+
+### Batch 52 – Interactive practice, textbook library, games and profile visual upgrade
+- Continued the approved learning-adventure design without repeating the Batch 50 dashboard or Batch 51 subject-library work.
+- `src/components/InteractivePracticeTab.tsx`: added dedicated styling hooks to exercise cards, word bank, question rows and action controls. Existing fill-blank, true/false, matching, sorting, writing, answer checking, hint and reset behaviour retained.
+- `src/components/TextbookPagesGallery.tsx`: added reader/gallery/lightbox styling hooks. PB/WB switching, page navigation, thumbnail selection, PDF links and zoom interaction retained.
+- `src/components/ProfileView.tsx`: added profile/settings card styling hooks and updated primary action colour. Profile save, voice speed, daily target, reminder, sign-in/out, notifications and PWA install behaviour retained.
+- `src/components/MemoryGamesView.tsx`: themed game workspace, mode switch and score cards. Match-pairs, flashcards, rapid-recall timers, vocabulary pool and score callbacks retained.
+- `src/components/TextbooksView.tsx`: themed the PDF import/extraction workspace without changing upload limits, TOC scan, extraction, IndexedDB attachment, or lesson creation logic.
+- `src/index.css`: added shared practice, reader, profile, games, textbook-import and CBT visual tokens; mobile sizing and keyboard focus styles. Applied consistent warm orange accent to existing lesson MCQ/practice controls.
+- Commits to `main`: InteractivePracticeTab `526d1af2724738471db72d6496a638700c934cdb`; TextbookPagesGallery `6fcb46aaacc8932f6a0a329b2d7ea7ae94899651`; ProfileView `7160a4e2980907b97c73704ce1c1964a19243744`; MemoryGamesView `31b433dc203e0e2d3f9d55dc089f29056280e3f8`; TextbooksView `95e62e3b28dc5458b8a556d3694ded04973982b2`; shared styles `69b7178e0e310cd728ece0487545cda7ade67c77`.
+- No curriculum source data or scoring logic was intentionally changed. This batch is a component-level visual/theme pass; it does not claim a full CBT timed-exam engine has been added.
+- Automated build/lint and live-device rendering remain pending verification. Check GitHub Actions before claiming successful deployment. Continue with responsive regression, visual review and build fixes as a separate batch.
