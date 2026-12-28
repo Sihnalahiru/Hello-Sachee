@@ -355,3 +355,13 @@
 - The asset inventory supports the configured page coverage of PB pp.1–109 and WB pp.1–78. There is no PB `p110.jpg` asset; the active page-range configuration ends at PB p.109. Do not extend U10 to p.110 based solely on a stale metadata reference.
 - This check validates repository file presence, naming continuity, and non-zero reported sizes only. It does not decode every JPEG, visually certify image quality/readability, prove that each image is the correct original textbook page, or establish that every page's content is represented in the app.
 - No app source files or image assets were modified. This batch adds only an inventory result to the audit documentation.
+
+
+### Batch 32 – JPEG structural integrity, dimensions, and duplicate-asset check
+- Retrieved and inspected the binary JPEG data for all 109 PB and 78 WB page images (187 files total), beyond the directory-name/size inventory in Batch 31.
+- All 187 files begin with the JPEG Start Of Image marker (SOI) and end with the End Of Image marker (EOI); all expose a readable JPEG frame header with non-zero dimensions. No truncated-marker or missing-dimension cases were found by this structural check.
+- All 187 images report the same encoded pixel dimensions: 638 × 836. This is consistent across both page-image folders.
+- PB file payload sizes ranged from 42,922 to 123,242 bytes; WB sizes ranged from 27,961 to 78,424 bytes. No zero-byte or structurally empty JPEG was found.
+- Compared GitHub blob SHA values across each directory: no exact duplicate binary assets were found within PB or within WB. This check does not compare visually similar pages across folders or detect near-duplicates.
+- Scope limitation: JPEG marker/header checks and Git blob identity do not fully decode or render pixels, measure text readability, detect blur/rotation/cropping, or prove the images correspond to the correct printed pages. A visual legibility and page-identity review remains separate.
+- No app source files or image assets were modified. This batch adds only technical QA findings to the audit log.
