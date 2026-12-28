@@ -28,14 +28,22 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap
   const [selectedSubject, setSelectedSubject] = useState<SubjectId>('english');
   const [termFilter, setTermFilter] = useState<'All' | TermLabel>('All');
   const [search, setSearch] = useState('');
-  const [pdfOpen, setPdfOpen] = useState(false);
-  const subjectPdf: Partial<Record<SubjectId, { label: string; file: string }>> = {
-    buddhism: { label: 'Grade 8 Buddhism textbook', file: 'bud%20g-8.pdf' },
-    civic: { label: 'Grade 8 Civic Education textbook', file: 'civic%20g-8%20S.pdf' },
-    history: { label: 'Grade 8 History textbook', file: 'history%20G-8%20S.pdf' },
+  const [openPdf, setOpenPdf] = useState<string | null>(null);
+  const subjectPdfs: Partial<Record<SubjectId, { id: string; label: string; file: string }[]>> = {
+    english: [
+      { id: 'english-pupil', label: 'Grade 8 English Pupil’s Book', file: 'en_PB_g-8_6ef4b4b2.pdf' },
+      { id: 'english-workbook', label: 'Grade 8 English Workbook', file: 'english_WB_g-8_06881848.pdf' },
+    ],
+    science: [
+      { id: 'science-part-1', label: 'Grade 8 Science — Part I', file: 'science_P-I_G8_S_bdcd7f41.pdf' },
+      { id: 'science-part-2', label: 'Grade 8 Science — Part II', file: 'science_8_II_S_222179b9.pdf' },
+    ],
+    buddhism: [{ id: 'buddhism', label: 'Grade 8 Buddhism textbook', file: 'bud g-8.pdf' }],
+    civic: [{ id: 'civic', label: 'Grade 8 Civic Education textbook', file: 'civic g-8 S.pdf' }],
+    history: [{ id: 'history', label: 'Grade 8 History textbook', file: 'history G-8 S.pdf' }],
   };
-  const activePdf = subjectPdf[selectedSubject];
-  const pdfUrl = activePdf ? `${import.meta.env.BASE_URL}assets/aistudio/${activePdf.file}` : '';
+  const activePdfs = subjectPdfs[selectedSubject] || [];
+  const pdfUrl = (file: string) => `${import.meta.env.BASE_URL}assets/aistudio/${encodeURIComponent(file)}`;
   const activeSubject = SUBJECTS.find((s) => s.id === selectedSubject) || SUBJECTS[0];
   const filteredLessons = useMemo(() => lessons
     .filter((l) => l.subjectId === selectedSubject)
@@ -67,7 +75,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap
             const style = visual[subj.id] || { emoji: '📘', tint: 'from-[#EEE8DE] to-[#FAF7F0]', label: 'Explore and learn' };
             const active = subj.id === selectedSubject;
             const count = lessons.filter((l) => l.subjectId === subj.id).length;
-            return <button key={subj.id} onClick={() => { setSelectedSubject(subj.id); setSearch(''); setPdfOpen(false); }} aria-pressed={active}
+            return <button key={subj.id} onClick={() => { setSelectedSubject(subj.id); setSearch(''); setOpenPdf(null); }} aria-pressed={active}
               className={`hs-subject-choice bg-gradient-to-br ${style.tint} ${active ? 'hs-subject-choice-active' : ''}`}>
               <span className="flex items-start justify-between"><span className="text-3xl">{style.emoji}</span>{active && <span className="rounded-full bg-white/85 px-2 py-1 text-[9px] font-black text-[#A66C23]">SELECTED</span>}</span>
               <span className="mt-3 block text-sm font-black text-[#4D4032]">{subj.name}</span>
@@ -88,18 +96,21 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap
             <div className="flex items-center gap-2"><VoiceButton text={`${activeSubject.name}, ${activeSubject.nameSi}. ${activeSubject.description}`} label="Listen" variant="icon" language="mixed" speed={voiceSpeed} onError={onToast} /></div>
           </div>
           <p className="text-sm text-[#817566]">{activeSubject.description}</p>
-          {activePdf && <div className="rounded-2xl border border-[#EADCC5] bg-[#FFFCF6] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-sm font-black text-[#654B2B]"><FileText className="h-5 w-5" />{activePdf.label}</div>
-              <div className="flex flex-wrap gap-2">
-                <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#805A2B] px-4 py-2 text-xs font-black text-white hover:bg-[#69471F]">Open PDF ↗</a>
-                <button type="button" onClick={() => setPdfOpen((open) => !open)} className="rounded-xl border border-[#DCC8A9] bg-white px-4 py-2 text-xs font-black text-[#76552D]" aria-expanded={pdfOpen}>{pdfOpen ? 'Close reader' : 'Read here'}</button>
-              </div>
+          {activePdfs.length > 0 && <div className="rounded-2xl border border-[#EADCC5] bg-[#FFFCF6] p-4">
+            <div className="mb-3 flex items-center gap-2 text-sm font-black text-[#654B2B]"><FileText className="h-5 w-5" />Official Grade 8 textbook PDFs</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {activePdfs.map((pdf) => <div key={pdf.id} className="rounded-xl border border-[#EADCC5] bg-white p-3">
+                <p className="text-sm font-bold text-[#654B2B]">{pdf.label}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <a href={pdfUrl(pdf.file)} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#805A2B] px-3 py-2 text-xs font-black text-white hover:bg-[#69471F]">Open PDF ↗</a>
+                  <button type="button" onClick={() => setOpenPdf((current) => current === pdf.id ? null : pdf.id)} className="rounded-xl border border-[#DCC8A9] bg-white px-3 py-2 text-xs font-black text-[#76552D]" aria-expanded={openPdf === pdf.id}>{openPdf === pdf.id ? 'Close reader' : 'Read here'}</button>
+                </div>
+                {openPdf === pdf.id && <div className="mt-3 overflow-hidden rounded-xl border border-[#E5D7C1] bg-white">
+                  <iframe src={pdfUrl(pdf.file)} title={pdf.label} className="h-[70vh] min-h-[520px] w-full" loading="lazy" />
+                  <p className="px-3 py-2 text-xs text-[#8F806D]">If the embedded reader is unavailable on your device, use Open PDF to view it separately.</p>
+                </div>}
+              </div>)}
             </div>
-            {pdfOpen && <div className="mt-4 overflow-hidden rounded-xl border border-[#E5D7C1] bg-white">
-              <iframe src={pdfUrl} title={activePdf.label} className="h-[70vh] min-h-[520px] w-full" loading="lazy" />
-              <p className="px-3 py-2 text-xs text-[#8F806D]">If the embedded reader is unavailable on your device, use Open PDF to view it separately.</p>
-            </div>}
           </div>}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex gap-1 rounded-xl bg-[#F8F2E8] p-1">
