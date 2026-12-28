@@ -73,6 +73,8 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
 }) => {
   const [mode, setMode] = useState<GameMode>('quiz');
   const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>('all');
+  const scoreScope = subjectFilter === 'all' ? 'all' : subjectFilter;
+  const scoreKey = (gameId: string) => `${gameId}-${scoreScope}`;
 
   const filteredLessons = useMemo(
     () => subjectFilter === 'all' ? lessons : lessons.filter((lesson) => lesson.subjectId === subjectFilter),
@@ -130,6 +132,7 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
     resetMatch();
     setCardIdx(0);
     setMasteredIds([]);
+    setCardRevealed(false);
     setQuizDeck(shuffle(quizPool));
     setQuizIndex(0);
     setQuizScore(0);
@@ -157,7 +160,7 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
       if (nextMatched.length === tiles.length / 2 && !matchScoreSaved.current) {
         matchScoreSaved.current = true;
         const score = Math.max(20, 140 - matchMoves * 8);
-        onSaveGameScore('match-pairs', score);
+        onSaveGameScore(scoreKey('match-pairs'), score);
         onToast(`Round complete! ${matchMoves} moves · ${score} points`);
       }
       return;
@@ -176,7 +179,7 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
     const alreadyMastered = masteredIds.includes(currentCard.id);
     const nextMastered = alreadyMastered ? masteredIds : [...masteredIds, currentCard.id];
     setMasteredIds(nextMastered);
-    onSaveGameScore('flashcards', nextMastered.length);
+    onSaveGameScore(scoreKey('flashcards'), nextMastered.length);
     setCardRevealed(false);
     setCardIdx((index) => (index + 1) % vocabPool.length);
   };
@@ -198,7 +201,7 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
     if (quizIndex + 1 >= quizDeck.length) {
       const finalScore = Math.round((quizScore / Math.max(1, quizDeck.length)) * 100);
       setQuizFinished(true);
-      onSaveGameScore('quiz-arena', finalScore);
+      onSaveGameScore(scoreKey('quiz-arena'), finalScore);
       onToast(`Quiz finished · ${quizScore}/${quizDeck.length} correct`);
       return;
     }
@@ -241,7 +244,7 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
       setRushActive(false);
       if (!rushSaved.current) {
         rushSaved.current = true;
-        onSaveGameScore('rapid-recall', rushScore);
+        onSaveGameScore(scoreKey('rapid-recall'), rushScore);
         onToast(`Time's up! Final score: ${rushScore}`);
       }
       return;
@@ -499,8 +502,8 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
           ].map((item) => (
             <div key={item.id} className="rounded-xl bg-slate-50 p-3">
               <p className="text-xs text-slate-500">{item.label}</p>
-              <p className="mt-1 text-xl font-extrabold text-slate-900">{gameScores[item.id]?.bestScore || 0}</p>
-              <p className="text-[10px] text-slate-400">{gameScores[item.id]?.gamesPlayed || 0} rounds played</p>
+              <p className="mt-1 text-xl font-extrabold text-slate-900">{gameScores[scoreKey(item.id)]?.bestScore || 0}</p>
+              <p className="text-[10px] text-slate-400">{gameScores[scoreKey(item.id)]?.gamesPlayed || 0} rounds played</p>
             </div>
           ))}
         </div>
