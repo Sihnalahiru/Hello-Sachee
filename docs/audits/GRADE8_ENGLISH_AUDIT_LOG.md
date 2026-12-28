@@ -382,3 +382,13 @@
 - PB p038 contains dense text within the tree-shaped graphic, and p093 has a dense diary block; both remain visually present in the repository image at the inspected resolution, but small-screen legibility needs device-level testing.
 - Cumulative visual sample coverage: 34 distinct pages (14 in Batch 33 plus 20 in this batch). This remains a sample, not a complete inspection of all 187 images; the remaining page images still require visual review.
 - No source code or page-image assets were modified. Only this audit log entry was appended.
+
+
+### Batch 35 – Workbook visual review, first expanded sample
+- Visually opened 15 additional WB page images not included in earlier samples: p003, p008, p012, p018, p023, p028, p033, p038, p043, p048, p053, p058, p063, p068, and p073.
+- The sampled pages display upright page layouts, visible printed page identifiers, readable activity headings/instructions, and intact diagrams, tables, picture prompts, and answer spaces. No obvious image corruption, severe blur, or gross cropping was observed.
+- WB p053 is a ruled writing/answer page with no ordinary exercise text; it is intentional answer-space content in the inspected image, not classified as a blank-page defect.
+- WB p068 contains a four-image visual prompt page with no visible written instruction on that page; this may be a continuation of the preceding activity and is not classified as missing content without checking adjacent source pages.
+- Listening tasks on WB p012 and p058 are visibly marked as listening activities; their audio content remains outside the scope of visual image QA.
+- Cumulative visual sample coverage: 49 distinct page images (34 PB pages and 15 WB pages). This batch begins the expanded WB visual sample; 63 WB pages remain unreviewed visually if counting the six WB pages sampled in Batch 33 plus these 15.
+- No source code or page-image assets were modified. Only the audit log was appended.
