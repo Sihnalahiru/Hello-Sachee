@@ -527,3 +527,16 @@
 - Code commit: `a4b8c10c940170fae416585b0522462f63ee0cf9`. Verified the updated note and all six answer pairs are present in the committed source file.
 - No GitHub Actions push workflow run was returned for this commit; build/lint validation is therefore still pending.
 - Remaining Unit 7 content work is not certified complete: Activity 7.12's full seven-picture sequence and complete story model still require their own source mapping, along with other previously logged unit issues.
+
+
+### Batch 49 – Heavy-bulk completion: PB Unit 7 Activity 7.12 seven-picture story
+- Continued the content audit without repeating the completed 187-image visual inspection or the Batch 47/48 content tasks. Re-opened the PB p. 84 and p. 85 repository renders and cross-checked the Unit 7 active dataset.
+- Found the seven-picture task was represented only by a one-sentence sample about Hans holding a dyke leak. The app did not preserve the complete picture-by-picture sequence, the full printed word bank, a complete connected story model, or an explicit picture-matching exercise.
+- Added a dedicated PB Activity 7.12 record with seven ordered picture events: (1) Hansin walking beside the dyke; (2) noticing water trickling through a hole; (3) covering the hole with his finger/hand; (4) holding on through the cold night; (5) being found by his father; (6) being carried home; and (7) being praised as a hero.
+- Added the full printed word bank from PB p. 85: a hole, walk, water, trickling down, dyke, see, dangerous, floods, cold, cover, tired, did not give up, hands, father, found Hans, all night, holding on, sick, shivering, praised, a hero, carry, home.
+- Added a complete connected Simple Past story model, a seven-pair picture-to-event matching exercise, and a dedicated writing prompt with Sinhala instructions. The original PB Activity 7.12 task is retained as a guided writing exercise rather than reduced to a short sample.
+- Existing Unit 7 records, including the six PB Activity 7.10 MCQs and Activity 7.11 pronunciation/rhyme work, were preserved.
+- Code commit: `e0acc79eebba8d13ad97deabb9be115481a8ad08`. Verified the activity, all seven picture labels, matching exercise ID, and writing prompt are present in the committed source file.
+- The repository has only the `.github/workflows/deploy-pages.yml` workflow; no CI/lint workflow run was returned for this push. TypeScript build and live-app rendering remain unverified in this turn.
+- Content limitation: the seven events are mapped from the visible PB pp. 84–85 sequence and the printed word bank. Teacher narration/audio is not supplied on these pages, so no audio-specific dialogue or extra plot details have been invented.
+- Unit 7 is not yet certified fully audited; other logged content and source-PDF fidelity issues remain open.
