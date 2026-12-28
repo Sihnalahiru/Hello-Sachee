@@ -255,3 +255,15 @@
 - WB Activity 07 (p.43): the five-step water-filter sequence is correctly represented as 4, 3, 5, 1, 2. However, the source also prints a materials-needed list (plastic bottle, scissors/knife, cotton balls, sand/charcoal, gravel, large gravel/small rocks, cups/containers); this materials list is not included in the inspected app activity items. Include it as part of the practical task instructions.
 - WB Activity 08 (p.44): ten picture-description sentences are required. The app provides a short hint identifying some family members/pets but no ten-sentence model set. Treat as open-ended, or add a labelled sample answer that describes only clearly visible details in the illustration.
 - This batch inspected original WB pages 37–44 and active U5 records in `src/data/englishUnits1to5.ts`, including related `fillBlanks`. No app source content was changed during the audit.
+
+
+### Batch 25 – U6 Workbook pages 45–50
+- Re-inspected all six original workbook page images (WB pp.45–50) against the active U6 source `src/data/englishComplete/unit06.json`; this batch records only fresh verification and does not duplicate previously logged U6 findings.
+- WB Activity 01 (p.45): all ten antonym pairs are present in the activity record, dedicated fillBlanks, and matchingExercises. The answer mapping is consistent with the printed two-column exercise.
+- WB Activity 02 (pp.45–46): all nine printed riddles and all nine supplied answer choices are represented in the activity record, fillBlanks, and matchingExercises. No additional answer-key discrepancy identified in this pass.
+- WB Activity 03 (pp.47–48): all five picture prompts, eight phrase-bank entries, and seven story blanks are represented. The first phrase (“Five rabbits were playing”) is already used in the printed opening sentence and is therefore a picture/event match rather than an extra story blank; the app's seven-blank structure is appropriate.
+- WB Activity 05 (p.49): all thirteen listed shadowgraphy words and their grid-direction classifications are represented. No additional coverage gap identified in this pass.
+- WB Activity 06 (p.50): the open-ended two-line fun-rhyme task is represented as a writing prompt with sample patterns; samples should remain illustrative rather than fixed required answers.
+- WB Activity 07 (p.50): all five target words and all twenty-five option cells are represented in the word-sort data. The previously recorded sold/world phonics concern is not repeated here; it remains a separate unresolved verification item from earlier batches.
+- Printed numbering: the source moves from Activity 03 to Activity 05; the missing printed Activity 04 heading is a source numbering issue already recorded in earlier audit notes, not a newly identified app omission.
+- This batch inspected original WB pages 45–50 and active U6 JSON workbook arrays, including `workbookActivities`, `fillBlanks`, `matchingExercises`, and `wordSorts`. No app source content was changed during the audit.
