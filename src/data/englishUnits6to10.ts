@@ -95,32 +95,6 @@ export const ENGLISH_UNITS_6_TO_10: LessonData[] = [
         modelAnswer: '1. is spoken  2. is made  3. are looked after  4. is played  5. is surrounded',
       },
     ],
-    matchingExercises: [
-      {
-        id: 'u7-pb712-picture-sequence',
-        title: 'PB Activity 7.12: Match the seven pictures to the story events',
-        source: 'PB pp. 84–85',
-        instruction: 'Match each picture number with the event shown. Keep the printed seven-picture order.',
-        pairs: [
-          { left: 'Picture 1', right: 'Hansin walks beside the dyke.' },
-          { left: 'Picture 2', right: 'He notices water trickling through a hole.' },
-          { left: 'Picture 3', right: 'He covers the hole with his finger/hand.' },
-          { left: 'Picture 4', right: 'He holds on through the cold night.' },
-          { left: 'Picture 5', right: 'His father finds him.' },
-          { left: 'Picture 6', right: 'His father carries him home.' },
-          { left: 'Picture 7', right: 'The people praise him as a hero.' },
-        ],
-      },
-    ],
-    writingPrompts: [
-      {
-        title: 'PB Activity 7.12: Write the story of Hansin',
-        source: 'PB pp. 83–85',
-        targetText: 'A seven-picture story about Hansin saving the Netherlands from flooding.',
-        instruction: 'Write one connected story in the Simple Past tense. Follow all seven pictures and use relevant words from the printed word bank.',
-        instructionSi: 'පින්තූර 7ම අනුපිළිවෙළට යොදාගෙන Simple Past Tense වලින් එකට ගලා යන සම්පූර්ණ කතාවක් ලියන්න.',
-      },
-    ],
     workbookActivities: [
       {
         activityNumber: 'WB Act 01',
