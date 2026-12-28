@@ -32,6 +32,9 @@ jobs:
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
 
+      - name: TypeScript validation
+        run: bun run lint
+
       - name: Build Vite production app
         run: bun run build
 
