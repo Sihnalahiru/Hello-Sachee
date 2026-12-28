@@ -246,3 +246,33 @@
   .hs-subject-choice { min-height: 150px; padding: 12px; border-radius: 19px; }
   .hs-lesson-header { padding: 16px; border-radius: 21px; }
 }
+
+
+/* Batch 52 — practice, textbook reader and profile surfaces */
+.hs-practice-card, .hs-profile-card, .hs-textbook-reader {
+  border: 1px solid #F0E7D9 !important; border-radius: 24px !important;
+  box-shadow: 0 8px 24px rgba(92,70,39,.055);
+}
+.hs-practice-card h3, .hs-profile h1, .hs-profile h2 { color: #493F32; }
+.hs-practice-card .bg-slate-50, .hs-word-bank { background: #FBF7F0; border-color: #EFE4D4; }
+.hs-exercise-item { background: #FFFEFB; border-color: #F0E7D9; }
+.hs-practice-card input:not([type="checkbox"]):not([type="radio"]) {
+  border-radius: 12px;
+}
+.hs-practice-card button:focus-visible, .hs-profile button:focus-visible,
+.hs-textbook-gallery button:focus-visible { outline: 3px solid #E9AD50; outline-offset: 3px; }
+.hs-secondary-btn { background: #F7F0E5; color: #775A32; border: 1px solid #EFE2CF; }
+.hs-secondary-btn:hover { background: #F1E4D1; }
+.hs-textbook-reader { overflow: hidden; }
+.hs-page-stage { background: linear-gradient(135deg, #F5EEDF, #F9F6EF); }
+.hs-textbook-reader img { border-color: #EDE2D1; }
+.hs-profile-card label > span, .hs-profile-card label div span { color: #786A57; }
+.hs-profile-card input:not([type="range"]):not([type="checkbox"]) {
+  border-color: #E8DDCD; border-radius: 12px; background: #FFFEFB; color: #493F32;
+}
+.hs-profile-card input:focus-visible { outline: 2px solid #E9AD50; outline-offset: 2px; }
+.hs-profile-card input[type="range"] { accent-color: #E9843E; }
+@media (max-width: 640px) {
+  .hs-practice-card, .hs-profile-card, .hs-textbook-reader { border-radius: 20px !important; }
+  .hs-exercise-item { padding: 13px; }
+}
