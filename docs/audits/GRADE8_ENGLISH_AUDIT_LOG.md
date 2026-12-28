@@ -373,3 +373,12 @@
 - The sampled images retain their printed page identifiers and recognizable lesson/activity layouts. Several pages intentionally continue content from an adjacent page (for example, PB p045 begins with a continuation step; WB p078 shows the later picture sequence entries); these are not classified as defects based on the sampled image alone.
 - No image files were changed. This is a 14-page visual sample, not a complete visual inspection of all 187 page images. Fine-print readability on smaller screens, OCR accuracy, and exact page-by-page source matching remain unverified for the full set.
 - No app source files or textbook image assets were modified; only this audit record was appended.
+
+
+### Batch 34 – Extended PB visual sample and printed-label anomaly
+- Visually opened 20 additional PB page images not included in Batch 33: p002, p007, p012, p018, p023, p028, p033, p038, p043, p048, p053, p058, p063, p068, p073, p078, p083, p088, p093, and p098.
+- The sampled pages render upright with visible page boundaries and recognizable text, illustrations, tables, and activity layouts. No obvious blank page, severe blur, gross crop, or image-render corruption was observed in this sample.
+- Potential source-print anomaly observed on PB p078, Activity 7.8: the four picture prompts appear labelled D, B, C, D, leaving A absent and repeating D. Recorded as a source-page label anomaly for source verification; do not silently correct the original image or assume the app data should be changed until the original master PDF/page is checked.
+- PB p038 contains dense text within the tree-shaped graphic, and p093 has a dense diary block; both remain visually present in the repository image at the inspected resolution, but small-screen legibility needs device-level testing.
+- Cumulative visual sample coverage: 34 distinct pages (14 in Batch 33 plus 20 in this batch). This remains a sample, not a complete inspection of all 187 images; the remaining page images still require visual review.
+- No source code or page-image assets were modified. Only this audit log entry was appended.
