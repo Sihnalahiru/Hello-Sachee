@@ -113,6 +113,12 @@
       "pageRef": "PB p. 103",
       "contentEn": "When writing a description from bullet points, do not copy fragments directly. Add subjects (he/she/name), verbs in the past tense (was born, became, worked, reached, was awarded), and linking words (later, after that, in 1953, in addition) to create smooth sentences.",
       "contentSi": "Activity 9.7 වගේ කෙටි කරුණු දීලා තියෙනකොට ඒවා නිකන්ම copy කරන්නේ නැතුව he/she, was/were, past tense verbs සහ later, after that වගේ සම්බන්ධ කරන වචන දාලා ලස්සන සම්පූර්ණ වාක්‍ය හදන්න."
+    },
+    {
+      "heading": "Historical clarification: Sir Edmund Hillary's polar journeys",
+      "pageRef": "PB p. 103 — Activity 9.7",
+      "contentEn": "Keep the textbook's seven bullet points as the writing prompt, but distinguish the two polar journeys in the model answer. Hillary reached the South Pole overland with the New Zealand party of the Commonwealth Trans-Antarctic Expedition on 4 January 1958. He reached the North Pole in 1985 by ski plane with Neil Armstrong; this was not part of the 1958 Antarctic expedition. Hillary and Tenzing Norgay were the first climbers to reach Everest's summit in 1953. The textbook's phrase 'Commonwealth Trans-Atlantic Expedition' is not the correct expedition name; the correct name is Commonwealth Trans-Antarctic Expedition.",
+      "contentSi": "පොතේ bullet points ලියන අභ්‍යාසය ඒ විදිහටම තබාගෙන, ඉතිහාස තොරතුරු දෙක වෙන් කරලා මතක තියාගන්න. Hillary 1958 ජනවාරි 4 දා Commonwealth Trans-Antarctic Expedition හි New Zealand කණ්ඩායම සමඟ ගොඩබිමෙන් South Pole වෙත ළඟා වුණා. 1985 දී Neil Armstrong සමඟ ski plane එකකින් North Pole වෙත ගියා. ඒ ගමන 1958 Antarctic expedition එකේ කොටසක් නොවේ. 1953 දී Everest මුදුනට මුලින්ම ළඟා වූයේ Hillary සහ Tenzing Norgay දෙදෙනායි. ඒ නිසා 'first man' කියන තනි පුද්ගල අදහසට වඩා 'first climbers' යන්න නිවැරදියි."
     }
   ],
   "activities": [
@@ -207,7 +213,7 @@
       "activityNumber": "PB Act 9.7",
       "title": "Write a Biography Description of Sir Edmund Hillary",
       "pageRef": "PB p. 103",
-      "instruction": "Use all seven bulleted facts provided on PB p. 103 to write a well-organized description about Sir Edmund Hillary, the first man to conquer Mount Everest.",
+      "instruction": "Use all seven bullet facts from PB p. 103 to write a well-organized biography. Preserve the textbook task, but read the historical clarification in the model answer before treating the expedition wording as fact.",
       "items": [
         "Born 20 July 1919 in Auckland, New Zealand.",
         "Developed an interest in mountain climbing during secondary school.",
@@ -218,7 +224,7 @@
         "Awards: Knighthood and Coronation Medal from Queen Elizabeth II, Padma Vibhushan posthumously from the Indian government in 2008, and many other honours."
       ],
       "hintSi": "මේ කරුණු ටික කාලය අනුව පිළිවෙළට (chronological order) සකස් කරලා, Simple Past Tense එකෙන් වාක්‍ය හදන්න. මුලින්ම ඔහු කවුද, කවදා කොහේද ඉපදුණේ කියලා පටන් ගන්න. අවසානයට ඔහුට ලැබුණු සම්මාන දාලා ලස්සනට ඉවර කරන්න.",
-      "modelAnswer": "Sir Edmund Hillary was a famous explorer and mountaineer who became the first man to conquer Mount Everest. He was born on 20th July 1919 in Auckland, New Zealand. While studying in secondary school, he became interested in mountain climbing. Later, he served in the Royal New Zealand Air Force as a navigator. On 29th May 1953, with the help of the Nepalese Sherpa Tenzing Norgay, he reached the summit of Mount Everest, making them the first people to achieve that historic climb. In addition, he reached the South Pole and later the North Pole as part of the Commonwealth Trans-Atlantic Expedition (note: historically known as the Trans-Antarctic Expedition). This made him the first person to reach both Poles as well as the summit of Everest. For his extraordinary achievements, he received a Knighthood and Coronation Medal from Queen Elizabeth II, the Padma Vibhushan posthumously from the Indian government in 2008, and many other awards throughout his life."
+      "modelAnswer": "Sir Edmund Hillary was a New Zealand explorer and mountaineer. He was born on 20 July 1919 in Auckland. While studying at school, he developed an interest in mountain climbing. Later, he served as a navigator in the Royal New Zealand Air Force. On 29 May 1953, Hillary and Tenzing Norgay became the first climbers to reach the summit of Mount Everest. Hillary later reached the South Pole overland with the New Zealand party of the Commonwealth Trans-Antarctic Expedition on 4 January 1958. In 1985, he reached the North Pole by ski plane with astronaut Neil Armstrong. Therefore, he became the first person to stand at both Poles and the summit of Everest. He received a knighthood and many other honours; the Padma Vibhushan was awarded posthumously in 2008."
     }
   ],
   "workbookActivities": [
