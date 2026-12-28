@@ -9,7 +9,8 @@ export type SubjectId =
   | 'geography'
   | 'ict'
   | 'civic'
-  | 'health';
+  | 'health'
+  | 'buddhism';
 
 export interface SubjectInfo {
   id: SubjectId;

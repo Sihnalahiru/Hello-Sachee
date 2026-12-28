@@ -21,12 +21,21 @@ const visual: Record<string, { emoji: string; tint: string; label: string }> = {
   ict: { emoji: '💻', tint: 'from-[#E8DFFF] to-[#F6F0FF]', label: 'Digital skills' },
   civic: { emoji: '🤝', tint: 'from-[#DFF0D9] to-[#F1F8ED]', label: 'Life together' },
   health: { emoji: '⚽', tint: 'from-[#FFE4CF] to-[#FFF3E9]', label: 'Healthy living' },
+  buddhism: { emoji: '🪷', tint: 'from-[#FCE7C3] to-[#FFF5DF]', label: 'Dhamma & values' },
 };
 
 export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap, voiceSpeed = 1, onOpenLesson, onToast }) => {
   const [selectedSubject, setSelectedSubject] = useState<SubjectId>('english');
   const [termFilter, setTermFilter] = useState<'All' | TermLabel>('All');
   const [search, setSearch] = useState('');
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const subjectPdf: Partial<Record<SubjectId, { label: string; file: string }>> = {
+    buddhism: { label: 'Grade 8 Buddhism textbook', file: 'bud%20g-8.pdf' },
+    civic: { label: 'Grade 8 Civic Education textbook', file: 'civic%20g-8%20S.pdf' },
+    history: { label: 'Grade 8 History textbook', file: 'history%20G-8%20S.pdf' },
+  };
+  const activePdf = subjectPdf[selectedSubject];
+  const pdfUrl = activePdf ? `${import.meta.env.BASE_URL}assets/aistudio/${activePdf.file}` : '';
   const activeSubject = SUBJECTS.find((s) => s.id === selectedSubject) || SUBJECTS[0];
   const filteredLessons = useMemo(() => lessons
     .filter((l) => l.subjectId === selectedSubject)
@@ -58,7 +67,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap
             const style = visual[subj.id] || { emoji: '📘', tint: 'from-[#EEE8DE] to-[#FAF7F0]', label: 'Explore and learn' };
             const active = subj.id === selectedSubject;
             const count = lessons.filter((l) => l.subjectId === subj.id).length;
-            return <button key={subj.id} onClick={() => { setSelectedSubject(subj.id); setSearch(''); }} aria-pressed={active}
+            return <button key={subj.id} onClick={() => { setSelectedSubject(subj.id); setSearch(''); setPdfOpen(false); }} aria-pressed={active}
               className={`hs-subject-choice bg-gradient-to-br ${style.tint} ${active ? 'hs-subject-choice-active' : ''}`}>
               <span className="flex items-start justify-between"><span className="text-3xl">{style.emoji}</span>{active && <span className="rounded-full bg-white/85 px-2 py-1 text-[9px] font-black text-[#A66C23]">SELECTED</span>}</span>
               <span className="mt-3 block text-sm font-black text-[#4D4032]">{subj.name}</span>
@@ -79,6 +88,19 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap
             <div className="flex items-center gap-2"><VoiceButton text={`${activeSubject.name}, ${activeSubject.nameSi}. ${activeSubject.description}`} label="Listen" variant="icon" language="mixed" speed={voiceSpeed} onError={onToast} /></div>
           </div>
           <p className="text-sm text-[#817566]">{activeSubject.description}</p>
+          {activePdf && <div className="rounded-2xl border border-[#EADCC5] bg-[#FFFCF6] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-sm font-black text-[#654B2B]"><FileText className="h-5 w-5" />{activePdf.label}</div>
+              <div className="flex flex-wrap gap-2">
+                <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#805A2B] px-4 py-2 text-xs font-black text-white hover:bg-[#69471F]">Open PDF ↗</a>
+                <button type="button" onClick={() => setPdfOpen((open) => !open)} className="rounded-xl border border-[#DCC8A9] bg-white px-4 py-2 text-xs font-black text-[#76552D]" aria-expanded={pdfOpen}>{pdfOpen ? 'Close reader' : 'Read here'}</button>
+              </div>
+            </div>
+            {pdfOpen && <div className="mt-4 overflow-hidden rounded-xl border border-[#E5D7C1] bg-white">
+              <iframe src={pdfUrl} title={activePdf.label} className="h-[70vh] min-h-[520px] w-full" loading="lazy" />
+              <p className="px-3 py-2 text-xs text-[#8F806D]">If the embedded reader is unavailable on your device, use Open PDF to view it separately.</p>
+            </div>}
+          </div>}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex gap-1 rounded-xl bg-[#F8F2E8] p-1">
               {(['All', 'Term 1', 'Term 2', 'Term 3'] as const).map((term) => <button key={term} onClick={() => setTermFilter(term)} className={`rounded-lg px-3 py-2 text-[11px] font-extrabold transition ${termFilter === term ? 'bg-white text-[#80561F] shadow-sm' : 'text-[#988A77]'}`}>{term}</button>)}

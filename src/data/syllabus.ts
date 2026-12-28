@@ -97,6 +97,16 @@ export const SUBJECTS: SubjectInfo[] = [
     totalUnits: 6,
   },
   {
+    id: 'buddhism',
+    name: 'Buddhism',
+    nameSi: 'බුද්ධ ධර්මය',
+    color: '#B45309',
+    accentBg: 'bg-amber-50',
+    accentText: 'text-amber-700',
+    description: 'Grade 8 Buddhism textbook PDF library.',
+    totalUnits: 0,
+  },
+  {
     id: 'health',
     name: 'Health & PE',
     nameSi: 'සෞඛ්‍යය හා ශාරීරික',

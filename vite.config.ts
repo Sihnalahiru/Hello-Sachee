@@ -59,6 +59,15 @@ export default defineConfig(() => ({
             },
           },
           {
+            urlPattern: /\\/assets\\/aistudio\\/.*\\.pdf$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'aistudio-textbook-pdf-cache',
+              expiration: { maxEntries: 12, maxAgeSeconds: 60 * 60 * 24 * 90 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             urlPattern: /\/textbook-pages\/.*/i,
             handler: 'CacheFirst',
             options: {
