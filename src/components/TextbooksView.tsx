@@ -252,7 +252,7 @@ export const TextbooksView: React.FC<TextbooksViewProps> = ({
   };
 
   return (
-    <div className="space-y-8 pb-6">
+    <div className="hs-textbooks space-y-8 pb-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
           Full PDF Textbook Importer
@@ -263,7 +263,7 @@ export const TextbooksView: React.FC<TextbooksViewProps> = ({
       </div>
 
       {/* Upload Form Card */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 space-y-6">
+      <div className="hs-upload-panel bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <label className="block">
             <span className="text-xs font-medium text-slate-600">Subject</span>
