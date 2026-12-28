@@ -2,7 +2,7 @@
 
 **Repository:** `Sihnalahiru/Hello-Sachee`  
 **Branch:** `main`  
-**Audit record:** Batches 01–20  
+**Audit record:** Batches 01–29 (with one supplementary U6 verification entry, Batch 25A)  
 **Status:** Preliminary audit log; not a final completeness certification  
 **Scope:** Active app data, TypeScript/JSON source structure, and original page-image comparisons performed during the audit sessions.
 
@@ -257,7 +257,7 @@
 - This batch inspected original WB pages 37–44 and active U5 records in `src/data/englishUnits1to5.ts`, including related `fillBlanks`. No app source content was changed during the audit.
 
 
-### Batch 25 – U6 Workbook pages 45–50
+### Batch 25A – U6 Workbook pages 45–50 (supplementary verification)
 - Re-inspected all six original workbook page images (WB pp.45–50) against the active U6 source `src/data/englishComplete/unit06.json`; this batch records only fresh verification and does not duplicate previously logged U6 findings.
 - WB Activity 01 (p.45): all ten antonym pairs are present in the activity record, dedicated fillBlanks, and matchingExercises. The answer mapping is consistent with the printed two-column exercise.
 - WB Activity 02 (pp.45–46): all nine printed riddles and all nine supplied answer choices are represented in the activity record, fillBlanks, and matchingExercises. No additional answer-key discrepancy identified in this pass.
@@ -322,3 +322,27 @@
 - WB Activity 04 (pp.77–78): all six picture descriptions and the pre-filled b=1 are represented. However, the app's proposed full order (b,d,a,f,e,c) is explicitly a visual reconstruction, not an audio-verified answer. The printed task requires listening to a story; do not mark this sequence as the official key without the teacher's story/audio. Keep the confirmed given answer b=1 separate from the five unresolved positions.
 - The wordSort and matching additions are supplementary practice, not separately printed workbook exercises. Keep their labels as supplementary so learners do not mistake them for source-book tasks.
 - This batch inspected original WB pages 74–78 and active U10 JSON data in `src/data/englishComplete/unit10.json`, including workbookActivities, fillBlanks, matchingExercises, wordSorts, homework, and writingPrompts. No app source content was changed during the audit.
+
+
+### Batch 30 – Workbook audit register reconciliation and consolidated status
+- Reconciled the audit register after the sequential Workbook reviews. The unique sequential coverage is Batch 20 (U1 WB pp.1–7) through Batch 29 (U10 WB pp.74–78), covering all Workbook page ranges 1–78. U6 has one earlier supplementary verification entry, now labelled Batch 25A to distinguish it from the later detailed Batch 25 record. This is a documentation-label correction only; no findings were deleted.
+- Updated the audit-record header to reflect the completed batch register. The earlier Priority Correction Queue in Section 3 is a historical queue written before Batches 21–29 and must not be treated as a current, fully reconciled backlog.
+- Consolidated status by unit:
+  - U1: WB page audit completed; weekly-plan attribution issue and radio information/audio follow-up remain logged.
+  - U2: WB audit completed; six-bird research/pamphlet completeness, jungle-wedding story model, origami step detail, Magpie paragraph completeness, and source-word coverage in the consonant-blend task remain logged.
+  - U3: WB audit completed; courtesy reasons/quotations, ATM image/table discrepancy, and telephone listening evidence remain logged.
+  - U4: WB audit completed; Haggala Gardens description, classroom picture descriptions, collective-noun picture matching, double-blank sentence validation, missing Activity 12, and timeline/biography support remain logged.
+  - U5: WB audit completed; suffix derivations, personal-letter sample, water-source image mapping, filter materials list, and picture-description support remain logged.
+  - U6: WB audit completed; the world/sold phonics concern remains unresolved pending target-sound/source confirmation. Activity 03 wording should distinguish printed source wording from corrected English.
+  - U7: WB audit completed; Independence Day paragraph, Sigiriya grid/letter, drama letter, dark-night story sample, and listening-based picture/fire-drill answers remain logged.
+  - U8: WB audit completed; exhibition table and PB-linked ordering/diary answers need source-linked completion; tour-guide and flight-announcement selections remain audio-dependent; accept valid consonant-blend alternatives.
+  - U9: WB audit completed; previously logged word-bank source discrepancies and Activity 04 listening answers remain unresolved. Activity 03 printed True/False key is covered; bonus items must remain labelled supplementary.
+  - U10: WB audit completed; picture-order task remains audio-dependent. Supplementary wordSort/matching content must not be represented as printed workbook material.
+- Cross-unit classifications:
+  - Confirmed/record-level coverage gaps: only classify an item as globally absent after searching all active unit arrays; many logged findings are missing detail in a particular workbook activity record, not proof of global absence.
+  - Audio-dependent: do not invent answers for any listening activity; obtain original recordings or teacher scripts and verify each answer against them.
+  - Source-linked: where a Workbook activity explicitly points to a Pupil's Book dialogue, diary, or activity, preserve the dependency and provide navigation/source references rather than fabricate values.
+  - Supplementary: bonus drills, sample paragraphs, extra matching/wordSort tasks, and reconstructed picture sequences must be visibly labelled as supplementary/sample unless confirmed as printed source content.
+  - Answer acceptance: allow multiple valid answers for open-ended writing and ambiguous consonant-blend completions; keep expected answers distinct from alternatives.
+- Structural architecture note reconfirmed: active units are U1–U5 from englishUnits1to5.ts, U6 and U8–U10 from JSON, and U7 from englishUnits6to10.ts. The shared TextbookActivity model stores grouped items and one modelAnswer string; exercise-level arrays provide some additional structure, but there is no general item-level source locator for every vocabulary/example/homework/MCQ record.
+- This reconciliation does not perform new audio verification, does not independently re-audit every Pupil's Book page, and does not certify full textbook completeness. It consolidates existing Workbook findings only. No app source content was changed.
