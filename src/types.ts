@@ -317,7 +317,6 @@ export type AppView =
   | 'dashboard'
   | 'subjects'
   | 'lesson'
-  | 'textbooks'
   | 'practice'
   | 'games'
   | 'profile';
