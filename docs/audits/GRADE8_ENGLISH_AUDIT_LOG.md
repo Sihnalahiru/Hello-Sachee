@@ -434,3 +434,14 @@
 - The earlier red-X cards in the screenshot corresponded to cancelled runs during rapid successive commits; they were not all failed builds. A separate first attempt at the new Vite workflow failed on the malformed science module, which was then repaired; the subsequent full build and deploy passed.
 - Scope limitation: the published site's browser rendering has not been independently inspected in a live browser in this audit. After deployment, perform a hard refresh and, if a stale installed PWA remains, clear its site data/reinstall. GitHub Pages is static hosting: Express `/api/*` server routes are not hosted by this workflow, so AI/API-dependent features still require a separate backend deployment.
 - This batch changes application deployment configuration and repairs the compile-blocking source-module wrapper; it does not alter the Unit 15 lesson content or textbook image assets.
+
+
+### Batch 40 – Workbook visual review completion (all 78 WB pages sampled)
+- Visually opened the 12 WB page images not previously reviewed: p059, p061, p062, p064, p066, p067, p069, p071, p072, p074, p075, and p077.
+- All 12 inspected renders show upright orientation, intact page boundaries, printed page identifiers, and visible exercise text, diagrams, tables, and/or picture prompts. No obvious blank-page defect, severe blur, gross cropping, or image-render corruption was observed.
+- WB p059 is a long story-completion response page; its ruled area is intentional student writing space. WB p064 is a table-based diary response activity; its empty cells are answer fields, not missing printed content.
+- WB p067 contains four photographic listening prompts; WB p071 contains a flight-announcement listening comparison table. Their associated recordings and answer accuracy are not verified by image inspection.
+- WB p075 contains a dialogue for direct-speech punctuation practice; WB p077 contains four picture-sequence prompts for a listening task. The picture order cannot be established from the image alone.
+- Cumulative visual sample coverage: 106 of 187 page images (28 PB and 78 WB). This completes individual visual inspection coverage of all 78 Workbook images; 81 Pupil's Book images remain for visual review.
+- This completion refers to visual inspection of the repository's WB page renders only. It does not establish full PDF source matching, audio correctness, OCR accuracy, or small-screen usability.
+- No source code or page-image assets were modified. Only this audit log entry was appended.
