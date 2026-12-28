@@ -1,7 +1,7 @@
 import React from 'react';
 import {
-  ArrowRight, Award, BookOpen, Brain, CalendarDays, CheckCircle2, ChevronRight,
-  Flame, Gamepad2, Headphones, MapPin, Mic, Play, Sparkles, Star, Target, Trophy, Zap,
+  ArrowRight, Award, Brain, CalendarDays, ChevronRight,
+  Flame, Headphones, MapPin, Play, Sparkles, Star, Target, Trophy, Zap,
 } from 'lucide-react';
 import { HERO_IMAGE, SUBJECTS } from '../data/syllabus';
 import { AppView, DailyStat, LessonData, LessonProgress, UserProfile, WeakTopic } from '../types';
