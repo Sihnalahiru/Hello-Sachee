@@ -286,9 +286,9 @@ export const LessonView: React.FC<LessonViewProps> = ({
     : null;
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="hs-lesson space-y-6 pb-8">
       {/* Back + Title */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="hs-lesson-header flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5">
           <button
             onClick={onBack}
