@@ -172,6 +172,8 @@ export interface LessonData {
   wbPageRange?: [number, number];
   pbFolder?: string;
   pbBookLabel?: string;
+  wbFolder?: string;
+  wbBookLabel?: string;
   image?: string;
   isCustom?: boolean;
   fileName?: string;

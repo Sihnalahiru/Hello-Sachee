@@ -1,0 +1,200 @@
+import { LessonData } from '../types';
+
+/**
+ * Teacher-style spoken explanation for a lesson, built from the lesson's own
+ * content. Every subject except English is explained in Sinhala, the way a
+ * teacher would talk in class: greeting, what we learn today, each note and
+ * section explained, a worked example talked through, key words, a quick
+ * check question, and a recap with homework. English lessons get the same
+ * treatment in English.
+ *
+ * This is a script for the device text-to-speech voice — not a recorded
+ * human teacher. Voice quality depends on the Sinhala voice installed on
+ * the device (see getVoiceStatus in lib/audio).
+ */
+
+export interface TeacherSegment {
+  id: string;
+  title: string;
+  text: string;
+}
+
+const SINHALA_RE = /[\u0D80-\u0DFF]/;
+
+function hasSinhala(text?: string): boolean {
+  return Boolean(text && SINHALA_RE.test(text));
+}
+
+/** Prefer whichever field actually carries Sinhala explanation text. */
+function sinhalaText(...candidates: (string | undefined)[]): string {
+  for (const candidate of candidates) {
+    if (hasSinhala(candidate)) return candidate!.trim();
+  }
+  return (candidates.find((c) => c && c.trim()) || '').trim();
+}
+
+function englishText(...candidates: (string | undefined)[]): string {
+  for (const candidate of candidates) {
+    if (candidate && candidate.trim() && !hasSinhala(candidate)) return candidate.trim();
+  }
+  return (candidates.find((c) => c && c.trim()) || '').trim();
+}
+
+function ensureSentence(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed) return '';
+  return /[.!?…।]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+}
+
+export function buildTeacherScript(lesson: LessonData): TeacherSegment[] {
+  return lesson.subjectId === 'english' ? englishScript(lesson) : sinhalaScript(lesson);
+}
+
+function sinhalaScript(lesson: LessonData): TeacherSegment[] {
+  const segments: TeacherSegment[] = [];
+  const title = sinhalaText(lesson.titleSi, lesson.title);
+
+  segments.push({
+    id: 'intro',
+    title: 'ආරම්භය',
+    text: [
+      `ආයුබෝවන් පුතේ! අද අපේ පාඩම තමයි, ${title}.`,
+      `මේක ${lesson.unitNumber} වෙනි ඒකකය. හොඳට අහගෙන ඉන්න, අමාරු තැනක් තිබුණොත් නැවත අහන්න පුළුවන්.`,
+      ensureSentence(sinhalaText(lesson.overviewSi, lesson.overview)),
+      'එහෙනම් අපි පටන් ගමු.',
+    ].join(' '),
+  });
+
+  lesson.notes.forEach((note, i) => {
+    const body = sinhalaText(note.contentEn, note.contentSi);
+    const simple = sinhalaText(note.contentSi);
+    const parts = [`දැන් බලමු, ${note.heading}.`, ensureSentence(body)];
+    if (simple && simple !== body && simple.length > 20) {
+      parts.push(`සරලව කිව්වොත්, ${ensureSentence(simple)}`);
+    }
+    if (i === 0) parts.push('මේ කරුණ හොඳට මතක තියාගන්න.');
+    segments.push({ id: `note-${i}`, title: note.heading, text: parts.join(' ') });
+  });
+
+  (lesson.sections || []).forEach((section, i) => {
+    const body = sinhalaText(section.contentEn, section.explanationSi);
+    const simple = sinhalaText(section.explanationSi);
+    const parts = [`ඊළඟට, ${section.title}.`, ensureSentence(body)];
+    if (simple && simple !== body && simple.length > 20) {
+      parts.push(`ඒ කියන්නේ, ${ensureSentence(simple)}`);
+    }
+    segments.push({ id: `section-${i}`, title: section.title, text: parts.join(' ') });
+  });
+
+  const example = lesson.examples[0];
+  if (example) {
+    segments.push({
+      id: 'example',
+      title: 'උදාහරණයක් බලමු',
+      text: [
+        'දැන් උදාහරණයක් අරගෙන බලමු.',
+        ensureSentence(sinhalaText(example.problem)),
+        ensureSentence(sinhalaText(example.solutionSteps, example.explanationSi)),
+        ensureSentence(sinhalaText(example.explanationSi)),
+        'තේරුණාද? උදාහරණය ආයෙත් බලලා තනියම උත්සාහ කරලා බලන්න.',
+      ].filter(Boolean).join(' '),
+    });
+  }
+
+  const vocab = lesson.vocabulary.slice(0, 8);
+  if (vocab.length) {
+    segments.push({
+      id: 'vocab',
+      title: 'වැදගත් වචන',
+      text: [
+        'දැන් මේ පාඩමේ වැදගත් වචන ටිකක් බලමු.',
+        ...vocab.map((v) => `${v.word} කියන්නේ, ${ensureSentence(v.meaningSi)}`),
+        'මේ වචන පොතේ ලියාගෙන මතක තියාගන්න.',
+      ].join(' '),
+    });
+  }
+
+  const check = lesson.mcqs[0];
+  if (check) {
+    segments.push({
+      id: 'check',
+      title: 'පොඩි ප්‍රශ්නයක්',
+      text: [
+        'දැන් මම ප්‍රශ්නයක් අහන්නම්. හිතලා උත්තර දෙන්න.',
+        ensureSentence(check.question),
+        `උත්තරය තමයි, ${ensureSentence(check.options[check.correctIndex] || '')}`,
+        ensureSentence(check.explanationSi),
+        'හරි උත්තරය දුන්නා නම් හොඳයි!',
+      ].join(' '),
+    });
+  }
+
+  const homework = lesson.homework[0];
+  segments.push({
+    id: 'recap',
+    title: 'අවසාන සාරාංශය',
+    text: [
+      `අද අපි ${title} පාඩම ඉගෙන ගත්තා.`,
+      ensureSentence(sinhalaText(lesson.overviewSi, lesson.overview)),
+      homework ? `ගෙදර වැඩ විදිහට, ${ensureSentence(sinhalaText(homework.task))}` : '',
+      'පාඩමේ ප්‍රශ්න ටිකත් කරලා බලන්න. හොඳට වැඩ කළා පුතේ! ඊළඟ පාඩමෙන් හමුවෙමු.',
+    ].filter(Boolean).join(' '),
+  });
+
+  return segments.filter((s) => s.text.trim().length > 0);
+}
+
+function englishScript(lesson: LessonData): TeacherSegment[] {
+  const segments: TeacherSegment[] = [];
+
+  segments.push({
+    id: 'intro',
+    title: 'Introduction',
+    text: [
+      `Hello Sachee! Today's English lesson is, ${lesson.title}.`,
+      `This is Unit ${lesson.unitNumber}. Listen carefully, and repeat after me when I ask you.`,
+      ensureSentence(englishText(lesson.overview)),
+      "Let's begin.",
+    ].join(' '),
+  });
+
+  lesson.notes.forEach((note, i) => {
+    segments.push({
+      id: `note-${i}`,
+      title: note.heading,
+      text: [`Now, ${note.heading}.`, ensureSentence(englishText(note.contentEn))].join(' '),
+    });
+  });
+
+  (lesson.sections || []).slice(0, 6).forEach((section, i) => {
+    segments.push({
+      id: `section-${i}`,
+      title: section.title,
+      text: [`Next, ${section.title}.`, ensureSentence(englishText(section.contentEn))].join(' '),
+    });
+  });
+
+  const vocab = lesson.vocabulary.slice(0, 8);
+  if (vocab.length) {
+    segments.push({
+      id: 'vocab',
+      title: 'Key words',
+      text: [
+        'Now listen to the key words. Repeat each word after me.',
+        ...vocab.map((v) => `${v.word}. ${ensureSentence(englishText(v.example))}`),
+      ].join(' '),
+    });
+  }
+
+  segments.push({
+    id: 'recap',
+    title: 'Recap',
+    text: [
+      `Today we learned about ${lesson.title}.`,
+      ensureSentence(englishText(lesson.overview)),
+      'Practise the speaking and writing activities in this lesson. Well done, Sachee!',
+    ].join(' '),
+  });
+
+  return segments.filter((s) => s.text.trim().length > 0);
+}

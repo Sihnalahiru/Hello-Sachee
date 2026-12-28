@@ -41,6 +41,16 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap
     buddhism: [{ id: 'buddhism', label: 'Grade 8 Buddhism textbook', file: 'bud g-8.pdf' }],
     civic: [{ id: 'civic', label: 'Grade 8 Civic Education textbook', file: 'civic g-8 S.pdf' }],
     history: [{ id: 'history', label: 'Grade 8 History textbook', file: 'history G-8 S.pdf' }],
+    maths: [
+      { id: 'maths-part-1', label: 'Grade 8 Mathematics — Part I', file: 'maths g-8 p-I S.pdf' },
+      { id: 'maths-part-2', label: 'Grade 8 Mathematics — Part II', file: 'maths g-8 p-II S.pdf' },
+    ],
+    sinhala: [{ id: 'sinhala', label: 'Grade 8 Sinhala textbook', file: 'sinhala G-8.pdf' }],
+    geography: [{ id: 'geography', label: 'Grade 8 Geography textbook', file: 'geo 8 S.pdf' }],
+    ict: [
+      { id: 'ict-reading', label: 'Grade 8 ICT — Reading Book', file: 'Grade 8 - ICT_CTP.pdf' },
+      { id: 'ict-workbook', label: 'Grade 8 ICT — Workbook', file: 'Information Communication_G8 S.pdf' },
+    ],
   };
   const activePdfs = subjectPdfs[selectedSubject] || [];
   const pdfUrl = (file: string) => `${import.meta.env.BASE_URL}assets/aistudio/${encodeURIComponent(file)}`;

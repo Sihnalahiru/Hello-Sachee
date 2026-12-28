@@ -18,6 +18,8 @@ interface TextbookPagesGalleryProps {
   wbPdfPage?: number;
   pbFolder?: string;
   pbBookLabel?: string;
+  wbFolder?: string;
+  wbBookLabel?: string;
 }
 
 function buildPageList(folder: string, range?: [number, number]) {
@@ -43,9 +45,11 @@ export const TextbookPagesGallery: React.FC<TextbookPagesGalleryProps> = ({
   wbPdfPage,
   pbFolder = 'pb',
   pbBookLabel = 'Pupil’s Book',
+  wbFolder = 'wb',
+  wbBookLabel = 'Workbook',
 }) => {
   const pbPages = useMemo(() => buildPageList(pbFolder, pbPageRange), [pbFolder, pbPageRange]);
-  const wbPages = useMemo(() => buildPageList('wb', wbPageRange), [wbPageRange]);
+  const wbPages = useMemo(() => buildPageList(wbFolder, wbPageRange), [wbFolder, wbPageRange]);
 
   const [book, setBook] = useState<'pb' | 'wb'>(pbPages.length > 0 ? 'pb' : 'wb');
   const [idx, setIdx] = useState(0);
@@ -95,7 +99,7 @@ export const TextbookPagesGallery: React.FC<TextbookPagesGalleryProps> = ({
                 book === 'wb' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Workbook ({wbPages.length} pages)
+              {wbBookLabel} ({wbPages.length} pages)
             </button>
           )}
         </div>
@@ -134,7 +138,7 @@ export const TextbookPagesGallery: React.FC<TextbookPagesGalleryProps> = ({
           <div className="px-4 sm:px-5 py-3 border-b border-slate-200/80 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs font-mono tabular-nums font-semibold text-[#1D4ED8]">
-                {book === 'pb' ? pbBookLabel : 'Workbook'} · Page {current.bookPage}
+                {book === 'pb' ? pbBookLabel : wbBookLabel} · Page {current.bookPage}
               </p>
               <p className="text-[11px] text-slate-500">
                 Unit {unitNumber} · {idx + 1} of {pages.length} official printed pages
@@ -156,7 +160,7 @@ export const TextbookPagesGallery: React.FC<TextbookPagesGalleryProps> = ({
           >
             <img
               src={current.url}
-              alt={`${book === 'pb' ? pbBookLabel : 'Workbook'} page ${current.bookPage}`}
+              alt={`${book === 'pb' ? pbBookLabel : wbBookLabel} page ${current.bookPage}`}
               loading="eager"
               className="w-full max-w-2xl rounded-xl border border-slate-200 shadow-sm bg-white"
             />
@@ -230,7 +234,7 @@ export const TextbookPagesGallery: React.FC<TextbookPagesGalleryProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <span className="text-sm font-semibold font-mono tabular-nums">
-              {book === 'pb' ? pbBookLabel : 'Workbook'} · Page {current.bookPage}
+              {book === 'pb' ? pbBookLabel : wbBookLabel} · Page {current.bookPage}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -267,7 +271,7 @@ export const TextbookPagesGallery: React.FC<TextbookPagesGalleryProps> = ({
           >
             <img
               src={current.url}
-              alt={`${book === 'pb' ? pbBookLabel : 'Workbook'} page ${current.bookPage}`}
+              alt={`${book === 'pb' ? pbBookLabel : wbBookLabel} page ${current.bookPage}`}
               className="w-full max-w-4xl bg-white rounded-lg"
             />
           </div>

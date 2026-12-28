@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Generate Book Page images for Buddhism, Civic Education and History from the
-# textbook PDFs already in public/assets/aistudio/.
+# Generate Book Page images from the textbook PDFs already in
+# public/assets/aistudio/ (Buddhism, Civic, History, Mathematics I/II,
+# Sinhala, Geography, ICT reading book + workbook).
 #
 # These images are generated during the GitHub Pages build instead of being
-# committed as 380 binary files. Printed page 1 is PDF page 11 in all three
-# books (verified offset +10). Output: public/textbook-pages/<subject>/pNNN.jpg
+# committed as binary files. Offsets verified against chapter title pages:
+# +10 for Buddhism/Civic/History/Maths I/Maths II/Sinhala/Geography,
+# +8 for both ICT books. Output: public/textbook-pages/<folder>/pNNN.jpg
 # where NNN is the printed page number, width 638px, JPEG quality 72.
 set -euo pipefail
 
@@ -63,3 +65,9 @@ generate() {
 generate buddhism "public/assets/aistudio/bud g-8.pdf" 153 10
 generate civic "public/assets/aistudio/civic g-8 S.pdf" 149 10
 generate history "public/assets/aistudio/history G-8 S.pdf" 78 10
+generate maths1 "public/assets/aistudio/maths g-8 p-I S.pdf" 171 10
+generate maths2 "public/assets/aistudio/maths g-8 p-II S.pdf" 172 10
+generate sinhala "public/assets/aistudio/sinhala G-8.pdf" 196 10
+generate geography "public/assets/aistudio/geo 8 S.pdf" 65 10
+generate ict "public/assets/aistudio/Grade 8 - ICT_CTP.pdf" 90 8
+generate ictwb "public/assets/aistudio/Information Communication_G8 S.pdf" 58 8

@@ -138,3 +138,123 @@ GitHub integration (403 creating the tree), so generation is hooked into the
 existing workflow instead: `audit:subjects` and `build` in package.json run
 scripts/generate-book-pages.sh first, and the script installs poppler-utils
 on the runner when pdftoppm is missing. No workflow file change is pushed.
+
+## Phase 2 — Mathematics, Sinhala, Geography, ICT + Maths/English focus + Sinhala teacher audio (28 Dec 2026)
+
+Lahiru: "Dan Maths, Sinhala, Geography, ICT hadanna machan", then added:
+Maths heavy focus (son weak at maths, lots of practice sums + app features),
+English heavy focus (book + spoken + elocution + writing), and every subject
+except English explained in Sinhala with a native Sinhala audio voice like a
+real teacher in class. Local build only — NOT pushed.
+
+### Book structure findings (planned totals were wrong for two subjects)
+
+| Book | File | PDF pp. | Printed pp. | Offset | Structure |
+|---|---|---:|---:|---:|---|
+| Maths Part I | maths g-8 p-I S.pdf | 181 | 1–171 | +10 | Units 1–14 |
+| Maths Part II | maths g-8 p-II S.pdf | 182 | 1–172 | +10 | Units 15–30 |
+| Sinhala | sinhala G-8.pdf | 206 | 1–196 | +10 | 23 book units → 16 lessons (related units grouped, ranges contiguous 1–195, p.196 folio only) |
+| Geography | geo 8 S.pdf | 76 | 1–65 | +10 | 4 book units → 8 lessons (each split at a natural break, pp.1–65) |
+| ICT reading book | Grade 8 - ICT_CTP.pdf | 98 | 1–90 | +8 | 6 chapters + glossary pp.71–90 = lesson 7 revision |
+| ICT workbook | Information Communication_G8 S.pdf | 66 | 1–58 | +8 | Same 6 chapters, mapped 1:1 to lessons 1–6 |
+
+Offsets verified against every chapter title page (ICT is +8, not phase 1's
++10). Maths totalUnits corrected 20 → 30 so no book unit is missed; the old
+starter lesson was replaced by PDF Unit 1. Health & PE still has no PDF and
+stays deferred (0/9).
+
+### Content totals (audit-verified)
+
+- Mathematics 30/30 lessons, 450 MCQs, 540 vocabulary (mathsUnits1to10/11to20/21to30.ts).
+  All numeric answers computed in Python generators with distractor assertions.
+- Sinhala 16/16, 240 MCQs, 288 vocabulary (sinhalaUnits.ts).
+- Geography 8/8, 120 MCQs, 160 vocabulary (geographyUnits.ts). Dated stats
+  labelled with book source dates (planet/satellite table 21.02.2016 etc.).
+- ICT 7/7, 105 MCQs, 146 vocabulary (ictUnits.ts), workbook deep links +
+  workbook Book Pages (new wbFolder support in types/gallery/audit).
+- App total: 128 lessons, 1,984 MCQs, 2,698 vocabulary. Only Health & PE empty.
+- PDF library now lists all 13 PDFs (SubjectsView), base-prefixed/encoded.
+- Book-page generation extended: maths1 171, maths2 172, sinhala 196,
+  geography 65, ict 90, ictwb 58 images generated at deploy (not committed);
+  folders added to .gitignore.
+
+### Maths heavy-focus features
+
+- New "🔢 ගණන් පුහුණුව" tab on every Maths lesson (MathsPracticeTab +
+  lib/mathsPractice.ts): unlimited procedural sum sets (10 per set, regenerate
+  forever), difficulty ලේසි/මධ්‍යම/අමාරු, 20 skill generators mapped to each
+  unit by title keywords + core rotation, typed answers (number/decimal/
+  fraction) checked instantly, step-by-step Sinhala solutions, hints,
+  encouraging feedback. Answers are computed in code — correct by
+  construction; audit samples every skill × difficulty and verifies each
+  answerText is accepted as correct.
+- Daily drill: date-seeded 10 mixed sums, streak tracking; per-unit
+  attempts/accuracy + weak-unit list; totals — all in localStorage
+  (hs-maths-practice-v1). Dashboard "Maths focus — අද ගණන් 10" card.
+- Worked examples in Maths lessons reveal step by step (පියවර 1, 2, …).
+
+### English heavy-focus features
+
+- New "🎤 Spoken · Elocution · Writing" tab on every English lesson
+  (EnglishFocusTab + data/englishFocus.ts, all 10 units matched to book
+  themes/grammar): spoken dialogue with per-line audio, 6 listen-and-repeat
+  lines, 3 pronunciation focuses with word audio + Sinhala tips, 1-minute
+  talk prompt; original elocution piece per unit (6 poems, 2 passages,
+  2 speeches — not copied from the book) with line-by-line audio, Sinhala
+  delivery tips/meaning, mic practice via existing SpeakingEvaluator;
+  guided writing (varied kinds) with format checklist, useful phrases,
+  auto-saved writing pad with word count, model answer (121–137 words)
+  with audio, Sinhala self-check. Dashboard "English focus" card.
+
+### Sinhala teacher audio (all subjects except English)
+
+- lib/teacherScript.ts builds a teacher-style spoken script from each
+  lesson's own content: greeting → overview → each note/section explained
+  → worked example talked through → key words → check question with answer
+  → recap + homework. English lessons get the same in English. Audit fails
+  if any in-scope lesson's script has <5 segments, <600 chars, or (non-
+  English) is not mainly Sinhala.
+- TeacherAudioPanel on every lesson's Notes tab: play whole lesson,
+  pause/resume/stop, tap any segment to play from there, current segment
+  highlighted, speed 0.85×/1×/1.15×.
+- lib/audio.ts upgraded: sentence-chunked TTS (no 1,200-char truncation),
+  voiceschanged handling, Sinhala voice selection (si-LK) and never reads
+  Sinhala with an English voice, slightly slower Sinhala rate, pause/resume,
+  server TTS skipped on static GitHub Pages (no /api there).
+- PLATFORM LIMIT, plainly: this is device text-to-speech, not a recorded
+  human teacher. Voice quality depends on the Sinhala voice installed on
+  the device; if none is found the panel shows a hint (iPhone: Settings →
+  Accessibility → Spoken Content → Voices → Sinhala, download the voice).
+
+### Verification — 28 Dec 2026 (CI simulation)
+
+Deleted all 9 generated book-page folders, then: `bun run lint` PASS;
+`bun run audit:subjects` PASS (regenerated all 1,132 book pages; 128
+lessons; 16 warnings = pre-existing English/Science optional gaps + Health
+deferred); `bun run audit:games` PASS (128 lessons, 1,984 MCQs, 2,698
+vocabulary); `bun run build` PASS (precache 18 entries / 4,862 KiB; app
+chunk 4,659 kB, gzip 990 kB — large, code-splitting is future work).
+dist verified: 13 PDFs, book-page folders pb 109, wb 78, sci1 124, sci2 142,
+buddhism 153, civic 149, history 78, maths1 171, maths2 172, sinhala 196,
+geography 65, ict 90, ictwb 58; dist total 237 MB (PDFs + page images,
+served as static files, not precached). Teacher scripts spot-checked
+(Maths U1 11 segments/3,101 chars Sinhala; ICT U1 14/5,131; English U1
+12/4,443 English).
+
+### Not verified / uncertainties
+
+- Nothing pushed; live site still phase 1 until Lahiru approves a push card
+  (snapshot push, text files only, no workflow files).
+- Phone layout, mic/TTS playback on Lahiru's iPhone (incl. whether a
+  Sinhala voice is installed), AI Sensei answers, Google sync,
+  notifications, Home Screen install — unverified.
+- FM-font conversion garbles English terms/URLs inside Sinhala books;
+  restored only where obvious, unreliable details omitted. Sinhala grouped
+  lessons and Geography split lessons cover the full books but at different
+  granularity than book units (mapping documented in data file headers).
+- ICT lesson 7 is the book glossary as revision (book has 6 chapters);
+  workbook has no counterpart for it. Maths Part II last printed page 172
+  is offset-inferred (folio did not extract), consistent with Part I.
+- Content is PDF-grounded study notes in our own words, not a human
+  proofread of every lesson; audit proves structure/counts/links/images,
+  maths answers are computed/verified as described.

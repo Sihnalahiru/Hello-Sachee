@@ -26,6 +26,9 @@ import { InteractivePracticeTab } from './InteractivePracticeTab';
 import { SpeakingEvaluator } from './SpeakingEvaluator';
 import { TextbookPagesGallery } from './TextbookPagesGallery';
 import { VoiceButton } from './VoiceButton';
+import { TeacherAudioPanel } from './TeacherAudioPanel';
+import { MathsPracticeTab } from './MathsPracticeTab';
+import { EnglishFocusTab } from './EnglishFocusTab';
 
 export type LessonTab =
   | 'notes'
@@ -37,6 +40,8 @@ export type LessonTab =
   | 'mcq'
   | 'practical'
   | 'speaking'
+  | 'maths-practice'
+  | 'english-focus'
   | 'pdf';
 
 interface LessonViewProps {
@@ -85,6 +90,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
   const [homework, setHomework] = useState<HomeworkItem[]>(lesson.homework);
   const [mcqs, setMcqs] = useState<McqQuestion[]>(lesson.mcqs);
   const [shownAnswers, setShownAnswers] = useState<Record<number, boolean>>({});
+  const [shownSteps, setShownSteps] = useState<Record<number, number>>({});
   const [generating, setGenerating] = useState<string | null>(null);
 
   // MCQ Quiz state
@@ -275,6 +281,12 @@ export const LessonView: React.FC<LessonViewProps> = ({
     { id: 'mcq', label: `MCQ (${mcqs.length})` },
     { id: 'practical', label: 'Practical' },
     { id: 'speaking', label: 'Speak & Read' },
+    ...(lesson.subjectId === 'maths'
+      ? [{ id: 'maths-practice' as LessonTab, label: '🔢 ගණන් පුහුණුව' }]
+      : []),
+    ...(lesson.subjectId === 'english'
+      ? [{ id: 'english-focus' as LessonTab, label: '🎤 Spoken · Elocution · Writing' }]
+      : []),
     ...(pdfUrl || hasBookPdfs ? [{ id: 'pdf' as LessonTab, label: hasBookPdfs ? 'PDF Links' : 'Original PDF' }] : []),
   ];
 
@@ -399,6 +411,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
       {/* TAB: STUDY NOTES & VOCABULARY */}
       {tab === 'notes' && (
         <div className="space-y-6">
+          <TeacherAudioPanel lesson={lesson} voiceSpeed={voiceSpeed} onToast={onToast} />
           <div className="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-bold text-slate-900">Lesson Overview</h2>
@@ -682,6 +695,8 @@ export const LessonView: React.FC<LessonViewProps> = ({
           wbPdfPage={lesson.wbPdfPage}
           pbFolder={lesson.pbFolder}
           pbBookLabel={lesson.pbBookLabel}
+          wbFolder={lesson.wbFolder}
+          wbBookLabel={lesson.wbBookLabel}
         />
       )}
 
@@ -849,7 +864,37 @@ export const LessonView: React.FC<LessonViewProps> = ({
                   />
                 </div>
                 <p className="text-sm font-medium text-slate-900 bg-slate-50 rounded-xl p-4">{ex.problem}</p>
-                <p className="text-sm text-slate-700 whitespace-pre-line">{ex.solutionSteps}</p>
+                {(() => {
+                  const steps = ex.solutionSteps.split(/\n|(?<=\.)\s+(?=[A-Z\u0D80-\u0DFF0-9])/).map((s) => s.trim()).filter(Boolean);
+                  const visible = shownSteps[i] ?? (lesson.subjectId === 'maths' ? 0 : steps.length);
+                  return (
+                    <div className="space-y-2">
+                      {steps.slice(0, visible).map((step, si) => (
+                        <p key={si} className="text-sm text-slate-700 sinhala-text">
+                          <span className="font-black text-[#1D4ED8]">පියවර {si + 1}:</span> {step}
+                        </p>
+                      ))}
+                      {visible < steps.length && (
+                        <button
+                          type="button"
+                          onClick={() => setShownSteps((prev) => ({ ...prev, [i]: visible + 1 }))}
+                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-blue-50 text-[#1D4ED8] text-xs font-black cursor-pointer"
+                        >
+                          <Eye className="h-4 w-4" /> ඊළඟ පියවර බලන්න ({visible}/{steps.length})
+                        </button>
+                      )}
+                      {visible >= steps.length && steps.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setShownSteps((prev) => ({ ...prev, [i]: 0 }))}
+                          className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
+                        >
+                          <EyeOff className="h-3.5 w-3.5" /> පියවර සඟවන්න
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
                 <p className="text-sm text-slate-800 sinhala-text pt-2 border-t border-slate-100">{ex.explanationSi}</p>
               </div>
             ))}
@@ -1102,6 +1147,21 @@ export const LessonView: React.FC<LessonViewProps> = ({
             </div>
           )}
         </div>
+      )}
+
+      {/* TAB: MATHS HEAVY PRACTICE */}
+      {tab === 'maths-practice' && lesson.subjectId === 'maths' && (
+        <MathsPracticeTab lesson={lesson} voiceSpeed={voiceSpeed} onToast={onToast} />
+      )}
+
+      {/* TAB: ENGLISH SPOKEN / ELOCUTION / WRITING FOCUS */}
+      {tab === 'english-focus' && lesson.subjectId === 'english' && (
+        <EnglishFocusTab
+          lesson={lesson}
+          voiceSpeed={voiceSpeed}
+          onEvaluated={(mode, score) => onUpdateSkillScore(lesson, mode, score)}
+          onToast={onToast}
+        />
       )}
 
       {/* TAB: SPEAKING & READING */}

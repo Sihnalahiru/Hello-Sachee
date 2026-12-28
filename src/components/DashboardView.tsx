@@ -16,7 +16,7 @@ interface DashboardViewProps {
   voiceSpeed: number;
   isSignedIn: boolean;
   onSignIn: () => void;
-  onOpenLesson: (lesson: LessonData, tab?: 'notes' | 'mcq' | 'speaking' | 'practical') => void;
+  onOpenLesson: (lesson: LessonData, tab?: 'notes' | 'mcq' | 'speaking' | 'practical' | 'maths-practice' | 'english-focus') => void;
   onNavigate: (view: AppView) => void;
   onEnableNotifications: () => void;
   onToast: (msg: string) => void;
@@ -42,6 +42,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const accuracy = todayStat.questionsAnswered ? Math.round((todayStat.correctCount / todayStat.questionsAnswered) * 100) : 0;
   const completedLessons = Object.values(progressMap).filter((p) => p.completed).length;
   const englishLessons = lessons.filter((l) => l.subjectId === 'english').slice(0, 3);
+  const firstMathsLesson = lessons.find((l) => l.subjectId === 'maths');
   const activeWeak = weakTopics.filter((w) => !w.resolved);
   const nextLesson = englishLessons.find((l) => !progressMap[l.id]?.completed) || englishLessons[0];
   const greetingScript = `ආයුබෝවන් ${profile.studentName}! අද අපි අලුත් දෙයක් ඉගෙන ගනිමු. Your learning adventure starts here!`;
@@ -152,6 +153,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="hs-feature-card bg-[#FCE8D9]">
           <div className="relative z-10"><span className="text-3xl">🎧</span><h3 className="mt-3 text-xl font-black text-[#874B2D]">Listen & speak</h3><p className="mt-1 max-w-xs text-sm text-[#9A6C51]">Practice reading and speaking with your coach.</p><button onClick={() => englishLessons[0] && onOpenLesson(englishLessons[0], 'speaking')} className="mt-4 hs-feature-btn text-[#874B2D]">Start practice <ArrowRight className="h-4 w-4" /></button></div>
           <Headphones className="absolute -bottom-4 -right-2 h-36 w-36 text-[#F4CDB4] opacity-80" />
+        </div>
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-2">
+        <div className="hs-feature-card bg-[#E3E7FF]">
+          <div className="relative z-10">
+            <span className="text-3xl">🔢</span>
+            <h3 className="mt-3 text-xl font-black text-[#37449E]">Maths focus — අද ගණන් 10</h3>
+            <p className="mt-1 max-w-xs text-sm text-[#5A66B8] sinhala-text">හැමදාම ගණන් 10ක් හදලා streak එක රැකගන්න. ඕනෑ තරම් අමතර ගණනුත් තියෙනවා!</p>
+            <button onClick={() => firstMathsLesson && onOpenLesson(firstMathsLesson, 'maths-practice')} className="mt-4 hs-feature-btn text-[#37449E]">ගණන් හදමු <ArrowRight className="h-4 w-4" /></button>
+          </div>
+        </div>
+        <div className="hs-feature-card bg-[#DDEBFF]">
+          <div className="relative z-10">
+            <span className="text-3xl">🎤</span>
+            <h3 className="mt-3 text-xl font-black text-[#1D4ED8]">English focus</h3>
+            <p className="mt-1 max-w-xs text-sm text-[#4A6FA5]">Spoken English, elocution recitation and guided writing for every unit.</p>
+            <button onClick={() => nextLesson && onOpenLesson(nextLesson, 'english-focus')} className="mt-4 hs-feature-btn text-[#1D4ED8]">Start speaking <ArrowRight className="h-4 w-4" /></button>
+          </div>
         </div>
       </section>
 

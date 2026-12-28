@@ -2,11 +2,15 @@ import { existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
 import { BUILTIN_LESSONS, SUBJECTS } from '../src/data/syllabus';
+import { buildTeacherScript } from '../src/lib/teacherScript';
+import { ENGLISH_FOCUS_UNITS } from '../src/data/englishFocus';
+import { MATHS_SKILLS, generateSet, isAnswerCorrect } from '../src/lib/mathsPractice';
 
-// Subjects Lahiru asked to complete now ("danata tiyena tika complete karanna").
+// Subjects Lahiru asked to complete (phase 1: English/Science/Buddhism/Civic/
+// History; phase 2, 28 Dec 2026: Mathematics/Sinhala/Geography/ICT).
 // Deferred subjects (completion postponed by the owner) are reported as warnings,
 // never silently counted as complete.
-const IN_SCOPE = new Set(['english', 'science', 'buddhism', 'civic', 'history']);
+const IN_SCOPE = new Set(['english', 'science', 'buddhism', 'civic', 'history', 'maths', 'sinhala', 'geography', 'ict']);
 
 const EXPECTED_PDFS = [
   'en_PB_g-8_6ef4b4b2.pdf',
@@ -16,6 +20,12 @@ const EXPECTED_PDFS = [
   'bud g-8.pdf',
   'civic g-8 S.pdf',
   'history G-8 S.pdf',
+  'maths g-8 p-I S.pdf',
+  'maths g-8 p-II S.pdf',
+  'sinhala G-8.pdf',
+  'geo 8 S.pdf',
+  'Grade 8 - ICT_CTP.pdf',
+  'Information Communication_G8 S.pdf',
 ];
 
 // Generic placeholder copy from the old source-linked stub lessons.
@@ -153,7 +163,60 @@ for (const lesson of BUILTIN_LESSONS) {
   if (lesson.wbPdfUrl) checkPdfUrl(lesson.id, 'wbPdfUrl', lesson.wbPdfUrl);
   if (!lesson.pbPdfPage || lesson.pbPdfPage < 1) errors.push(`${at} missing pbPdfPage deep link.`);
   checkBookPages(lesson.id, lesson.pbFolder, lesson.pbPageRange);
-  if (lesson.wbPageRange) checkBookPages(lesson.id, 'wb', lesson.wbPageRange);
+  if (lesson.wbPageRange) checkBookPages(lesson.id, lesson.wbFolder || 'wb', lesson.wbPageRange);
+}
+
+// Teacher-class audio script: every in-scope lesson must produce a spoken
+// explanation — Sinhala for every subject except English, English for English.
+for (const lesson of BUILTIN_LESSONS) {
+  if (!IN_SCOPE.has(lesson.subjectId)) continue;
+  const segments = buildTeacherScript(lesson);
+  const totalChars = segments.reduce((sum, s) => sum + s.text.length, 0);
+  if (segments.length < 5) {
+    errors.push(`Lesson "${lesson.id}" teacher script has ${segments.length} segments (< 5).`);
+  }
+  if (totalChars < 600) {
+    errors.push(`Lesson "${lesson.id}" teacher script is only ${totalChars} chars (< 600).`);
+  }
+  if (lesson.subjectId !== 'english') {
+    const sinhalaChars = segments.reduce(
+      (sum, s) => sum + (s.text.match(/[\u0D80-\u0DFF]/g) || []).length,
+      0
+    );
+    if (sinhalaChars < totalChars * 0.4) {
+      errors.push(`Lesson "${lesson.id}" teacher script is not mainly Sinhala (${sinhalaChars}/${totalChars} Sinhala chars).`);
+    }
+  }
+}
+
+// English focus (spoken / elocution / writing) must cover all 10 units.
+if (ENGLISH_FOCUS_UNITS.length !== 10) {
+  errors.push(`English focus has ${ENGLISH_FOCUS_UNITS.length} units, expected 10.`);
+}
+for (const unit of ENGLISH_FOCUS_UNITS) {
+  if (unit.spoken.dialogue.length < 8) errors.push(`English focus unit ${unit.unitNumber} dialogue < 8 lines.`);
+  if (unit.spoken.repeatLines.length < 6) errors.push(`English focus unit ${unit.unitNumber} repeat lines < 6.`);
+  if (unit.spoken.pronunciationFocus.length < 2) errors.push(`English focus unit ${unit.unitNumber} pronunciation focus < 2.`);
+  if (unit.elocution.lines.length < 8) errors.push(`English focus unit ${unit.unitNumber} elocution < 8 lines.`);
+  if (unit.writing.formatChecklist.length < 5) errors.push(`English focus unit ${unit.unitNumber} writing checklist < 5.`);
+  if (unit.writing.modelAnswer.split(/\s+/).length < 100) {
+    errors.push(`English focus unit ${unit.unitNumber} model answer < 100 words.`);
+  }
+}
+
+// Maths practice generators: sampled sums must have finite, checkable answers.
+for (const skill of MATHS_SKILLS) {
+  for (const difficulty of [1, 2, 3] as const) {
+    const sums = generateSet([skill.key], difficulty, 10, 4242 + difficulty);
+    if (sums.length < 10) errors.push(`Maths practice ${skill.key} d${difficulty} generated ${sums.length} sums (< 10).`);
+    for (const sum of sums) {
+      if (!Number.isFinite(sum.answer)) errors.push(`Maths practice ${skill.key} sum has non-finite answer: "${sum.question}"`);
+      if (!isAnswerCorrect(sum, sum.answerText)) {
+        errors.push(`Maths practice ${skill.key} answerText not accepted as correct: "${sum.question}" -> "${sum.answerText}"`);
+      }
+      if (sum.solutionSi.length < 1) errors.push(`Maths practice ${skill.key} sum missing solution: "${sum.question}"`);
+    }
+  }
 }
 
 console.log(`Subject coverage audit: ${SUBJECTS.length} subjects · ${BUILTIN_LESSONS.length} built-in lessons`);
@@ -189,5 +252,5 @@ if (errors.length) {
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log('PASS: in-scope subjects (English, Science, Buddhism, Civic, History) are complete: counts, content, PDF links and Book Pages verified.');
+  console.log('PASS: in-scope subjects (English, Science, Buddhism, Civic, History, Mathematics, Sinhala, Geography, ICT) are complete: counts, content, PDF links and Book Pages verified.');
 }

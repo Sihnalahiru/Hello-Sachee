@@ -1,6 +1,7 @@
 let currentAudio: HTMLAudioElement | null = null;
 let currentOwnerId: string | null = null;
 let ttsQuotaBlockedUntil = 0;
+let speechQueueToken = 0;
 
 const audioCache = new Map<string, string>();
 const listeners = new Set<(activeOwnerId: string | null, status: 'idle' | 'loading' | 'playing') => void>();
@@ -32,6 +33,7 @@ export function cleanTextForSpeech(raw: string): string {
 }
 
 export function stopVoicePlayback(): void {
+  speechQueueToken += 1;
   if (currentAudio) {
     currentAudio.onended = null;
     currentAudio.onerror = null;
@@ -49,47 +51,168 @@ export function stopVoicePlayback(): void {
   }
 }
 
+export function pauseVoicePlayback(): void {
+  if (currentAudio) currentAudio.pause();
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    window.speechSynthesis.pause();
+  }
+}
+
+export function resumeVoicePlayback(): void {
+  if (currentAudio) void currentAudio.play().catch(() => undefined);
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    window.speechSynthesis.resume();
+  }
+}
+
 function containsSinhala(text: string): boolean {
   return /[\u0D80-\u0DFF]/.test(text);
 }
 
-function pickBestBrowserVoice(language: 'si-LK' | 'en-US' | 'mixed', text: string): SpeechSynthesisVoice | null {
+export interface VoiceStatus {
+  supported: boolean;
+  hasSinhalaVoice: boolean;
+  sinhalaVoiceName: string | null;
+  hasEnglishVoice: boolean;
+  englishVoiceName: string | null;
+}
+
+function findSinhalaVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+  return (
+    voices.find((v) => v.lang.toLowerCase() === 'si-lk') ||
+    voices.find((v) => v.lang.toLowerCase().startsWith('si')) ||
+    voices.find((v) => v.name.toLowerCase().includes('sinhala')) ||
+    null
+  );
+}
+
+function findEnglishVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+  return (
+    voices.find((v) => v.lang.toLowerCase() === 'en-lk') ||
+    voices.find((v) => v.lang.toLowerCase() === 'en-in') ||
+    voices.find((v) => v.lang.toLowerCase() === 'en-gb') ||
+    voices.find((v) => v.lang.toLowerCase() === 'en-us') ||
+    voices.find((v) => v.lang.toLowerCase().startsWith('en')) ||
+    null
+  );
+}
+
+/**
+ * Which device voices exist right now. Voices often load asynchronously,
+ * so callers should also subscribe with onVoicesChanged().
+ * Note: voice quality depends on the device. iPhones may need the Sinhala
+ * voice downloaded in Settings > Accessibility > Spoken Content > Voices.
+ */
+export function getVoiceStatus(): VoiceStatus {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    return { supported: false, hasSinhalaVoice: false, sinhalaVoiceName: null, hasEnglishVoice: false, englishVoiceName: null };
+  }
+  const voices = window.speechSynthesis.getVoices();
+  const si = findSinhalaVoice(voices);
+  const en = findEnglishVoice(voices);
+  return {
+    supported: true,
+    hasSinhalaVoice: Boolean(si),
+    sinhalaVoiceName: si ? si.name : null,
+    hasEnglishVoice: Boolean(en),
+    englishVoiceName: en ? en.name : null,
+  };
+}
+
+export function onVoicesChanged(listener: () => void): () => void {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return () => undefined;
+  const synth = window.speechSynthesis;
+  synth.addEventListener?.('voiceschanged', listener);
+  // Trigger async voice loading on browsers that populate lazily.
+  synth.getVoices();
+  return () => synth.removeEventListener?.('voiceschanged', listener);
+}
+
+function pickBestBrowserVoice(
+  language: 'si-LK' | 'en-US' | 'mixed',
+  text: string
+): SpeechSynthesisVoice | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices();
   if (!voices.length) return null;
 
   const wantsSinhala = language === 'si-LK' || (language === 'mixed' && containsSinhala(text));
   if (wantsSinhala) {
-    const exactSi = voices.find((v) => v.lang.toLowerCase() === 'si-lk');
-    if (exactSi) return exactSi;
-    const anySi = voices.find((v) => v.lang.toLowerCase().startsWith('si') || v.name.toLowerCase().includes('sinhala'));
-    if (anySi) return anySi;
+    // Never read Sinhala text with an English voice — it garbles it.
+    // Returning null makes the utterance lang='si-LK' so the device can
+    // pick its own Sinhala voice if one is installed.
+    return findSinhalaVoice(voices);
   }
-
-  const slEn = voices.find((v) => v.lang.toLowerCase() === 'en-lk' || v.lang.toLowerCase() === 'en-in');
-  if (slEn) return slEn;
-  const gbEn = voices.find((v) => v.lang.toLowerCase() === 'en-gb');
-  if (gbEn) return gbEn;
-  const anyEn = voices.find((v) => v.lang.toLowerCase().startsWith('en'));
-  return anyEn || voices[0] || null;
+  return findEnglishVoice(voices) || voices[0] || null;
 }
 
-function speakWithBrowserFallback(
-  text: string,
-  ownerId: string | null,
-  language: 'si-LK' | 'en-US' | 'mixed',
-  speed: number,
-  onStart?: () => void,
-  onEnd?: () => void,
-  onError?: (msg: string) => void
-): boolean {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-    return false;
+/** Split long text into sentence-sized chunks so TTS never truncates. */
+export function chunkTextForSpeech(text: string, maxChars = 220): string[] {
+  const clean = cleanTextForSpeech(text);
+  if (!clean) return [];
+  const sentences = clean.match(/[^.!?…।]+[.!?…।]+["'”’)]?\s*|[^.!?…।]+$/g) || [clean];
+  const chunks: string[] = [];
+  let current = '';
+  for (const raw of sentences) {
+    const sentence = raw.trim();
+    if (!sentence) continue;
+    if (sentence.length > maxChars) {
+      if (current) { chunks.push(current); current = ''; }
+      // Split an over-long sentence on commas/semicolons, then hard-split.
+      let rest = sentence;
+      while (rest.length > maxChars) {
+        let cut = Math.max(rest.lastIndexOf(', ', maxChars), rest.lastIndexOf('; ', maxChars), rest.lastIndexOf(' ', maxChars));
+        if (cut < 40) cut = maxChars;
+        chunks.push(rest.slice(0, cut + 1).trim());
+        rest = rest.slice(cut + 1).trim();
+      }
+      if (rest) current = rest;
+      continue;
+    }
+    if (current && current.length + 1 + sentence.length > maxChars) {
+      chunks.push(current);
+      current = sentence;
+    } else {
+      current = current ? `${current} ${sentence}` : sentence;
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks.filter(Boolean);
+}
+
+interface SpeakOptions {
+  ownerId: string;
+  language: 'si-LK' | 'en-US' | 'mixed';
+  speed: number;
+  onStart?: () => void;
+  onEnd?: () => void;
+  onError?: (msg: string) => void;
+  onChunk?: (index: number, total: number) => void;
+  onMissingSinhalaVoice?: () => void;
+}
+
+function speakChunksWithBrowser(chunks: string[], options: SpeakOptions): boolean {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
+  if (!chunks.length) return false;
+  const { ownerId, language, speed } = options;
+  const token = ++speechQueueToken;
+  const wantsSinhala = language === 'si-LK' || chunks.some(containsSinhala);
+  if (wantsSinhala && !getVoiceStatus().hasSinhalaVoice) {
+    options.onMissingSinhalaVoice?.();
   }
 
-  try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text.slice(0, 1200));
+  let index = 0;
+  let started = false;
+  const speakNext = () => {
+    if (token !== speechQueueToken || currentOwnerId !== ownerId) return;
+    if (index >= chunks.length) {
+      currentOwnerId = null;
+      notifyListeners(null, 'idle');
+      options.onEnd?.();
+      return;
+    }
+    const text = chunks[index];
+    const utterance = new SpeechSynthesisUtterance(text);
     const voice = pickBestBrowserVoice(language, text);
     if (voice) {
       utterance.voice = voice;
@@ -97,50 +220,71 @@ function speakWithBrowserFallback(
     } else {
       utterance.lang = language === 'si-LK' || containsSinhala(text) ? 'si-LK' : 'en-US';
     }
-    utterance.rate = Math.min(1.6, Math.max(0.65, speed));
+    // Slightly slower than default for Sinhala teacher narration.
+    const baseRate = utterance.lang.toLowerCase().startsWith('si') ? 0.92 : 0.98;
+    utterance.rate = Math.min(1.6, Math.max(0.6, baseRate * speed));
     utterance.pitch = 1.0;
-
     utterance.onstart = () => {
-      if (ownerId && currentOwnerId !== ownerId) return;
-      notifyListeners(ownerId, 'playing');
-      onStart?.();
+      if (token !== speechQueueToken) return;
+      if (!started) {
+        started = true;
+        notifyListeners(ownerId, 'playing');
+        options.onStart?.();
+      }
+      options.onChunk?.(index, chunks.length);
     };
     utterance.onend = () => {
-      if (currentOwnerId === ownerId) {
+      if (token !== speechQueueToken) return;
+      index += 1;
+      speakNext();
+    };
+    utterance.onerror = (event) => {
+      if (token !== speechQueueToken) return;
+      // 'interrupted'/'canceled' happen on stop/pause churn — not an error.
+      if (event.error === 'interrupted' || event.error === 'canceled') return;
+      index += 1;
+      if (index < chunks.length) {
+        speakNext();
+      } else {
         currentOwnerId = null;
         notifyListeners(null, 'idle');
+        options.onError?.('Device voice unavailable. Try again in a moment.');
+        options.onEnd?.();
       }
-      onEnd?.();
     };
-    utterance.onerror = () => {
-      if (currentOwnerId === ownerId) {
-        currentOwnerId = null;
-        notifyListeners(null, 'idle');
-      }
-      onError?.('Device voice unavailable. Try again in a moment.');
-      onEnd?.();
-    };
-
     window.speechSynthesis.speak(utterance);
-    // Some Android browsers don't fire onstart immediately; ensure UI transitions cleanly
+  };
+
+  try {
+    window.speechSynthesis.cancel();
+    speakNext();
     notifyListeners(ownerId, 'playing');
-    onStart?.();
     return true;
   } catch {
     return false;
   }
 }
 
+function speakWithBrowserFallback(text: string, options: SpeakOptions): boolean {
+  return speakChunksWithBrowser(chunkTextForSpeech(text), options);
+}
+
+export interface PlayTeacherVoiceOptions {
+  ownerId?: string;
+  language?: 'si-LK' | 'en-US' | 'mixed';
+  speed?: number;
+  onStart?: () => void;
+  onEnd?: () => void;
+  onError?: (msg: string) => void;
+  /** Called as each sentence chunk starts (browser TTS path). */
+  onChunk?: (index: number, total: number) => void;
+  /** Sinhala was requested but no Sinhala voice is installed on this device. */
+  onMissingSinhalaVoice?: () => void;
+}
+
 export async function playTeacherVoice(
   rawText: string,
-  options?: {
-    ownerId?: string;
-    language?: 'si-LK' | 'en-US' | 'mixed';
-    speed?: number;
-    onStart?: () => void;
-    onEnd?: () => void;
-    onError?: (msg: string) => void;
-  }
+  options?: PlayTeacherVoiceOptions
 ): Promise<void> {
   const text = cleanTextForSpeech(rawText);
   if (!text) return;
@@ -154,8 +298,26 @@ export async function playTeacherVoice(
   currentOwnerId = ownerId;
   notifyListeners(ownerId, 'loading');
 
-  // If server TTS recently returned 429/quota or offline, go straight to browser Sinhala voice fallback
-  const canTryServerTts = Date.now() > ttsQuotaBlockedUntil && (typeof navigator === 'undefined' || navigator.onLine !== false);
+  const speakOptions: SpeakOptions = {
+    ownerId,
+    language,
+    speed,
+    onStart: options?.onStart,
+    onEnd: options?.onEnd,
+    onError: options?.onError,
+    onChunk: options?.onChunk,
+    onMissingSinhalaVoice: options?.onMissingSinhalaVoice,
+  };
+
+  // Server TTS only exists when the app runs with its API server. On the
+  // static GitHub Pages build there is no /api, so go straight to the
+  // device voice instead of waiting for a 404.
+  const isStaticPages =
+    typeof window !== 'undefined' && window.location.hostname.endsWith('github.io');
+  const canTryServerTts =
+    !isStaticPages &&
+    Date.now() > ttsQuotaBlockedUntil &&
+    (typeof navigator === 'undefined' || navigator.onLine !== false);
 
   try {
     let dataUrl = audioCache.get(cacheKey);
@@ -172,19 +334,12 @@ export async function playTeacherVoice(
       });
 
       if (res.status === 429) {
-        // Cool down server TTS briefly while keeping instant device voice working
         ttsQuotaBlockedUntil = Date.now() + 5 * 60 * 1000;
         throw new Error('TTS_FALLBACK');
       }
-
-      if (!res.ok) {
-        throw new Error('TTS_FALLBACK');
-      }
-
+      if (!res.ok) throw new Error('TTS_FALLBACK');
       const data = await res.json();
-      if (!data.audioBase64) {
-        throw new Error('TTS_FALLBACK');
-      }
+      if (!data.audioBase64) throw new Error('TTS_FALLBACK');
       dataUrl = `data:${data.mimeType || 'audio/wav'};base64,${data.audioBase64}`;
       if (audioCache.size > 50) {
         const firstKey = audioCache.keys().next().value;
@@ -193,14 +348,12 @@ export async function playTeacherVoice(
       audioCache.set(cacheKey, dataUrl);
     }
 
-    // Check user didn't stop or switch buttons while fetching
     if (currentOwnerId !== ownerId) return;
 
     if (dataUrl) {
       const audio = new Audio(dataUrl);
       audio.playbackRate = speed;
       currentAudio = audio;
-
       audio.onended = () => {
         if (currentAudio === audio) {
           currentAudio = null;
@@ -210,57 +363,26 @@ export async function playTeacherVoice(
         options?.onEnd?.();
       };
       audio.onerror = () => {
-        if (currentAudio === audio) {
-          currentAudio = null;
-        }
-        const ok = speakWithBrowserFallback(
-          text,
-          ownerId,
-          language,
-          speed,
-          options?.onStart,
-          options?.onEnd,
-          options?.onError
-        );
-        if (!ok) {
+        if (currentAudio === audio) currentAudio = null;
+        if (!speakWithBrowserFallback(text, speakOptions)) {
           currentOwnerId = null;
           notifyListeners(null, 'idle');
           options?.onError?.('Could not play audio clip.');
           options?.onEnd?.();
         }
       };
-
       notifyListeners(ownerId, 'playing');
       options?.onStart?.();
       await audio.play();
       return;
     }
 
-    // Otherwise use browser Web Speech API fallback immediately
-    const ok = speakWithBrowserFallback(
-      text,
-      ownerId,
-      language,
-      speed,
-      options?.onStart,
-      options?.onEnd,
-      options?.onError
-    );
-    if (!ok) {
+    if (!speakWithBrowserFallback(text, speakOptions)) {
       throw new Error('Voice model unavailable on this device.');
     }
   } catch {
     if (currentOwnerId !== ownerId) return;
-    const ok = speakWithBrowserFallback(
-      text,
-      ownerId,
-      language,
-      speed,
-      options?.onStart,
-      options?.onEnd,
-      options?.onError
-    );
-    if (!ok) {
+    if (!speakWithBrowserFallback(text, speakOptions)) {
       currentOwnerId = null;
       notifyListeners(null, 'idle');
       options?.onError?.('Voice playback unavailable right now.');
