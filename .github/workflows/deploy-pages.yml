@@ -44,7 +44,7 @@ jobs:
       - name: Extract Grade 8 Buddhism, Civic and History source PDFs
         run: |
           sudo apt-get update
-          sudo apt-get install -y poppler-utils
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-sin
           bash scripts/extract-grade8-source-pdfs.sh
 
       - name: Upload source textbook extraction for content authoring
