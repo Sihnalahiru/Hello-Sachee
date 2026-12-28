@@ -45,11 +45,19 @@
           fallback.hidden = false;
         };
         window.addEventListener('error', (event) => {
-          show(event.message || (event.target && (event.target.src || event.target.href)) || 'A JavaScript or app resource failed to load.');
+          const target = event.target;
+          // Ignore optional images/media and report only script/style startup failures.
+          if (target && target !== window && !(target instanceof HTMLScriptElement) && !(target instanceof HTMLLinkElement)) return;
+          show(event.message || (target && (target.src || target.href)) || 'A critical JavaScript or app resource failed to load.');
         }, true);
         window.addEventListener('unhandledrejection', (event) => {
+          // Do not turn recoverable Firebase/network rejections into a blank page.
+          // The mounted app reports these through its own feature-level feedback.
+          if (document.documentElement.dataset.appReady === 'true') return;
           const reason = event.reason;
-          show(reason && (reason.stack || reason.message) || String(reason || 'Unhandled startup promise rejection'));
+          const message = reason && (reason.stack || reason.message) || String(reason || '');
+          if (/firebase|firestore|network|offline|timeout|fetch/i.test(message)) return;
+          show(message || 'A startup promise failed before the app mounted.');
         });
         document.getElementById('app-boot-reload')?.addEventListener('click', () => window.location.reload());
         document.getElementById('app-boot-repair')?.addEventListener('click', async () => {

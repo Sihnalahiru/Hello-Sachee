@@ -25,18 +25,23 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
   }
 
   private handleWindowError = (event: ErrorEvent): void => {
+    // A failed image, audio file, iframe or other optional resource must never
+    // replace the whole study app with the fatal-error screen.
     const target = event.target;
-    const resource = target instanceof HTMLScriptElement || target instanceof HTMLLinkElement
-      ? target instanceof HTMLScriptElement ? target.src : target.href
-      : '';
-    this.setState({ error: event.message || (resource ? `Failed to load app resource: ${resource}` : 'A browser error stopped the app.') });
+    if (target && target !== window) {
+      if (!(target instanceof HTMLScriptElement) && !(target instanceof HTMLLinkElement)) return;
+      const resource = target instanceof HTMLScriptElement ? target.src : target.href;
+      this.setState({ error: `Failed to load critical app resource: ${resource}` });
+      return;
+    }
+    this.setState({ error: event.message || 'A critical JavaScript error stopped the app.' });
   };
 
   private handleUnhandledRejection = (event: PromiseRejectionEvent): void => {
-    const reason = event.reason;
-    const message = reason instanceof Error ? reason.message : String(reason || 'An unexpected async error occurred.');
-    console.error('Hello Sachee unhandled promise rejection:', reason);
-    this.setState({ error: message });
+    // API/network/notification promise failures are recoverable. Log them and
+    // keep the rest of the app interactive; feature handlers show their own
+    // sync/error feedback. Only React render failures are fatal.
+    console.error('Hello Sachee recoverable async error:', event.reason);
   };
 
   private repairApp = async (): Promise<void> => {
