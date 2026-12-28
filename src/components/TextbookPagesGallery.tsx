@@ -66,7 +66,7 @@ export const TextbookPagesGallery: React.FC<TextbookPagesGalleryProps> = ({
   if (pages.length === 0) return null;
 
   return (
-    <div className="space-y-4">
+    <div className="hs-textbook-gallery space-y-4">
       {/* Book Switcher + Direct PDF links */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
@@ -130,7 +130,7 @@ export const TextbookPagesGallery: React.FC<TextbookPagesGalleryProps> = ({
 
       {/* Main Page Viewer Card */}
       {current && (
-        <div className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden">
+        <div className="hs-textbook-reader bg-white rounded-3xl border border-slate-200/90 overflow-hidden">
           <div className="px-4 sm:px-5 py-3 border-b border-slate-200/80 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs font-mono tabular-nums font-semibold text-[#1D4ED8]">
@@ -152,7 +152,7 @@ export const TextbookPagesGallery: React.FC<TextbookPagesGalleryProps> = ({
 
           <div
             onClick={() => setZoomed(true)}
-            className="bg-slate-100 flex items-center justify-center p-2 sm:p-4 cursor-zoom-in"
+            className="hs-page-stage bg-slate-100 flex items-center justify-center p-2 sm:p-4 cursor-zoom-in"
           >
             <img
               src={current.url}
@@ -222,7 +222,7 @@ export const TextbookPagesGallery: React.FC<TextbookPagesGalleryProps> = ({
       {/* Fullscreen Pinch-to-Zoom Lightbox */}
       {zoomed && current && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/90 flex flex-col"
+          className="hs-page-lightbox fixed inset-0 z-50 bg-slate-950/90 flex flex-col"
           onClick={() => setZoomed(false)}
         >
           <div
