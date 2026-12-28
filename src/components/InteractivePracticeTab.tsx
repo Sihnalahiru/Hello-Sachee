@@ -120,7 +120,7 @@ const FillBlankCard: React.FC<{
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 space-y-5">
+    <div className="hs-practice-card bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           {exercise.source && (
@@ -139,7 +139,7 @@ const FillBlankCard: React.FC<{
 
       {/* Tappable Word Bank */}
       {exercise.wordBank && exercise.wordBank.length > 0 && (
-        <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2">
+        <div className="hs-word-bank rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2">
           <p className="text-[11px] font-medium text-slate-500">
             Tap a blank below, then tap a word to fill it:
           </p>
@@ -173,7 +173,7 @@ const FillBlankCard: React.FC<{
             : 'border-rose-400 bg-rose-50 text-rose-950';
 
           return (
-            <div key={idx} className="rounded-2xl border border-slate-200/80 p-4 space-y-2">
+            <div key={idx} className="hs-exercise-item rounded-2xl border border-slate-200/80 p-4 space-y-2">
               <div className="flex flex-wrap items-center gap-2 text-sm text-slate-900 leading-relaxed">
                 <span className="font-mono text-xs text-slate-400 shrink-0">{idx + 1}.</span>
                 {parts.map((part, pi) => (
@@ -248,14 +248,14 @@ const FillBlankCard: React.FC<{
           <button
             type="button"
             onClick={handleCheck}
-            className="min-h-[46px] px-5 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] cursor-pointer whitespace-nowrap shrink-0"
+            className="hs-primary-btn min-h-[46px] px-5 rounded-xl text-white text-sm font-semibold cursor-pointer whitespace-nowrap shrink-0"
           >
             Check Answers
           </button>
           <button
             type="button"
             onClick={() => setShowAnswers((v) => !v)}
-            className="inline-flex items-center gap-1.5 min-h-[46px] px-4 rounded-xl bg-slate-100 text-slate-800 hover:bg-slate-200 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+            className="hs-secondary-btn inline-flex items-center gap-1.5 min-h-[46px] px-4 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
           >
             <Eye className="w-4 h-4" />
             <span>{showAnswers ? 'Hide Answers' : 'Show Answers'}</span>
@@ -443,7 +443,7 @@ const MatchingCard: React.FC<{
   const doneCount = Object.keys(matchedMap).length;
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 space-y-5">
+    <div className="hs-practice-card bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           {exercise.source && (
@@ -592,7 +592,7 @@ const WordSortCard: React.FC<{
   const correctCount = exercise.items.filter((i) => placed[i.word] === i.category).length;
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 space-y-5">
+    <div className="hs-practice-card bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           {exercise.source && (
