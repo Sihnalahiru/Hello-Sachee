@@ -12,6 +12,7 @@ import {
   getDocs,
   limit,
   query,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -575,25 +576,52 @@ export default function App() {
 
   const handleSaveGameScore = async (gameId: string, score: number) => {
     const id = safeId(gameId);
-    const prev = gameScores[id] || { gameId: id, bestScore: 0, gamesPlayed: 0 };
-    const next: GameScore = {
-      gameId: id,
-      bestScore: Math.max(prev.bestScore, Math.round(score)),
-      gamesPlayed: prev.gamesPlayed + 1,
-    };
-    setGameScores((s) => ({ ...s, [id]: next }));
+    const normalizedScore = Number.isFinite(score) ? Math.max(0, Math.round(score)) : 0;
+
+    // Update the visible score immediately; use the latest state rather than a
+    // render-time snapshot so two game completions cannot overwrite each other.
+    setGameScores((current) => {
+      const previous = current[id] || { gameId: id, bestScore: 0, gamesPlayed: 0 };
+      return {
+        ...current,
+        [id]: {
+          gameId: id,
+          bestScore: Math.max(previous.bestScore, normalizedScore),
+          gamesPlayed: previous.gamesPlayed + 1,
+        },
+      };
+    });
 
     if (!user) return;
+    const uid = user.uid;
+    const scoreRef = doc(db, 'users', uid, 'gameScores', id);
     try {
-      await setDoc(doc(db, 'users', user.uid, 'gameScores', id), {
-        uid: user.uid,
-        gameId: id,
-        bestScore: next.bestScore,
-        gamesPlayed: next.gamesPlayed,
-        updatedAt: serverTimestamp(),
+      // Firestore transactions prevent concurrent rounds/devices from losing
+      // a game count or replacing a higher personal-best score.
+      const saved = await runTransaction(db, async (transaction) => {
+        const snapshot = await transaction.get(scoreRef);
+        const data = snapshot.exists() ? snapshot.data() : {};
+        const bestScore = Math.max(Number(data.bestScore) || 0, normalizedScore);
+        const gamesPlayed = (Number(data.gamesPlayed) || 0) + 1;
+        transaction.set(scoreRef, {
+          uid,
+          gameId: id,
+          bestScore,
+          gamesPlayed,
+          updatedAt: serverTimestamp(),
+        });
+        return { bestScore, gamesPlayed };
       });
+      setGameScores((current) => ({
+        ...current,
+        [id]: {
+          gameId: id,
+          bestScore: Math.max(current[id]?.bestScore || 0, saved.bestScore),
+          gamesPlayed: Math.max(current[id]?.gamesPlayed || 0, saved.gamesPlayed),
+        },
+      }));
     } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, `users/${user.uid}/gameScores/${id}`);
+      handleFirestoreError(err, OperationType.WRITE, `users/${uid}/gameScores/${id}`);
     }
   };
 
