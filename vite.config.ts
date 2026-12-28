@@ -59,7 +59,7 @@ export default defineConfig(() => ({
             },
           },
           {
-            urlPattern: /\\/assets\\/aistudio\\/.*\\.pdf$/i,
+            urlPattern: /\/assets\/aistudio\/.*\.pdf$/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'aistudio-textbook-pdf-cache',
