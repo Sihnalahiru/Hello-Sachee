@@ -192,3 +192,57 @@
   .hs-journey-card { min-height: 132px; padding: 11px; }
   .hs-subject-tile { min-height: 148px; padding: 13px; border-radius: 21px; }
 }
+
+
+/* Batch 51 — Subject explorer and lesson workspace */
+.hs-subjects-hero {
+  position: relative; overflow: hidden; padding: 25px; border-radius: 28px;
+  background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.7), transparent 24%),
+    linear-gradient(120deg, #FFE8AA, #FFF1D2 48%, #F9DCC5);
+  box-shadow: 0 14px 35px rgba(153,112,45,.09);
+}
+.hs-subjects-deco { position: absolute; right: 9%; bottom: -24px; font-size: 116px; opacity: .2; transform: rotate(-18deg); }
+.hs-subject-choice {
+  display: flex; min-height: 164px; flex-direction: column; align-items: stretch; justify-content: flex-start;
+  padding: 15px; border: 2px solid rgba(255,255,255,.85); border-radius: 22px; text-align: left;
+  box-shadow: 0 7px 18px rgba(92,70,39,.06); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.hs-subject-choice:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(92,70,39,.11); }
+.hs-subject-choice-active { border-color: #E8AA4B; box-shadow: 0 9px 22px rgba(205,139,48,.17); }
+.hs-subject-search {
+  display: flex; min-height: 40px; min-width: min(100%, 220px); align-items: center; gap: 8px;
+  padding: 0 12px; border: 1px solid #EFE4D4; border-radius: 13px; background: #FFFEFB;
+}
+.hs-subject-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #554936; font-size: 12px; }
+.hs-subject-search input::placeholder { color: #B1A28D; }
+.hs-lesson-card {
+  display: flex; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid #F0E7D9;
+  border-radius: 22px; background: #FFFEFB; text-align: left; box-shadow: 0 6px 18px rgba(92,70,39,.055);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.hs-lesson-card:hover { transform: translateY(-3px); border-color: #E9C58B; box-shadow: 0 13px 26px rgba(92,70,39,.11); }
+.hs-lesson { color: #493F32; }
+.hs-lesson-header {
+  padding: 20px; border: 1px solid #F0E5D5; border-radius: 25px;
+  background: linear-gradient(115deg, #FFF4D9, #FFFEFA 62%, #FCEBDD);
+  box-shadow: 0 8px 22px rgba(92,70,39,.055);
+}
+.hs-lesson-header h1 { color: #493A29; }
+.hs-lesson .bg-white { background-color: #FFFEFB; }
+.hs-lesson .border-slate-200\/90,
+.hs-lesson .border-slate-300 { border-color: #F0E7D9; }
+.hs-lesson .bg-slate-100 { background-color: #F7F1E7; }
+.hs-lesson .bg-slate-50 { background-color: #FCF8F1; }
+.hs-lesson .text-slate-900 { color: #493F32; }
+.hs-lesson .text-slate-700,
+.hs-lesson .text-slate-800 { color: #675A49; }
+.hs-lesson .text-slate-600,
+.hs-lesson .text-slate-500 { color: #918473; }
+.hs-lesson .text-\[\#1D4ED8\] { color: #B8792D; }
+.hs-lesson button:focus-visible,
+.hs-subjects button:focus-visible { outline: 3px solid #E9AD50; outline-offset: 3px; }
+@media (max-width: 640px) {
+  .hs-subjects-hero { padding: 20px; border-radius: 23px; }
+  .hs-subject-choice { min-height: 150px; padding: 12px; border-radius: 19px; }
+  .hs-lesson-header { padding: 16px; border-radius: 21px; }
+}
