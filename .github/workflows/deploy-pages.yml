@@ -38,7 +38,10 @@ jobs:
       - name: Audit games question and vocabulary data
         run: bun run audit:games
 
-      - name: Audit subject and lesson coverage\n        run: bun run audit:subjects\n\n      - name: Build Vite production app
+      - name: Audit subject and lesson coverage
+        run: bun run audit:subjects
+
+      - name: Build Vite production app
         run: bun run build
 
       - name: Verify deployable output
