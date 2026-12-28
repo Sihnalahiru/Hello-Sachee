@@ -3,7 +3,7 @@ self.addEventListener('push', (event) => {
   let payload = {
     title: 'Hello Sachee — Study Time!',
     body: "Time for today's Grade 8 daily target. Let's keep your streak alive!",
-    url: '/',
+    url: self.registration.scope,
   };
   try {
     if (event.data) {
@@ -19,8 +19,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: '/pwa-192x192.png',
-      badge: '/pwa-192x192.png',
+      icon: new URL('pwa-192x192.png', self.registration.scope).href,
+      badge: new URL('pwa-192x192.png', self.registration.scope).href,
       tag: 'hello-sachee-reminder',
       renotify: true,
       data: { url: payload.url || '/' },
@@ -30,7 +30,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/';
+  const targetUrl = (event.notification.data && event.notification.data.url) || self.registration.scope;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
