@@ -445,3 +445,14 @@
 - Cumulative visual sample coverage: 106 of 187 page images (28 PB and 78 WB). This completes individual visual inspection coverage of all 78 Workbook images; 81 Pupil's Book images remain for visual review.
 - This completion refers to visual inspection of the repository's WB page renders only. It does not establish full PDF source matching, audio correctness, OCR accuracy, or small-screen usability.
 - No source code or page-image assets were modified. Only this audit log entry was appended.
+
+
+### Batch 41 – Pupil's Book visual review, first expanded sample
+- Visually opened 15 PB page images not included in the earlier PB samples: p003, p006, p009, p011, p014, p016, p019, p021, p024, p026, p029, p031, p034, p036, and p039.
+- The inspected renders retain upright orientation, page boundaries, printed page identifiers, and visible textbook text, diagrams, photographs, and activity layouts. No obvious blank-page defect, severe blur, gross cropping, or image-render corruption was observed.
+- PB p011 is predominantly a continuation of question/response content with substantial white space; it is not classified as a blank-page defect.
+- PB p034 is a Unit 4 opening page with a dialogue and illustration. PB p036–p039 continue the unit's reading and image-supported content; these are normal content transitions, not missing-page indicators.
+- PB p006 and p021 visibly include listening-related material; associated recordings and listening-answer correctness are not verified by visual inspection.
+- Cumulative visual sample coverage: 121 of 187 images (43 PB and 78 WB). Workbook visual inspection remains complete at 78/78; 66 PB images remain for individual visual review.
+- This is visual review of repository page renders only. It does not establish full original-PDF matching, OCR accuracy, audio correctness, or small-screen usability.
+- No source code or page-image assets were modified. Only this audit log entry was appended.
