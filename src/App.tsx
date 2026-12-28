@@ -403,44 +403,28 @@ export default function App() {
   };
 
   const handleSaveProfile = async (updates: Partial<UserProfile>) => {
-    const next: UserProfile = { ...profile, ...updates };
-    setProfile(next);
+    // Only persist editable preferences here. XP, streak and lastStudyDate are
+    // owned by answer recording; writing render-time copies from this form can
+    // otherwise overwrite a concurrent answer transaction.
+    const sanitized = {
+      studentName: String(updates.studentName ?? profile.studentName).slice(0, 80),
+      grade: String(updates.grade ?? profile.grade).slice(0, 20),
+      dailyTarget: Math.min(100, Math.max(5, Math.round(Number(updates.dailyTarget ?? profile.dailyTarget) || 15))),
+      voiceSpeed: Math.min(2, Math.max(0.5, Number(updates.voiceSpeed ?? profile.voiceSpeed) || 1)),
+      reminderTime: String(updates.reminderTime ?? profile.reminderTime).slice(0, 16),
+      notificationsEnabled: Boolean(updates.notificationsEnabled ?? profile.notificationsEnabled),
+    };
+    setProfile((current) => ({ ...current, ...sanitized }));
+
     if (!user) {
       showToast('Saved locally! Sign in with Google to sync across devices.');
       return;
     }
     try {
-      const ref = doc(db, 'users', user.uid);
-      const existing = await getDoc(ref);
-      if (existing.exists()) {
-        await updateDoc(ref, {
-          studentName: next.studentName.slice(0, 80),
-          grade: next.grade.slice(0, 20),
-          dailyTarget: Math.min(100, Math.max(5, Math.round(next.dailyTarget))),
-          streak: Math.max(0, Math.round(next.streak)),
-          lastStudyDate: next.lastStudyDate.slice(0, 16),
-          xp: Math.max(0, Math.round(next.xp)),
-          voiceSpeed: Math.min(2, Math.max(0.5, Number(next.voiceSpeed) || 1)),
-          reminderTime: next.reminderTime.slice(0, 16),
-          notificationsEnabled: Boolean(next.notificationsEnabled),
-          updatedAt: serverTimestamp(),
-        });
-      } else {
-        await setDoc(ref, {
-          uid: user.uid,
-          studentName: next.studentName.slice(0, 80),
-          grade: next.grade.slice(0, 20),
-          dailyTarget: Math.min(100, Math.max(5, Math.round(next.dailyTarget))),
-          streak: Math.max(0, Math.round(next.streak)),
-          lastStudyDate: next.lastStudyDate.slice(0, 16),
-          xp: Math.max(0, Math.round(next.xp)),
-          voiceSpeed: Math.min(2, Math.max(0.5, Number(next.voiceSpeed) || 1)),
-          reminderTime: next.reminderTime.slice(0, 16),
-          notificationsEnabled: Boolean(next.notificationsEnabled),
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      }
+      await setDoc(doc(db, 'users', user.uid), {
+        ...sanitized,
+        updatedAt: serverTimestamp(),
+      }, { merge: true });
       showToast('Settings saved to Firebase!');
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
