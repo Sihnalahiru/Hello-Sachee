@@ -16,7 +16,7 @@ export const SCIENCE_UNITS_13_TO_15: LessonData[] = [
     pbPageRange: [128, 142],
     pbFolder: 'sci2',
     pbBookLabel: 'විද්‍යාව II කොටස',
-    image: `${import.meta.env.BASE_URL}textbook-pages/sci2/p128.jpg',
+    image: `${import.meta.env.BASE_URL}textbook-pages/sci2/p128.jpg`,
     title: 'ස්වාභාවික ආපදා',
     titleSi: 'ස්වාභාවික ආපදා',
     overview: 'ශ්‍රී ලංකාවේ ප්‍රධාන ස්වාභාවික ආපදා 4 (නියඟය, ගංවතුර, නායයෑම්, අකුණු), වර්ෂාපතන රටා (15.1 වගුව), එල් නීනෝ, NBRO පෙර නිමිති, තත්පර 15 නීතිය සහ ආපදා කළමනාකරණය ඉගෙන ගනිමු.',
