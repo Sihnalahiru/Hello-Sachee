@@ -43,6 +43,8 @@ jobs:
           test -s dist/index.html
           test -d dist/assets
           grep -q '/Hello-Sachee/assets/' dist/index.html
+          grep -Eq 'src="/Hello-Sachee/assets/[^\"]+\.js"' dist/index.html
+          ! grep -q '/src/main.tsx' dist/index.html
           test -s dist/src/assets/images/hero_sachee_study_1798097466048.jpg
           test -s dist/src/assets/images/app_logo_mark_1798097467375.jpg
           test -s dist/textbook-pages/pb/p001.jpg
