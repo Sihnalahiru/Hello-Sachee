@@ -7,7 +7,6 @@ import {
 } from 'firebase/auth';
 import {
   collection,
-  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -33,7 +32,6 @@ import { MemoryGamesView } from './components/MemoryGamesView';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 import { ProfileView } from './components/ProfileView';
 import { SubjectsView } from './components/SubjectsView';
-import { TextbooksView } from './components/TextbooksView';
 import { APP_LOGO, BUILTIN_LESSONS } from './data/syllabus';
 import {
   auth,
@@ -47,7 +45,6 @@ import {
   requestStudyNotificationPermission,
   sendStudyNotification,
 } from './lib/notifications';
-import { deleteLessonImages } from './lib/textbookImages';
 import {
   AppView,
   DailyStat,
@@ -97,8 +94,6 @@ export default function App() {
   const [view, setView] = useState<AppView>('dashboard');
   const [selectedLesson, setSelectedLesson] = useState<LessonData | null>(null);
   const [lessonTab, setLessonTab] = useState<LessonTab>('notes');
-  const [uploadSubject, setUploadSubject] = useState<SubjectId>('english');
-
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [todayStat, setTodayStat] = useState<DailyStat>({
     dateKey: getTodayKey(),
@@ -578,57 +573,6 @@ export default function App() {
     }
   };
 
-  const handleLessonCreated = async (lesson: LessonData) => {
-    setCustomLessons((prev) => [lesson, ...prev]);
-    if (!user) return;
-
-    const id = safeId(lesson.id);
-    try {
-      await setDoc(doc(db, 'users', user.uid, 'customLessons', id), {
-        uid: user.uid,
-        lessonId: id,
-        subjectId: lesson.subjectId,
-        term: lesson.term,
-        unitNumber: lesson.unitNumber,
-        title: lesson.title.slice(0, 180),
-        titleSi: lesson.titleSi.slice(0, 240),
-        overview: lesson.overview.slice(0, 2000),
-        overviewSi: lesson.overviewSi.slice(0, 3000),
-        fileName: (lesson.fileName || 'textbook').slice(0, 180),
-        imageCount: lesson.imageCount || 0,
-        readingPassage: lesson.readingPassage.slice(0, 4000),
-        speakingPrompt: lesson.speakingPrompt.slice(0, 1200),
-        contentPayload: {
-          pageRange: lesson.pageRange || '',
-          sections: lesson.sections || [],
-          notes: lesson.notes,
-          activities: lesson.activities || [],
-          vocabulary: lesson.vocabulary,
-          examples: lesson.examples,
-          homework: lesson.homework,
-          mcqs: lesson.mcqs,
-          practicalTask: lesson.practicalTask,
-        },
-        createdAt: serverTimestamp(),
-      });
-    } catch (err) {
-      handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}/customLessons/${id}`);
-    }
-  };
-
-  const handleDeleteLesson = async (lessonId: string) => {
-    setCustomLessons((prev) => prev.filter((l) => l.id !== lessonId));
-    await deleteLessonImages(lessonId);
-    if (user) {
-      try {
-        await deleteDoc(doc(db, 'users', user.uid, 'customLessons', safeId(lessonId)));
-      } catch (err) {
-        handleFirestoreError(err, OperationType.DELETE, `users/${user.uid}/customLessons/${lessonId}`);
-      }
-    }
-    showToast('Lesson removed.');
-  };
-
   const handleSaveGameScore = async (gameId: string, score: number) => {
     const id = safeId(gameId);
     const prev = gameScores[id] || { gameId: id, bestScore: 0, gamesPlayed: 0 };
@@ -800,17 +744,6 @@ export default function App() {
               onOpenTeacher={() => setTeacherOpen(true)}
               onRecordAnswer={handleRecordAnswer}
               onUpdateSkillScore={handleUpdateSkillScore}
-              onToast={showToast}
-            />
-          )}
-
-          {view === 'textbooks' && (
-            <TextbooksView
-              initialSubject={uploadSubject}
-              customLessons={customLessons}
-              onLessonCreated={handleLessonCreated}
-              onDeleteLesson={handleDeleteLesson}
-              onOpenLesson={(l) => openLesson(l, 'notes')}
               onToast={showToast}
             />
           )}
