@@ -515,3 +515,15 @@
 - Changes committed to `main`: `9ee6968c2384ef89cf208236f0745dc369171cc0` (initial six-question addition) and `dfa6c1e16eab9dc6264446c3bfb67f1ad1257339` (exact source-wording alignment).
 - Validation performed in this batch: confirmed the six unique IDs and their presence in the committed source file. A local TypeScript/lint or production build has not been run in this turn; GitHub Actions status must be checked separately before treating the code change as build-verified.
 - Remaining Unit 7 content work is not certified complete: the separate pronunciation/rhyme coverage, Hans picture-sequence story model, and other previously logged unit issues remain open for their own source checks.
+
+
+### Batch 48 – PB Unit 7 Activity 7.11 pronunciation and rhyme coverage
+- Continued the content audit after Batch 47; no page-image review was repeated. Re-opened repository source render PB p. 83 and cross-checked the active Unit 7 records in `src/data/englishUnits6to10.ts`.
+- Confirmed the printed read-aloud bank contains: wonder, wander, worm, warm, word, ward, work, walk, want, wand, wash, wart, wall. The existing content only listed the first four paired examples and omitted the remaining five word-bank entries.
+- Confirmed the page asks learners to find six rhyming matches for term, tall, perk, sword, herd, and ponder, with the printed example blunder–wonder. The active data did not include this six-item matching task.
+- Expanded the PB p. 83 note to include the complete 13-word bank and added a dedicated PB Activity 7.11 record with all six prompts and the source example.
+- Added the rhyme key: term–worm; tall–wall; perk–work; sword–ward; herd–word; ponder–wander. These pairings follow the word sounds represented in the source exercise; retain teacher-led read-aloud as part of the task.
+- Added Sinhala learner guidance. Existing Unit 7 content and the Batch 47 six-question records were preserved.
+- Code commit: `a4b8c10c940170fae416585b0522462f63ee0cf9`. Verified the updated note and all six answer pairs are present in the committed source file.
+- No GitHub Actions push workflow run was returned for this commit; build/lint validation is therefore still pending.
+- Remaining Unit 7 content work is not certified complete: Activity 7.12's full seven-picture sequence and complete story model still require their own source mapping, along with other previously logged unit issues.
