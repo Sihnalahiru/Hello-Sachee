@@ -346,3 +346,12 @@
   - Answer acceptance: allow multiple valid answers for open-ended writing and ambiguous consonant-blend completions; keep expected answers distinct from alternatives.
 - Structural architecture note reconfirmed: active units are U1–U5 from englishUnits1to5.ts, U6 and U8–U10 from JSON, and U7 from englishUnits6to10.ts. The shared TextbookActivity model stores grouped items and one modelAnswer string; exercise-level arrays provide some additional structure, but there is no general item-level source locator for every vocabulary/example/homework/MCQ record.
 - This reconciliation does not perform new audio verification, does not independently re-audit every Pupil's Book page, and does not certify full textbook completeness. It consolidates existing Workbook findings only. No app source content was changed.
+
+
+### Batch 31 – Textbook page-image asset inventory and range integrity
+- Queried the repository's actual GitHub directory contents for `public/textbook-pages/pb` and `public/textbook-pages/wb`; this is an asset inventory check, not a repeat of the page-by-page content audits.
+- Pupil's Book assets: exactly 109 JPEG files, named contiguously `p001.jpg` through `p109.jpg`; no numbering gaps, unexpected extensions, or zero-byte files. Aggregate reported file size: 8,650,837 bytes.
+- Workbook assets: exactly 78 JPEG files, named contiguously `p001.jpg` through `p078.jpg`; no numbering gaps, unexpected extensions, or zero-byte files. Aggregate reported file size: 4,375,395 bytes.
+- The asset inventory supports the configured page coverage of PB pp.1–109 and WB pp.1–78. There is no PB `p110.jpg` asset; the active page-range configuration ends at PB p.109. Do not extend U10 to p.110 based solely on a stale metadata reference.
+- This check validates repository file presence, naming continuity, and non-zero reported sizes only. It does not decode every JPEG, visually certify image quality/readability, prove that each image is the correct original textbook page, or establish that every page's content is represented in the app.
+- No app source files or image assets were modified. This batch adds only an inventory result to the audit documentation.
