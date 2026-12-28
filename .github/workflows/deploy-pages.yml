@@ -40,6 +40,13 @@ jobs:
           test -s dist/index.html
           test -d dist/assets
           grep -q '/Hello-Sachee/assets/' dist/index.html
+          test -s dist/src/assets/images/hero_sachee_study_1798097466048.jpg
+          test -s dist/src/assets/images/app_logo_mark_1798097467375.jpg
+          test -s dist/textbook-pages/pb/p001.jpg
+          test -s dist/textbook-pages/sci1/p001.jpg
+          test -s dist/textbook-pages/sci2/p001.jpg
+          grep -R -q '/Hello-Sachee/src/assets/images/' dist/assets
+          grep -R -q '/Hello-Sachee/textbook-pages/' dist/assets
           touch dist/.nojekyll
 
       - name: Configure GitHub Pages
