@@ -5,6 +5,7 @@ import { SCIENCE_UNITS_5_TO_8 } from './scienceUnits5to8';
 import { SCIENCE_UNITS_9_TO_12 } from './scienceUnits9to12';
 import { SCIENCE_UNITS_13_TO_15 } from './scienceUnits13to15';
 import { applySyllabusExpansions } from './expansion';
+import { SOCIAL_STUDIES_SOURCE_LESSONS } from './socialStudiesSourceLessons';
 
 export const HERO_IMAGE = `${import.meta.env.BASE_URL}src/assets/images/hero_sachee_study_1798097466048.jpg`;
 export const IMG_WINGS = `${import.meta.env.BASE_URL}src/assets/images/lesson_english_wings_1798097467274.jpg`;
@@ -54,7 +55,7 @@ export const SUBJECTS: SubjectInfo[] = [
     accentBg: 'bg-orange-50',
     accentText: 'text-orange-700',
     description: 'Ancient Sri Lanka, kingdoms, global civilizations & heritage.',
-    totalUnits: 10,
+    totalUnits: 14,
   },
   {
     id: 'sinhala',
@@ -103,8 +104,8 @@ export const SUBJECTS: SubjectInfo[] = [
     color: '#B45309',
     accentBg: 'bg-amber-50',
     accentText: 'text-amber-700',
-    description: 'Grade 8 Buddhism textbook PDF library.',
-    totalUnits: 0,
+    description: '22 source-linked chapters from the official Grade 8 Buddhism textbook.',
+    totalUnits: 22,
   },
   {
     id: 'health',
@@ -125,6 +126,7 @@ const RAW_BUILTIN_LESSONS: LessonData[] = [
   ...SCIENCE_UNITS_5_TO_8,
   ...SCIENCE_UNITS_9_TO_12,
   ...SCIENCE_UNITS_13_TO_15,
+  ...SOCIAL_STUDIES_SOURCE_LESSONS,
 
   // ගණිතය — ඒකකය 1
   {
