@@ -19,7 +19,7 @@ export default defineConfig(() => ({
         id: basePath,
         name: 'Hello Sachee — Grade 8 Study Companion',
         short_name: 'HelloSachee',
-        description: 'Grade 8 Sri Lankan syllabus PWA study app with Sinhala & English mix native voice tutoring, textbook uploads, speaking evaluation, and memory games.',
+        description: 'Grade 8 Sri Lankan syllabus PWA study app with Sinhala & English mix native voice tutoring, speaking evaluation, and memory games.',
         theme_color: '#1D4ED8',
         background_color: '#F6F7F9',
         display: 'standalone',
