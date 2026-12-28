@@ -18,17 +18,17 @@ export async function sendStudyNotification(title: string, body: string): Promis
       if (reg && reg.showNotification) {
         await reg.showNotification(title, {
           body,
-          icon: '/pwa-192x192.png',
-          badge: '/pwa-192x192.png',
+          icon: `${import.meta.env.BASE_URL}pwa-192x192.png`,
+          badge: `${import.meta.env.BASE_URL}pwa-192x192.png`,
           tag: 'hello-sachee-reminder',
-          data: { url: '/' },
+          data: { url: import.meta.env.BASE_URL },
         });
         return true;
       }
     }
     new Notification(title, {
       body,
-      icon: '/pwa-192x192.png',
+      icon: `${import.meta.env.BASE_URL}pwa-192x192.png`,
     });
     return true;
   } catch {
