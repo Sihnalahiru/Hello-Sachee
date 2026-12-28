@@ -76,9 +76,10 @@
         });
         window.setTimeout(() => {
           if (document.documentElement.dataset.appReady !== 'true') {
-            show('The app bundle loaded but React did not report a successful startup within 12 seconds. Share this diagnostic screen with support.');
+            show('The app bundle loaded but React did not report a successful startup within 20 seconds. Share this diagnostic screen with support.');
           }
-        }, 12000);
+        }, 20000);
+        window.__helloSacheeBootFailed = (message) => show(message || 'The application module failed before React could mount.');
         window.__helloSacheeBootStarted = () => {
           started = true;
           document.documentElement.dataset.appReady = 'true';
