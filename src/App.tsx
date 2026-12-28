@@ -478,81 +478,152 @@ export default function App() {
     explanationSi: string;
   }) => {
     const todayKey = getTodayKey();
-    const nextAnswered = todayStat.questionsAnswered + 1;
-    const nextCorrect = todayStat.correctCount + (params.correct ? 1 : 0);
-    const targetMet = nextAnswered >= profile.dailyTarget;
-    const nextStat: DailyStat = {
-      dateKey: todayKey,
-      questionsAnswered: nextAnswered,
-      correctCount: nextCorrect,
-      targetMet,
-    };
-    setTodayStat(nextStat);
-
-    const nextXp = profile.xp + (params.correct ? 15 : 5);
-    const nextStreak =
-      profile.lastStudyDate === todayKey ? profile.streak : profile.streak + 1;
-    setProfile((p) => ({ ...p, xp: nextXp, streak: nextStreak, lastStudyDate: todayKey }));
-
-    // Update Weak Topics list
+    const answerUser = user;
     const topicId = safeId(`${params.lesson.subjectId}-${params.topicTitle}`);
-    const existingWeak = weakTopics.find((w) => w.topicId === topicId);
-    let nextWeak: WeakTopic | null = null;
+    const xpEarned = params.correct ? 15 : 5;
 
-    if (!params.correct) {
-      nextWeak = {
-        topicId,
-        subjectId: params.lesson.subjectId,
-        lessonId: params.lesson.id,
-        topicTitle: params.topicTitle.slice(0, 160),
-        lastMistakeQuestion: params.question.slice(0, 600),
-        lastExplanationSi: params.explanationSi.slice(0, 2000),
-        wrongCount: (existingWeak?.wrongCount || 0) + 1,
-        correctStreak: 0,
-        resolved: false,
-      };
-      setWeakTopics((prev) => [nextWeak!, ...prev.filter((w) => w.topicId !== topicId)]);
-    } else if (existingWeak && !existingWeak.resolved) {
-      const nextStreakCount = existingWeak.correctStreak + 1;
-      nextWeak = {
-        ...existingWeak,
-        correctStreak: nextStreakCount,
-        resolved: nextStreakCount >= 2,
-      };
-      setWeakTopics((prev) => prev.map((w) => (w.topicId === topicId ? nextWeak! : w)));
-    }
-
-    if (!user) return;
-    try {
-      await setDoc(doc(db, 'users', user.uid, 'dailyStats', todayKey), {
-        uid: user.uid,
+    // Keep the UI responsive; the transaction below reconciles these values
+    // against the latest server state so rapid answers/tabs cannot lose counts.
+    setTodayStat((current) => {
+      const questionsAnswered = current.dateKey === todayKey ? current.questionsAnswered + 1 : 1;
+      const correctCount = (current.dateKey === todayKey ? current.correctCount : 0) + (params.correct ? 1 : 0);
+      return {
         dateKey: todayKey,
-        questionsAnswered: nextAnswered,
-        correctCount: nextCorrect,
-        targetMet,
-        updatedAt: serverTimestamp(),
-      });
+        questionsAnswered,
+        correctCount,
+        targetMet: questionsAnswered >= profile.dailyTarget,
+      };
+    });
+    setProfile((current) => ({
+      ...current,
+      xp: current.xp + xpEarned,
+      streak: current.lastStudyDate === todayKey ? current.streak : current.streak + 1,
+      lastStudyDate: todayKey,
+    }));
+    setWeakTopics((current) => {
+      const existing = current.find((item) => item.topicId === topicId);
+      if (!params.correct) {
+        const next: WeakTopic = {
+          topicId,
+          subjectId: params.lesson.subjectId,
+          lessonId: params.lesson.id,
+          topicTitle: params.topicTitle.slice(0, 160),
+          lastMistakeQuestion: params.question.slice(0, 600),
+          lastExplanationSi: params.explanationSi.slice(0, 2000),
+          wrongCount: (existing?.wrongCount || 0) + 1,
+          correctStreak: 0,
+          resolved: false,
+        };
+        return [next, ...current.filter((item) => item.topicId !== topicId)];
+      }
+      if (!existing || existing.resolved) return current;
+      const correctStreak = existing.correctStreak + 1;
+      const next = { ...existing, correctStreak, resolved: correctStreak >= 2 };
+      return current.map((item) => item.topicId === topicId ? next : item);
+    });
 
-      await setDoc(
-        doc(db, 'users', user.uid),
-        {
-          xp: nextXp,
-          streak: nextStreak,
+    if (!answerUser) return;
+
+    const dailyRef = doc(db, 'users', answerUser.uid, 'dailyStats', todayKey);
+    const userRef = doc(db, 'users', answerUser.uid);
+    const weakRef = doc(db, 'users', answerUser.uid, 'weakTopics', topicId);
+
+    try {
+      const result = await runTransaction(db, async (transaction) => {
+        const [dailySnap, userSnap, weakSnap] = await Promise.all([
+          transaction.get(dailyRef),
+          transaction.get(userRef),
+          transaction.get(weakRef),
+        ]);
+
+        const dailyData = dailySnap.exists() ? dailySnap.data() : {};
+        const userData = userSnap.exists() ? userSnap.data() : {};
+        const weakData = weakSnap.exists() ? weakSnap.data() : null;
+
+        const questionsAnswered = (Number(dailyData.questionsAnswered) || 0) + 1;
+        const correctCount = (Number(dailyData.correctCount) || 0) + (params.correct ? 1 : 0);
+        const dailyTarget = Math.max(1, Number(userData.dailyTarget) || profile.dailyTarget);
+        const targetMet = questionsAnswered >= dailyTarget;
+        const xp = (Number(userData.xp) || 0) + xpEarned;
+        const previousStreak = Number(userData.streak) || 0;
+        const streak = userData.lastStudyDate === todayKey ? previousStreak : previousStreak + 1;
+
+        transaction.set(dailyRef, {
+          uid: answerUser.uid,
+          dateKey: todayKey,
+          questionsAnswered,
+          correctCount,
+          targetMet,
+          updatedAt: serverTimestamp(),
+        }, { merge: true });
+        transaction.set(userRef, {
+          xp,
+          streak,
           lastStudyDate: todayKey,
           updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
+        }, { merge: true });
 
-      if (nextWeak) {
-        await setDoc(doc(db, 'users', user.uid, 'weakTopics', topicId), {
-          uid: user.uid,
-          ...nextWeak,
-          updatedAt: serverTimestamp(),
-        });
+        let savedWeak: WeakTopic | null = null;
+        if (!params.correct) {
+          savedWeak = {
+            topicId,
+            subjectId: params.lesson.subjectId,
+            lessonId: params.lesson.id,
+            topicTitle: params.topicTitle.slice(0, 160),
+            lastMistakeQuestion: params.question.slice(0, 600),
+            lastExplanationSi: params.explanationSi.slice(0, 2000),
+            wrongCount: (Number(weakData?.wrongCount) || 0) + 1,
+            correctStreak: 0,
+            resolved: false,
+          };
+        } else if (weakData && !Boolean(weakData.resolved)) {
+          const correctStreak = (Number(weakData.correctStreak) || 0) + 1;
+          savedWeak = {
+            topicId,
+            subjectId: String(weakData.subjectId || params.lesson.subjectId),
+            lessonId: String(weakData.lessonId || params.lesson.id),
+            topicTitle: String(weakData.topicTitle || params.topicTitle).slice(0, 160),
+            lastMistakeQuestion: String(weakData.lastMistakeQuestion || ''),
+            lastExplanationSi: String(weakData.lastExplanationSi || ''),
+            wrongCount: Number(weakData.wrongCount) || 0,
+            correctStreak,
+            resolved: correctStreak >= 2,
+          };
+        }
+
+        if (savedWeak) {
+          transaction.set(weakRef, {
+            uid: answerUser.uid,
+            ...savedWeak,
+            updatedAt: serverTimestamp(),
+          }, { merge: true });
+        }
+
+        return {
+          stat: { dateKey: todayKey, questionsAnswered, correctCount, targetMet },
+          xp,
+          streak,
+          savedWeak,
+        };
+      });
+
+      if (activeUidRef.current !== answerUser.uid) return;
+      setTodayStat(result.stat);
+      setProfile((current) => ({
+        ...current,
+        xp: result.xp,
+        streak: result.streak,
+        lastStudyDate: todayKey,
+      }));
+      if (result.savedWeak) {
+        setWeakTopics((current) => [
+          result.savedWeak!,
+          ...current.filter((item) => item.topicId !== topicId),
+        ]);
       }
     } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, `users/${user.uid}/dailyStats/${todayKey}`);
+      handleFirestoreError(err, OperationType.WRITE, `users/${answerUser.uid}/dailyStats/${todayKey}`);
+      showToast('Answer saved on screen, but cloud sync failed. Please reconnect and try again.');
     }
   };
 
