@@ -95,6 +95,32 @@ export const ENGLISH_UNITS_6_TO_10: LessonData[] = [
         modelAnswer: '1. is spoken  2. is made  3. are looked after  4. is played  5. is surrounded',
       },
     ],
+    matchingExercises: [
+      {
+        id: 'u7-pb712-picture-sequence',
+        title: 'PB Activity 7.12: Match the seven pictures to the story events',
+        source: 'PB pp. 84–85',
+        instruction: 'Match each picture number with the event shown. Keep the printed seven-picture order.',
+        pairs: [
+          { left: 'Picture 1', right: 'Hansin walks beside the dyke.' },
+          { left: 'Picture 2', right: 'He notices water trickling through a hole.' },
+          { left: 'Picture 3', right: 'He covers the hole with his finger/hand.' },
+          { left: 'Picture 4', right: 'He holds on through the cold night.' },
+          { left: 'Picture 5', right: 'His father finds him.' },
+          { left: 'Picture 6', right: 'His father carries him home.' },
+          { left: 'Picture 7', right: 'The people praise him as a hero.' },
+        ],
+      },
+    ],
+    writingPrompts: [
+      {
+        title: 'PB Activity 7.12: Write the story of Hansin',
+        source: 'PB pp. 83–85',
+        targetText: 'A seven-picture story about Hansin saving the Netherlands from flooding.',
+        instruction: 'Write one connected story in the Simple Past tense. Follow all seven pictures and use relevant words from the printed word bank.',
+        instructionSi: 'පින්තූර 7ම අනුපිළිවෙළට යොදාගෙන Simple Past Tense වලින් එකට ගලා යන සම්පූර්ණ කතාවක් ලියන්න.',
+      },
+    ],
     workbookActivities: [
       {
         activityNumber: 'WB Act 01',
@@ -334,6 +360,24 @@ export const ENGLISH_UNITS_6_TO_10: LessonData[] = [
         items: ['Read aloud: wonder–wander; worm–warm; word–ward; work–walk; want; wand; wash; wart; wall.', 'Rhyming prompts: term; tall; perk; sword; herd; ponder.'],
         hintSi: 'මුලින් වචන සියල්ල ශබ්ද නඟා කියවන්න. ඉන්පසු අවසාන ශබ්දය/රයිම් එක ගැළපෙන වචනය තෝරන්න.',
         modelAnswer: 'term–worm; tall–wall; perk–work; sword–ward; herd–word; ponder–wander. Example: blunder–wonder.',
+      },
+      {
+        activityNumber: 'PB Act 7.12',
+        title: 'Hansin of the Netherlands — seven-picture story sequence',
+        pageRef: 'PB pp. 83–85',
+        instruction: 'Study all seven pictures in order. Use the printed word bank to write the story in the Simple Past tense. Include the dyke, the leak, Hansin’s brave action through the night, his father finding and carrying him home, and the villagers praising him.',
+        items: [
+          'Picture 1: Hansin walked beside the dyke.',
+          'Picture 2: He saw water trickling through a hole in the dyke.',
+          'Picture 3: He covered the hole with his finger/hand to stop the water.',
+          'Picture 4: He stayed there all night, holding on despite the cold and tiredness.',
+          'Picture 5: His father found Hansin, still holding the hole.',
+          'Picture 6: His father carried the cold, shivering boy home.',
+          'Picture 7: The people praised Hansin and called him a hero.',
+          'Printed word bank: a hole, walk, water, trickling down, dyke, see, dangerous, floods, cold, cover, tired, did not give up, hands, father, found Hans, all night, holding on, sick, shivering, praised, a hero, carry, home.',
+        ],
+        hintSi: 'පින්තූර 7 අනුපිළිවෙළට බලලා Simple Past Tense භාවිතා කරන්න. “did not give up”, “all night”, “father found Hans”, “praised him as a hero” යන අදහස් අනිවාර්යයෙන් ඇතුළත් කරන්න.',
+        modelAnswer: 'Hansin was walking beside a dyke in the Netherlands when he heard water trickling through a hole. He knew that the leak was dangerous because the sea could cause floods. He put his finger into the hole to cover it and stop the water. He stayed there all night, holding on even though he was cold and tired. He did not give up. In the morning, his father found Hansin still holding the hole. His father carried the sick and shivering boy home. The people heard about his brave act and praised him as a hero.',
       },
     ],
     workbookActivities: [
