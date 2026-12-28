@@ -467,3 +467,12 @@
 - Cumulative visual sample coverage: 136 of 187 images (58 PB and 78 WB). Workbook visual inspection remains complete at 78/78; 51 PB images remain for individual visual review.
 - This is repository-image visual QA only; it does not prove original-PDF source fidelity, audio answer correctness, OCR accuracy, or mobile-screen readability.
 - No source code or page-image assets were modified. Only this audit log entry was appended.
+
+
+### Batch 43 – Pupil's Book visual review, third expanded sample
+- Retrieved and visually inspected 15 additional repository page images not included in Batches 33, 34, 41, or 42: PB p004, p010, p013, p017, p020, p027, p041, p044, p047, p049, p050, p051, p052, p054, and p055.
+- The inspected renders show upright page orientation, visible page boundaries, printed page identifiers, and intact text, tables, illustrations, photographs, and exercise layouts. No obvious blank-page defect, severe blur, gross cropping, or JPEG rendering corruption was observed in this sample.
+- Content/layout observations: p004 contains reflexive-pronoun explanations and exercises; p010 a pen-friend letter; p013 a dialogue and true/false task; p017 a bird-information table and story opening; p020 obligation grammar and a speaking table; p027 a courtesy reading and story; p041 a poem; p044 a compost-method sequence; p047 an environmental song; p049–p050 Unit 5 travel dialogue and comprehension; p051 suffix practice; p052 a story and speech; p054 small-things reading with photographs; p055 comparative-adjective examples and a completion table.
+- The page-level sample contains no newly confirmed source-image defect. Printed wording, exercise answer correctness, audio-dependent content, and exact correspondence to the master textbook PDF are not established by this visual render check.
+- Cumulative individual visual review coverage: 151 of 187 repository page images (73 PB and 78 WB). Workbook visual inspection remains complete at 78/78; 36 PB images remain for individual visual review.
+- No application source files or textbook image assets were modified. This batch appends only the visual-audit record.
