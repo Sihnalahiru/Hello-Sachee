@@ -20,7 +20,6 @@ import {
 } from 'firebase/firestore';
 import {
   BookOpen,
-  FileUp,
   Gamepad2,
   GraduationCap,
   Home,
@@ -664,7 +663,6 @@ export default function App() {
   const navItems: { id: AppView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'dashboard', label: 'Home', icon: Home },
     { id: 'subjects', label: 'Subjects', icon: BookOpen },
-    { id: 'textbooks', label: 'Textbooks', icon: FileUp },
     { id: 'games', label: 'Games', icon: Gamepad2 },
     { id: 'profile', label: 'Settings', icon: Settings },
   ];
@@ -788,10 +786,6 @@ export default function App() {
               progressMap={progressMap}
               voiceSpeed={profile.voiceSpeed}
               onOpenLesson={(l) => openLesson(l, 'notes')}
-              onGoUpload={(subjectId) => {
-                setUploadSubject(subjectId);
-                setView('textbooks');
-              }}
               onToast={showToast}
             />
           )}
