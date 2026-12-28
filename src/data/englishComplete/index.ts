@@ -30,7 +30,7 @@ function enrichUnit(unit: LessonData): LessonData {
     wbPageRange: ranges?.wb,
     pbFolder: 'pb',
     pbBookLabel: 'Pupil’s Book',
-    image: `/textbook-pages/pb/p${String(coverPage).padStart(3, '0')}.jpg`,
+    image: `${import.meta.env.BASE_URL}textbook-pages/pb/p${String(coverPage).padStart(3, '0')}.jpg`,
   };
 }
 
