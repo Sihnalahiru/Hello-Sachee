@@ -672,9 +672,9 @@ export default function App() {
   const activeNav = view === 'lesson' || view === 'practice' ? 'subjects' : view;
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9] text-slate-900 flex">
+    <div className="min-h-screen bg-[#FFF9EF] text-[#443B30] flex">
       {/* Desktop Left Navigation Rail */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-white border-r border-slate-200/90 p-5 z-30">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-[#FFFEFA] border-r border-[#F0E7D9] p-5 z-30">
         <button
           onClick={() => setView('dashboard')}
           className="flex items-center gap-3 px-2 py-1 text-left cursor-pointer"
@@ -702,7 +702,7 @@ export default function App() {
                 }}
                 className={`w-full flex items-center gap-3 px-3.5 min-h-[44px] rounded-xl text-sm font-medium transition cursor-pointer ${
                   active
-                    ? 'bg-blue-50 text-[#1D4ED8]'
+                    ? 'bg-[#FFF0D0] text-[#B36D21] shadow-sm'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -735,7 +735,7 @@ export default function App() {
       {/* Main Content Wrapper */}
       <div className="flex-1 lg:pl-64 flex flex-col min-h-screen w-full">
         {/* Mobile Compact Top App Bar (52px) */}
-        <header className="lg:hidden sticky top-0 z-30 h-[52px] bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 flex items-center justify-between gap-4">
+        <header className="lg:hidden sticky top-0 z-30 h-[52px] bg-[#FFFEFA]/95 backdrop-blur-md border-b border-[#F0E7D9] px-4 flex items-center justify-between gap-4">
           <button
             onClick={() => setView('dashboard')}
             className="flex items-center gap-2.5 cursor-pointer shrink-0"
@@ -764,7 +764,7 @@ export default function App() {
         </header>
 
         {/* Scrollable Content */}
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 pb-24 lg:pb-12">
+        <main className="flex-1 w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 pb-24 lg:pb-12">
           {view === 'dashboard' && (
             <DashboardView
               profile={profile}
@@ -847,7 +847,7 @@ export default function App() {
       </div>
 
       {/* Mobile Bottom Thumb-Zone Tab Bar (64px) */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 pb-safe">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFEFA]/95 backdrop-blur-md border-t border-[#F0E7D9] shadow-[0_-8px_28px_rgba(92,70,39,0.08)] pb-safe">
         <div className="grid grid-cols-5 h-16 items-center">
           {navItems.map((item) => {
             const Icon = item.icon;
