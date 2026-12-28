@@ -402,3 +402,14 @@
 - WB p010 and p050 contain extended student writing tasks; WB p076 contains a ten-item tense exercise. These are visually present and legible in the inspected page renders.
 - Cumulative visual sample coverage is 64 distinct images: 28 PB pages and 36 WB pages (including the 8 PB and 6 WB images from Batch 33, 20 additional PB images in Batch 34, 15 WB images in Batch 35, and 15 new WB images here). This corrects the PB/WB split stated in Batch 35; the overall total of 49 after Batch 35 was correct.
 - This remains a sample: 81 of 109 PB images and 42 of 78 WB images have not yet had individual visual inspection. No source code or page-image assets were modified; only this audit log was appended.
+
+
+### Batch 37 – Workbook visual review, third expanded sample
+- Visually opened 15 additional WB page images not included in the previous samples: p004, p006, p009, p011, p014, p017, p021, p024, p027, p034, p039, p042, p047, p052, and p057.
+- The sampled pages retain upright orientation, printed page identifiers, visible activity instructions, and intact diagrams, crossword cells, tables, illustrations, and writing areas. No obvious blank-page defect, severe blur, gross crop, or rendering corruption was observed.
+- WB p011 is a continuation page: it contains the tail of the preceding writing space followed by Activity 07; it is not an empty or missing-content page.
+- WB p042 begins with later-numbered picture prompts (10–13) and a word bank, consistent with a continuation of an image-matching exercise across adjacent pages; no missing-image defect is asserted from this page alone.
+- WB p006 and p024 visibly identify listening tasks; their audio recordings and answer correctness are not verified by this visual review.
+- WB p039 provides a personal-letter writing frame, while p027 is a note-writing task; their large writing areas are intentional response spaces, not blank-page defects.
+- Cumulative visual sample coverage: 79 distinct images (28 PB and 51 WB). The total increases by 15 from Batch 36; this remains a representative sample, not a complete visual audit.
+- No source code or page-image assets were modified. Only the audit log was appended.
