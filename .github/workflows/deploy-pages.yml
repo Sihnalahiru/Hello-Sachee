@@ -41,20 +41,6 @@ jobs:
       - name: Audit subject and lesson coverage
         run: bun run audit:subjects
 
-      - name: Extract Grade 8 Buddhism, Civic and History source PDFs
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-sin
-          bash scripts/extract-grade8-source-pdfs.sh
-
-      - name: Upload source textbook extraction for content authoring
-        uses: actions/upload-artifact@v4
-        with:
-          name: grade8-source-textbooks
-          path: artifacts/grade8-source-extraction/
-          if-no-files-found: error
-          retention-days: 14
-
       - name: Build Vite production app
         run: bun run build
 
@@ -81,6 +67,29 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: ./dist
+
+  source-audit:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install PDF inspection and Sinhala OCR tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-sin
+
+      - name: Extract and inspect source textbooks
+        run: bash scripts/extract-grade8-source-pdfs.sh
+
+      - name: Upload source textbook audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: grade8-source-textbooks
+          path: artifacts/grade8-source-extraction/
+          if-no-files-found: error
+          retention-days: 14
 
   deploy:
     environment:
