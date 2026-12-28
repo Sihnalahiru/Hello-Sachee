@@ -863,6 +863,46 @@
           "right": "Page 68"
         }
       ]
+    },
+    {
+      "id": "match-diary-pictures",
+      "title": "PB Activity 8.8: Match James Smith's diary pictures to places",
+      "source": "PB pp. 93–95",
+      "instruction": "Match each numbered picture with the correct place or travel-day entry. Picture 3 is the unused destination distractor in James's diary.",
+      "pairs": [
+        {
+          "left": "Picture 1",
+          "right": "Galle Dutch Fort — 11 Thursday"
+        },
+        {
+          "left": "Picture 2",
+          "right": "Pinnawala Elephant Orphanage — 8 Monday"
+        },
+        {
+          "left": "Picture 3",
+          "right": "Sigiriya Rock Fortress — not visited (distractor)"
+        },
+        {
+          "left": "Picture 4",
+          "right": "Kandy — 8 Monday"
+        },
+        {
+          "left": "Picture 5",
+          "right": "Peradeniya Botanical Gardens — 9 Tuesday"
+        },
+        {
+          "left": "Picture 6",
+          "right": "Colombo — 12 Friday"
+        },
+        {
+          "left": "Picture 7",
+          "right": "Nuwara Eliya — 9 Tuesday"
+        },
+        {
+          "left": "Picture 8",
+          "right": "Yala National Park — 10 Wednesday"
+        }
+      ]
     }
   ],
   "wordSorts": [
@@ -1114,6 +1154,13 @@
       "instruction": "Practise neat handwriting with the Unit 8 theme phrase and finish with an exclamation mark.",
       "instructionSi": "8 වන ඒකකයේ තේමා වාක්‍යය පැහැදිලිව ලියා අවසානයේ විශ්මයාර්ථ ලකුණ (!) යොදන්න.",
       "source": "WB p. 61 — Unit 8 Title"
+    },
+    {
+      "title": "PB Activity 8.8: Complete James Smith's diary table",
+      "targetText": "8 Monday — Pinnawala (Picture 2): fed baby elephants and watched them bathing; unique experience. Kandy (Picture 4): Temple of the Tooth, Kandyan dance and dinner; relaxed and happy. 9 Tuesday — Peradeniya (Picture 5): tropical trees, flowers, orchids and swans; sister delighted. Nuwara Eliya (Picture 7): mountains, streams, waterfalls and Ceylon tea; amazed by the scenery. 10 Wednesday — Yala (Picture 8): elephants, monkeys, peacocks and spotted deer; interesting, a little tired. 11 Thursday — Galle Fort (Picture 1) and Hikkaduwa (no picture): fort, museum, coral reefs and sunset; amazed. 12 Friday — Colombo (Picture 6): shopping; a little sad to leave.",
+      "instruction": "Use the diary entries on PB pp. 93–94 and the numbered photographs on p. 94 to complete all five columns: date, place visited, picture number, what James saw/did, and how he felt. Add the unused picture as a distractor.",
+      "instructionSi": "PB පිටු 93–94 දිනපොත කියවා පින්තූර අංක සමඟ ගළපන්න. දිනය, ගිය ස්ථානය, පින්තූර අංකය, දුටු/කළ දේ සහ දැනුණු හැඟීම යන තීරු පහම පුරවන්න. භාවිත නොකළ පින්තූරයත් වෙනම හඳුනාගන්න.",
+      "source": "PB pp. 93–95"
     }
   ],
   "vocabulary": [
