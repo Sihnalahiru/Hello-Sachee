@@ -267,3 +267,14 @@
 - WB Activity 07 (p.50): all five target words and all twenty-five option cells are represented in the word-sort data. The previously recorded sold/world phonics concern is not repeated here; it remains a separate unresolved verification item from earlier batches.
 - Printed numbering: the source moves from Activity 03 to Activity 05; the missing printed Activity 04 heading is a source numbering issue already recorded in earlier audit notes, not a newly identified app omission.
 - This batch inspected original WB pages 45–50 and active U6 JSON workbook arrays, including `workbookActivities`, `fillBlanks`, `matchingExercises`, and `wordSorts`. No app source content was changed during the audit.
+
+
+### Batch 25 – U6 Workbook pages 45–50
+- WB Activity 01 (p.45): all ten antonym pairs are present in the JSON workbook record, fillBlanks, and matchingExercises. The letter-key and box order were cross-checked against the printed two-column layout; no new mismatch found.
+- WB Activity 02 (pp.45–46): all nine printed riddles and all nine answer choices are represented in the workbook record, fillBlanks, and matchingExercises. The answer mapping was checked against the visible clues; no new definite answer mismatch found.
+- WB Activity 03 (pp.47–48): all five picture prompts, the eight-phrase bank, and seven story blanks are represented. The phrase “Five rabbits were playing” is already supplied in the opening sentence and must not be inserted again as a blank answer. The printed phrase “Bear suggested to see what happened” is grammatically awkward; preserve it when matching the source word bank, but offer a separately labelled corrected-English version (e.g. “The bear suggested that they see what had happened”) rather than silently rewriting the source.
+- WB Activity 05 (p.49): all 13 listed word-search targets and the 10×10 grid-direction mappings are represented in the active JSON record. No additional missing target found in this pass.
+- WB Activity 06 (p.50): the original gives a playful two-line pattern (“ra-rum / La-lum”) and asks learners to create another rhyme. The app's several examples are supplementary suggestions, not a unique official answer; label them as sample possibilities.
+- WB Activity 07 (p.50): the five-row sound exercise and its option words are represented in the active wordSort record. The previously logged “world”/“sold” pronunciation concern remains unresolved and is not repeated as a new finding in this batch.
+- Printed workbook numbering skips Activity 04; this is a source numbering characteristic already recorded in earlier audit batches, not a missing app activity.
+- This batch inspected original WB pages 45–50 and active U6 JSON data in `src/data/englishComplete/unit06.json`, including workbookActivities, fillBlanks, matchingExercises, and wordSorts. No app source content was changed during the audit.
