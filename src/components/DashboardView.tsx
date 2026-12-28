@@ -89,7 +89,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {[
-          { label: 'Learning streak', value: profile.streak, suffix: 'days', icon: <Flame />, tone: 'bg-[#FFF0D8] text-[#B56B14]' },
+          { label: 'Learning streak', value: profile.streak, suffix: profile.streak === 1 ? 'day' : 'days', icon: <Flame />, tone: 'bg-[#FFF0D8] text-[#B56B14]' },
           { label: 'Stars collected', value: profile.xp, suffix: 'XP', icon: <Star />, tone: 'bg-[#FFF4C8] text-[#B58A12]' },
           { label: 'Lessons completed', value: completedLessons, suffix: `/ ${lessons.length}`, icon: <Award />, tone: 'bg-[#DDF6E9] text-[#21835A]' },
           { label: 'Today accuracy', value: todayStat.questionsAnswered ? `${accuracy}%` : '—', suffix: 'score', icon: <Target />, tone: 'bg-[#E6E9FF] text-[#5967C6]' },
@@ -138,7 +138,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span className={`hs-subject-emoji ${style.bg}`}>{style.emoji}</span>
               <span className="mt-3 block text-sm font-black text-[#4A4033]">{subject.name}</span>
               <span className="mt-0.5 block truncate text-[11px] text-[#958879] sinhala-text">{subject.nameSi}</span>
-              <span className={`mt-3 inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold ${style.bg} ${style.ink}`}>{count} lessons</span>
+              <span className={`mt-3 inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold ${style.bg} ${style.ink}`}>{count} {count === 1 ? 'lesson' : 'lessons'}</span>
             </button>;
           })}
         </div>

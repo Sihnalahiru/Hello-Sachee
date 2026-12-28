@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+server.js
+# Generated in the Pages build from the textbook PDFs (scripts/generate-book-pages.sh)
+public/textbook-pages/buddhism/
+public/textbook-pages/civic/
+public/textbook-pages/history/

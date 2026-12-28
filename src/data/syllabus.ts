@@ -5,7 +5,11 @@ import { SCIENCE_UNITS_5_TO_8 } from './scienceUnits5to8';
 import { SCIENCE_UNITS_9_TO_12 } from './scienceUnits9to12';
 import { SCIENCE_UNITS_13_TO_15 } from './scienceUnits13to15';
 import { applySyllabusExpansions } from './expansion';
-import { SOCIAL_STUDIES_SOURCE_LESSONS } from './socialStudiesSourceLessons';
+import { SCIENCE_UNITS_13_TO_14 } from './scienceUnits13to14';
+import { BUDDHISM_UNITS_1_TO_11 } from './buddhismUnits1to11';
+import { BUDDHISM_UNITS_12_TO_22 } from './buddhismUnits12to22';
+import { CIVIC_UNITS } from './civicUnits';
+import { HISTORY_UNITS } from './historyUnits';
 
 export const HERO_IMAGE = `${import.meta.env.BASE_URL}src/assets/images/hero_sachee_study_1798097466048.jpg`;
 export const IMG_WINGS = `${import.meta.env.BASE_URL}src/assets/images/lesson_english_wings_1798097467274.jpg`;
@@ -54,7 +58,7 @@ export const SUBJECTS: SubjectInfo[] = [
     color: '#9A3412',
     accentBg: 'bg-orange-50',
     accentText: 'text-orange-700',
-    description: 'Ancient Sri Lanka, kingdoms, global civilizations & heritage.',
+    description: 'Complete official Grade 8 History textbook (All 14 chapters, Book Pages, MCQs, Vocabulary & AI Sensei).',
     totalUnits: 14,
   },
   {
@@ -94,7 +98,7 @@ export const SUBJECTS: SubjectInfo[] = [
     color: '#0F766E',
     accentBg: 'bg-teal-50',
     accentText: 'text-teal-700',
-    description: 'Community values, rights, duties & democratic citizenship.',
+    description: 'Complete official Grade 8 Civic Education textbook (All 6 chapters, Book Pages, MCQs, Vocabulary & AI Sensei).',
     totalUnits: 6,
   },
   {
@@ -104,7 +108,7 @@ export const SUBJECTS: SubjectInfo[] = [
     color: '#B45309',
     accentBg: 'bg-amber-50',
     accentText: 'text-amber-700',
-    description: '22 source-linked chapters from the official Grade 8 Buddhism textbook.',
+    description: 'Complete official Grade 8 Buddhism textbook (All 22 chapters, Book Pages, MCQs, Vocabulary & AI Sensei).',
     totalUnits: 22,
   },
   {
@@ -125,8 +129,12 @@ const RAW_BUILTIN_LESSONS: LessonData[] = [
   ...SCIENCE_UNITS_1_TO_4,
   ...SCIENCE_UNITS_5_TO_8,
   ...SCIENCE_UNITS_9_TO_12,
+  ...SCIENCE_UNITS_13_TO_14,
   ...SCIENCE_UNITS_13_TO_15,
-  ...SOCIAL_STUDIES_SOURCE_LESSONS,
+  ...BUDDHISM_UNITS_1_TO_11,
+  ...BUDDHISM_UNITS_12_TO_22,
+  ...CIVIC_UNITS,
+  ...HISTORY_UNITS,
 
   // ගණිතය — ඒකකය 1
   {

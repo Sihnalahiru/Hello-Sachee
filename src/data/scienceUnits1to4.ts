@@ -1,7 +1,7 @@
 import { LessonData } from '../types';
 
-export const SCI1_PDF_URL = '/assets/aistudio/science_P-I_G8_S_bdcd7f41.pdf';
-export const SCI2_PDF_URL = '/assets/aistudio/science_8_II_S_222179b9.pdf';
+export const SCI1_PDF_URL = `${import.meta.env.BASE_URL}assets/aistudio/science_P-I_G8_S_bdcd7f41.pdf`;
+export const SCI2_PDF_URL = `${import.meta.env.BASE_URL}assets/aistudio/science_8_II_S_222179b9.pdf`;
 
 export const SCIENCE_UNITS_1_TO_4: LessonData[] = [
   // =========================================================================

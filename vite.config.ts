@@ -38,7 +38,7 @@ export default defineConfig(() => ({
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-        navigateFallbackDenylist: [/^\/Hello-Sachee\/api\//],
+        navigateFallbackDenylist: [/^\/Hello-Sachee\/api\//, /\.pdf($|\?)/i, /\/assets\/aistudio\//, /\/textbook-pages\//],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

@@ -1,7 +1,7 @@
 import { LessonData } from '../types';
 
-export const PB_PDF_URL = '/assets/aistudio/en_PB_g-8_6ef4b4b2.pdf';
-export const WB_PDF_URL = '/assets/aistudio/english_WB_g-8_06881848.pdf';
+export const PB_PDF_URL = `${import.meta.env.BASE_URL}assets/aistudio/en_PB_g-8_6ef4b4b2.pdf`;
+export const WB_PDF_URL = `${import.meta.env.BASE_URL}assets/aistudio/english_WB_g-8_06881848.pdf`;
 
 const IMG_COMMUNITY = `${import.meta.env.BASE_URL}src/assets/images/lesson_english_community_1798097466737.jpg`;
 const IMG_WINGS = `${import.meta.env.BASE_URL}src/assets/images/lesson_english_wings_1798097467274.jpg`;

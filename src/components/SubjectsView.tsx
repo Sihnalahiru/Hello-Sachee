@@ -80,7 +80,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap
               <span className="flex items-start justify-between"><span className="text-3xl">{style.emoji}</span>{active && <span className="rounded-full bg-white/85 px-2 py-1 text-[9px] font-black text-[#A66C23]">SELECTED</span>}</span>
               <span className="mt-3 block text-sm font-black text-[#4D4032]">{subj.name}</span>
               <span className="mt-0.5 block text-[10px] text-[#8F806D] sinhala-text">{subj.nameSi}</span>
-              <span className="mt-3 inline-flex rounded-full bg-white/75 px-2.5 py-1 text-[10px] font-extrabold text-[#80643D]">{count} lessons</span>
+              <span className="mt-3 inline-flex rounded-full bg-white/75 px-2.5 py-1 text-[10px] font-extrabold text-[#80643D]">{count} {count === 1 ? 'lesson' : 'lessons'}</span>
             </button>;
           })}
         </div>
@@ -118,7 +118,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap
             </div>
             <label className="hs-subject-search"><Search className="h-4 w-4 text-[#A4947F]" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Find a lesson..." aria-label="Search lessons" /></label>
           </div>
-          <div className="flex items-center gap-3 text-xs font-bold text-[#8F806D]"><span>{subjectCount} lessons</span><span>•</span><span>{completeCount} completed</span><span>•</span><span>{filteredLessons.length} shown</span></div>
+          <div className="flex items-center gap-3 text-xs font-bold text-[#8F806D]"><span>{subjectCount} {subjectCount === 1 ? 'lesson' : 'lessons'}</span><span>•</span><span>{completeCount} completed</span><span>•</span><span>{filteredLessons.length} shown</span></div>
         </div>
         <div className="border-t border-[#F1E8DA] p-4 sm:p-5">
           {filteredLessons.length === 0 ? <div className="rounded-2xl bg-[#FBF7F0] px-5 py-10 text-center">
