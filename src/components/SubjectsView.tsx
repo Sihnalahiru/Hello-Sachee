@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { BookOpen, FileText, Plus, Upload } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { BookOpen, ChevronRight, FileText, Plus, Search, Upload } from 'lucide-react';
 import { SUBJECTS } from '../data/syllabus';
 import { LessonData, LessonProgress, SubjectId, TermLabel } from '../types';
 import { VoiceButton } from './VoiceButton';
@@ -12,175 +12,112 @@ interface SubjectsViewProps {
   onGoUpload: (subjectId: SubjectId) => void;
   onToast?: (msg: string) => void;
 }
+const visual: Record<string, { emoji: string; tint: string; label: string }> = {
+  english: { emoji: '📚', tint: 'from-[#FFE8A8] to-[#FFF4D7]', label: 'Words & stories' },
+  science: { emoji: '🧪', tint: 'from-[#CFF1E4] to-[#E9FAF2]', label: 'Discover & explore' },
+  maths: { emoji: '🔢', tint: 'from-[#DDE3FF] to-[#F0F1FF]', label: 'Numbers & puzzles' },
+  sinhala: { emoji: '🌺', tint: 'from-[#FFDDEB] to-[#FFF0F5]', label: 'Language & culture' },
+  history: { emoji: '🏛️', tint: 'from-[#F8DFD0] to-[#FFF1E8]', label: 'Stories from the past' },
+  geography: { emoji: '🌍', tint: 'from-[#D6EDFF] to-[#EFF8FF]', label: 'Our amazing world' },
+  ict: { emoji: '💻', tint: 'from-[#E8DFFF] to-[#F6F0FF]', label: 'Digital skills' },
+  civic: { emoji: '🤝', tint: 'from-[#DFF0D9] to-[#F1F8ED]', label: 'Life together' },
+  health: { emoji: '⚽', tint: 'from-[#FFE4CF] to-[#FFF3E9]', label: 'Healthy living' },
+};
 
-export const SubjectsView: React.FC<SubjectsViewProps> = ({
-  lessons,
-  progressMap,
-  voiceSpeed = 1,
-  onOpenLesson,
-  onGoUpload,
-  onToast,
-}) => {
+export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap, voiceSpeed = 1, onOpenLesson, onGoUpload, onToast }) => {
   const [selectedSubject, setSelectedSubject] = useState<SubjectId>('english');
   const [termFilter, setTermFilter] = useState<'All' | TermLabel>('All');
-
+  const [search, setSearch] = useState('');
   const activeSubject = SUBJECTS.find((s) => s.id === selectedSubject) || SUBJECTS[0];
-  const filteredLessons = lessons
+  const filteredLessons = useMemo(() => lessons
     .filter((l) => l.subjectId === selectedSubject)
     .filter((l) => termFilter === 'All' || l.term === termFilter)
-    .sort((a, b) => a.unitNumber - b.unitNumber);
+    .filter((l) => !search.trim() || `${l.title} ${l.titleSi} ${l.overview}`.toLowerCase().includes(search.toLowerCase()))
+    .sort((a, b) => a.unitNumber - b.unitNumber), [lessons, selectedSubject, termFilter, search]);
+  const subjectCount = lessons.filter((l) => l.subjectId === selectedSubject).length;
+  const completeCount = lessons.filter((l) => l.subjectId === selectedSubject && progressMap[l.id]?.completed).length;
 
   return (
-    <div className="space-y-6 pb-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            Grade 8 Syllabus
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 sinhala-text">
-            English මුලින්ම — ඕනෑම විෂයයක Textbook PDF upload කරලා පාඩම් එකතු කරගන්න පුළුවන්.
-          </p>
+    <div className="hs-subjects space-y-6 pb-8">
+      <section className="hs-subjects-hero">
+        <div className="relative z-10 max-w-2xl">
+          <span className="inline-flex rounded-full bg-white/75 px-3 py-1.5 text-[11px] font-black uppercase tracking-[.15em] text-[#A66C23]">Your study library</span>
+          <h1 className="mt-3 text-3xl sm:text-4xl font-black tracking-tight text-[#493A29]">Choose your next adventure</h1>
+          <p className="mt-2 text-sm leading-6 text-[#806B4F] sinhala-text">අද ඉගෙන ගන්න කැමති විෂය තෝරන්න. පාඩම්, පොත් පිටු සහ පුහුණුව එකම තැනකින්!</p>
         </div>
-        <button
-          onClick={() => onGoUpload(selectedSubject)}
-          className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition cursor-pointer whitespace-nowrap"
-        >
-          <Upload className="w-4 h-4 shrink-0" />
-          <span>Add {activeSubject.name} PDF</span>
-        </button>
-      </div>
-
-      {/* Subject Selection Strip */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        {SUBJECTS.map((subj) => {
-          const active = subj.id === selectedSubject;
-          return (
-            <button
-              key={subj.id}
-              onClick={() => setSelectedSubject(subj.id)}
-              className={`min-h-[42px] px-4 rounded-xl text-sm font-medium transition whitespace-nowrap shrink-0 cursor-pointer ${
-                active
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              {subj.name}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Selected Subject Header + Term Segmented Tabs */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              {activeSubject.name} <span className="text-slate-400 font-normal mx-1">·</span>
-              <span className="sinhala-text font-semibold text-slate-700">{activeSubject.nameSi}</span>
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">{activeSubject.description}</p>
-          </div>
-          <VoiceButton
-            text={`${activeSubject.name}, ${activeSubject.nameSi}. ${activeSubject.description}`}
-            label="Listen"
-            variant="icon"
-            language="mixed"
-            speed={voiceSpeed}
-            onError={onToast}
-          />
+        <div className="relative z-10 mt-5 flex flex-wrap items-center gap-3">
+          <div className="rounded-2xl bg-white/80 px-4 py-3"><p className="text-[10px] font-extrabold uppercase tracking-wider text-[#A18B6B]">Available lessons</p><p className="text-2xl font-black text-[#604A2D]">{lessons.length}</p></div>
+          <div className="rounded-2xl bg-white/80 px-4 py-3"><p className="text-[10px] font-extrabold uppercase tracking-wider text-[#A18B6B]">Completed</p><p className="text-2xl font-black text-[#27805B]">{Object.values(progressMap).filter((p) => p.completed).length}</p></div>
+          <button onClick={() => onGoUpload(selectedSubject)} className="hs-primary-btn"><Upload className="h-4 w-4" /> Add textbook PDF</button>
         </div>
+        <span className="hs-subjects-deco" aria-hidden="true">✏️</span>
+      </section>
 
-        <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl shrink-0 self-start sm:self-center">
-          {(['All', 'Term 1', 'Term 2', 'Term 3'] as const).map((term) => (
-            <button
-              key={term}
-              onClick={() => setTermFilter(term)}
-              className={`px-3 py-1.5 min-h-[36px] text-xs font-medium rounded-lg transition whitespace-nowrap cursor-pointer ${
-                termFilter === term
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {term}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Lessons Grid */}
-      {filteredLessons.length === 0 ? (
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-10 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
-            <FileText className="w-6 h-6" />
-          </div>
-          <h3 className="mt-4 text-base font-bold text-slate-900">
-            No {activeSubject.name} lessons uploaded for {termFilter === 'All' ? 'this subject' : termFilter} yet
-          </h3>
-          <p className="mt-1 text-sm text-slate-500 sinhala-text max-w-md mx-auto">
-            {activeSubject.name} textbook PDF එක හෝ පිටු වල photos upload කරන්න. අපි notes, images, examples, homework, MCQs සහ speaking tasks ස්වයංක්‍රීයව හදලා දෙනවා!
-          </p>
-          <button
-            onClick={() => onGoUpload(selectedSubject)}
-            className="mt-5 inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Upload Textbook Pages</span>
-          </button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredLessons.map((lesson) => {
-            const prog = progressMap[lesson.id];
-            const mastery = prog?.masteryPercent || 0;
-            return (
-              <button
-                key={lesson.id}
-                onClick={() => onOpenLesson(lesson)}
-                className="group text-left bg-white rounded-2xl border border-slate-200/90 overflow-hidden hover:border-blue-300 transition flex flex-col cursor-pointer"
-              >
-                <div className="relative aspect-[4/3] bg-white border-b border-slate-100 overflow-hidden">
-                  {lesson.image ? (
-                    <img
-                      src={lesson.image}
-                      alt={`${lesson.title} official textbook page`}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-amber-50 via-white to-blue-50 text-slate-500 p-6 text-center">
-                      <BookOpen className="w-8 h-8 mb-2 text-[#1D4ED8]" />
-                      <span className="text-xs font-semibold text-slate-700">
-                        {lesson.isCustom ? 'Uploaded Textbook Lesson' : `Unit ${lesson.unitNumber} · ${lesson.titleSi}`}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <p className="text-xs text-slate-500">
-                      {lesson.term} <span aria-hidden="true">·</span> Unit {lesson.unitNumber}
-                      {lesson.isCustom ? ' · From PDF' : ''}
-                    </p>
-                    <h3 className="mt-1 text-base font-bold text-slate-900 group-hover:text-[#1D4ED8] transition-colors">
-                      {lesson.title}
-                    </h3>
-                    <p className="mt-1 text-xs text-slate-600 sinhala-text line-clamp-2">{lesson.titleSi}</p>
-                    <p className="mt-2 text-xs text-slate-500 line-clamp-2">{lesson.overview}</p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span className="text-slate-500">
-                      {lesson.mcqs.length} MCQs · {lesson.vocabulary.length} words
-                    </span>
-                    <span className="font-mono font-semibold tabular-nums text-slate-900">{mastery}%</span>
-                  </div>
-                </div>
-              </button>
-            );
+      <section>
+        <div className="mb-3 flex items-center justify-between gap-3"><div><p className="text-[11px] font-black uppercase tracking-[.16em] text-[#D18A28]">Explore the library</p><h2 className="mt-1 text-xl font-black text-[#493F32]">Pick a subject</h2></div><span className="text-xs font-bold text-[#A0917E]">{SUBJECTS.length} subjects</span></div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {SUBJECTS.map((subj) => {
+            const style = visual[subj.id] || { emoji: '📘', tint: 'from-[#EEE8DE] to-[#FAF7F0]', label: 'Explore and learn' };
+            const active = subj.id === selectedSubject;
+            const count = lessons.filter((l) => l.subjectId === subj.id).length;
+            return <button key={subj.id} onClick={() => { setSelectedSubject(subj.id); setSearch(''); }} aria-pressed={active}
+              className={`hs-subject-choice bg-gradient-to-br ${style.tint} ${active ? 'hs-subject-choice-active' : ''}`}>
+              <span className="flex items-start justify-between"><span className="text-3xl">{style.emoji}</span>{active && <span className="rounded-full bg-white/85 px-2 py-1 text-[9px] font-black text-[#A66C23]">SELECTED</span>}</span>
+              <span className="mt-3 block text-sm font-black text-[#4D4032]">{subj.name}</span>
+              <span className="mt-0.5 block text-[10px] text-[#8F806D] sinhala-text">{subj.nameSi}</span>
+              <span className="mt-3 inline-flex rounded-full bg-white/75 px-2.5 py-1 text-[10px] font-extrabold text-[#80643D]">{count} lessons</span>
+            </button>;
           })}
         </div>
-      )}
+      </section>
+
+      <section className="hs-panel overflow-hidden">
+        <div className="flex flex-col gap-4 p-5 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className={`grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br ${(visual[selectedSubject] || visual.english).tint} text-3xl`}>{(visual[selectedSubject] || visual.english).emoji}</span>
+              <div><p className="text-[10px] font-black uppercase tracking-[.15em] text-[#C28735]">{(visual[selectedSubject] || visual.english).label}</p><h2 className="text-xl font-black text-[#493F32]">{activeSubject.name}</h2><p className="text-xs text-[#958776] sinhala-text">{activeSubject.nameSi}</p></div>
+            </div>
+            <div className="flex items-center gap-2"><VoiceButton text={`${activeSubject.name}, ${activeSubject.nameSi}. ${activeSubject.description}`} label="Listen" variant="icon" language="mixed" speed={voiceSpeed} onError={onToast} /><button onClick={() => onGoUpload(selectedSubject)} className="hs-small-btn"><Plus className="h-4 w-4" /> Add pages</button></div>
+          </div>
+          <p className="text-sm text-[#817566]">{activeSubject.description}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex gap-1 rounded-xl bg-[#F8F2E8] p-1">
+              {(['All', 'Term 1', 'Term 2', 'Term 3'] as const).map((term) => <button key={term} onClick={() => setTermFilter(term)} className={`rounded-lg px-3 py-2 text-[11px] font-extrabold transition ${termFilter === term ? 'bg-white text-[#80561F] shadow-sm' : 'text-[#988A77]'}`}>{term}</button>)}
+            </div>
+            <label className="hs-subject-search"><Search className="h-4 w-4 text-[#A4947F]" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Find a lesson..." aria-label="Search lessons" /></label>
+          </div>
+          <div className="flex items-center gap-3 text-xs font-bold text-[#8F806D]"><span>{subjectCount} lessons</span><span>•</span><span>{completeCount} completed</span><span>•</span><span>{filteredLessons.length} shown</span></div>
+        </div>
+        <div className="border-t border-[#F1E8DA] p-4 sm:p-5">
+          {filteredLessons.length === 0 ? <div className="rounded-2xl bg-[#FBF7F0] px-5 py-10 text-center">
+            <FileText className="mx-auto h-9 w-9 text-[#C5A979]" /><h3 className="mt-3 text-base font-black text-[#514333]">No lessons found yet</h3>
+            <p className="mx-auto mt-1 max-w-md text-sm text-[#938675] sinhala-text">මෙම විෂයට textbook PDF එකක් හෝ පිටු upload කරලා ඔබේ පාඩම් එකතු කරගන්න.</p>
+            <button onClick={() => onGoUpload(selectedSubject)} className="hs-primary-btn mt-4"><Upload className="h-4 w-4" /> Upload textbook pages</button>
+          </div> : <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {filteredLessons.map((lesson) => {
+              const prog = progressMap[lesson.id];
+              const mastery = prog?.masteryPercent || 0;
+              const done = !!prog?.completed;
+              return <button key={lesson.id} onClick={() => onOpenLesson(lesson)} className="hs-lesson-card group">
+                <div className="relative aspect-[16/10] overflow-hidden bg-[#F8F1E5]">
+                  {lesson.image ? <img src={lesson.image} alt={`${lesson.title} textbook page`} referrerPolicy="no-referrer" className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.035]" /> : <div className="grid h-full place-items-center bg-gradient-to-br from-[#FFF0C9] to-[#F7E8D7]"><BookOpen className="h-10 w-10 text-[#C58B39]" /></div>}
+                  <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[10px] font-black text-[#84602C] shadow-sm">{lesson.term} · Unit {lesson.unitNumber}</span>
+                  {done && <span className="absolute right-3 top-3 rounded-full bg-[#DDF5E8] px-2.5 py-1 text-[10px] font-black text-[#237A52]">✓ Completed</span>}
+                </div>
+                <div className="p-4">
+                  <h3 className="line-clamp-1 text-base font-black text-[#493F32] group-hover:text-[#C27C2B]">{lesson.title}</h3>
+                  <p className="mt-1 line-clamp-1 text-xs text-[#9A8B78] sinhala-text">{lesson.titleSi}</p>
+                  <p className="mt-2 line-clamp-2 min-h-9 text-xs leading-5 text-[#8A7E70]">{lesson.overview}</p>
+                  <div className="mt-4 flex items-center justify-between border-t border-[#F1E9DE] pt-3 text-[10px] font-bold text-[#978A78]"><span>{lesson.mcqs.length} MCQs · {lesson.vocabulary.length} words</span><span className="text-[#A66B25]">{mastery}% mastery</span></div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#F3EDE4]"><div className="h-full rounded-full bg-gradient-to-r from-[#F2B64D] to-[#E98B45]" style={{ width: `${mastery}%` }} /></div>
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-black text-[#B8792D]">Open lesson <ChevronRight className="h-4 w-4" /></span>
+                </div>
+              </button>;
+            })}
+          </div>}
+        </div>
+      </section>
     </div>
   );
 };
