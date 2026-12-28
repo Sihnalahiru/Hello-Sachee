@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, ChevronRight, FileText, Plus, Search, Upload } from 'lucide-react';
+import { BookOpen, ChevronRight, FileText, Search } from 'lucide-react';
 import { SUBJECTS } from '../data/syllabus';
 import { LessonData, LessonProgress, SubjectId, TermLabel } from '../types';
 import { VoiceButton } from './VoiceButton';
@@ -9,7 +9,6 @@ interface SubjectsViewProps {
   progressMap: Record<string, LessonProgress>;
   voiceSpeed?: number;
   onOpenLesson: (lesson: LessonData) => void;
-  onGoUpload: (subjectId: SubjectId) => void;
   onToast?: (msg: string) => void;
 }
 const visual: Record<string, { emoji: string; tint: string; label: string }> = {
@@ -24,7 +23,7 @@ const visual: Record<string, { emoji: string; tint: string; label: string }> = {
   health: { emoji: '⚽', tint: 'from-[#FFE4CF] to-[#FFF3E9]', label: 'Healthy living' },
 };
 
-export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap, voiceSpeed = 1, onOpenLesson, onGoUpload, onToast }) => {
+export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap, voiceSpeed = 1, onOpenLesson, onToast }) => {
   const [selectedSubject, setSelectedSubject] = useState<SubjectId>('english');
   const [termFilter, setTermFilter] = useState<'All' | TermLabel>('All');
   const [search, setSearch] = useState('');
@@ -48,7 +47,6 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap
         <div className="relative z-10 mt-5 flex flex-wrap items-center gap-3">
           <div className="rounded-2xl bg-white/80 px-4 py-3"><p className="text-[10px] font-extrabold uppercase tracking-wider text-[#A18B6B]">Available lessons</p><p className="text-2xl font-black text-[#604A2D]">{lessons.length}</p></div>
           <div className="rounded-2xl bg-white/80 px-4 py-3"><p className="text-[10px] font-extrabold uppercase tracking-wider text-[#A18B6B]">Completed</p><p className="text-2xl font-black text-[#27805B]">{Object.values(progressMap).filter((p) => p.completed).length}</p></div>
-          <button onClick={() => onGoUpload(selectedSubject)} className="hs-primary-btn"><Upload className="h-4 w-4" /> Add textbook PDF</button>
         </div>
         <span className="hs-subjects-deco" aria-hidden="true">✏️</span>
       </section>
@@ -78,7 +76,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap
               <span className={`grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br ${(visual[selectedSubject] || visual.english).tint} text-3xl`}>{(visual[selectedSubject] || visual.english).emoji}</span>
               <div><p className="text-[10px] font-black uppercase tracking-[.15em] text-[#C28735]">{(visual[selectedSubject] || visual.english).label}</p><h2 className="text-xl font-black text-[#493F32]">{activeSubject.name}</h2><p className="text-xs text-[#958776] sinhala-text">{activeSubject.nameSi}</p></div>
             </div>
-            <div className="flex items-center gap-2"><VoiceButton text={`${activeSubject.name}, ${activeSubject.nameSi}. ${activeSubject.description}`} label="Listen" variant="icon" language="mixed" speed={voiceSpeed} onError={onToast} /><button onClick={() => onGoUpload(selectedSubject)} className="hs-small-btn"><Plus className="h-4 w-4" /> Add pages</button></div>
+            <div className="flex items-center gap-2"><VoiceButton text={`${activeSubject.name}, ${activeSubject.nameSi}. ${activeSubject.description}`} label="Listen" variant="icon" language="mixed" speed={voiceSpeed} onError={onToast} /></div>
           </div>
           <p className="text-sm text-[#817566]">{activeSubject.description}</p>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -92,8 +90,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap
         <div className="border-t border-[#F1E8DA] p-4 sm:p-5">
           {filteredLessons.length === 0 ? <div className="rounded-2xl bg-[#FBF7F0] px-5 py-10 text-center">
             <FileText className="mx-auto h-9 w-9 text-[#C5A979]" /><h3 className="mt-3 text-base font-black text-[#514333]">No lessons found yet</h3>
-            <p className="mx-auto mt-1 max-w-md text-sm text-[#938675] sinhala-text">මෙම විෂයට textbook PDF එකක් හෝ පිටු upload කරලා ඔබේ පාඩම් එකතු කරගන්න.</p>
-            <button onClick={() => onGoUpload(selectedSubject)} className="hs-primary-btn mt-4"><Upload className="h-4 w-4" /> Upload textbook pages</button>
+            <p className="mx-auto mt-1 max-w-md text-sm text-[#938675] sinhala-text">මෙම විෂයට තවම පාඩම් එකතු කර නැහැ.</p>
           </div> : <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredLessons.map((lesson) => {
               const prog = progressMap[lesson.id];
