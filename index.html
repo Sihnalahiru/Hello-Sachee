@@ -22,6 +22,62 @@
   </head>
   <body class="bg-[#F6F7F9] text-[#0F172A] antialiased selection:bg-[#1D4ED8]/15 selection:text-[#1E3A8A]">
     <div id="root"></div>
+    <section id="app-boot-fallback" role="alert" aria-live="assertive" hidden style="position:fixed;inset:0;z-index:99999;overflow:auto;background:#fff9ef;color:#443b30;padding:28px;font-family:system-ui,sans-serif">
+      <div style="max-width:560px;margin:10vh auto;background:white;border:1px solid #eadcc7;border-radius:22px;padding:24px;box-shadow:0 12px 36px #00000012">
+        <p style="font-size:12px;font-weight:800;letter-spacing:.12em;color:#b36d21">HELLO SACHEE · STARTUP RECOVERY</p>
+        <h1 style="font-size:24px;font-weight:800;margin:12px 0">The app did not finish starting.</h1>
+        <p style="line-height:1.7">The page loaded, but the app script did not start correctly. Your saved study data has not been cleared.</p>
+        <pre id="app-boot-error" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#fff4e4;border-radius:12px;padding:12px;font-size:12px;color:#9f3030">Waiting for startup details…</pre>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+          <button id="app-boot-reload" style="padding:12px 18px;border:1px solid #e5d7c4;border-radius:12px;background:white;font-weight:700">Reload app</button>
+          <button id="app-boot-repair" style="padding:12px 18px;border:0;border-radius:12px;background:#e9843e;color:white;font-weight:700">Repair app cache</button>
+        </div>
+      </div>
+    </section>
+    <script>
+      (() => {
+        const fallback = document.getElementById('app-boot-fallback');
+        const details = document.getElementById('app-boot-error');
+        let started = false;
+        const show = (message) => {
+          if (started || !fallback || !details) return;
+          details.textContent = String(message || 'Unknown startup error');
+          fallback.hidden = false;
+        };
+        window.addEventListener('error', (event) => {
+          show(event.message || (event.target && (event.target.src || event.target.href)) || 'A JavaScript or app resource failed to load.');
+        }, true);
+        window.addEventListener('unhandledrejection', (event) => {
+          const reason = event.reason;
+          show(reason && (reason.stack || reason.message) || String(reason || 'Unhandled startup promise rejection'));
+        });
+        document.getElementById('app-boot-reload')?.addEventListener('click', () => window.location.reload());
+        document.getElementById('app-boot-repair')?.addEventListener('click', async () => {
+          try {
+            if ('serviceWorker' in navigator) {
+              const registrations = await navigator.serviceWorker.getRegistrations();
+              await Promise.all(registrations.map((registration) => registration.unregister()));
+            }
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((key) => caches.delete(key)));
+            }
+          } finally {
+            window.location.replace(window.location.pathname + '?app-repair=' + Date.now());
+          }
+        });
+        window.setTimeout(() => {
+          if (document.documentElement.dataset.appReady !== 'true') {
+            show('The app bundle loaded but React did not report a successful startup within 12 seconds. Share this diagnostic screen with support.');
+          }
+        }, 12000);
+        window.__helloSacheeBootStarted = () => {
+          started = true;
+          document.documentElement.dataset.appReady = 'true';
+          if (fallback) fallback.hidden = true;
+        };
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
