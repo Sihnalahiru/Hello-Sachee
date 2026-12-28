@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "audit:games": "bun run scripts/audit-games-data.ts"
+    "audit:games": "bun run scripts/audit-games-data.ts",
+    "audit:subjects": "bun run scripts/audit-subject-coverage.ts"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
