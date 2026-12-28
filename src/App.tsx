@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   onAuthStateChanged,
   signInWithPopup,
@@ -120,10 +120,28 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  // Boot connection check & Auth listener
+  // Boot connection check & Auth listener. Clear account-scoped state
+  // immediately on identity changes so the previous account is never shown
+  // while the next account's Firestore reads are still loading.
+  const activeUidRef = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     testFirestoreConnection();
     const unsub = onAuthStateChanged(auth, (u) => {
+      const nextUid = u?.uid || null;
+      if (activeUidRef.current !== nextUid) {
+        activeUidRef.current = nextUid;
+        setProfile({ ...DEFAULT_PROFILE, uid: nextUid || 'guest', lastStudyDate: getTodayKey() });
+        setTodayStat({
+          dateKey: getTodayKey(),
+          questionsAnswered: 0,
+          correctCount: 0,
+          targetMet: false,
+        });
+        setProgressMap({});
+        setWeakTopics([]);
+        setCustomLessons([]);
+        setGameScores({});
+      }
       setUser(u);
       setAuthReady(true);
     });
