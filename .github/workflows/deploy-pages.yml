@@ -35,6 +35,9 @@ jobs:
       - name: TypeScript validation
         run: bun run lint
 
+      - name: Audit games question and vocabulary data
+        run: bun run audit:games
+
       - name: Build Vite production app
         run: bun run build
 
