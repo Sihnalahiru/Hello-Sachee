@@ -116,7 +116,7 @@ export const EnglishFocusTab: React.FC<EnglishFocusTabProps> = ({
                   </span>
                 ))}
               </div>
-              <p className="text-xs text-slate-600 sinhala-text">{p.tipSi}</p>
+              <p className="text-xs text-slate-600 sinhala-text">{p.tipSi}</p><VoiceButton text={p.tipSi} label="සිංහලෙන් අහන්න" language="si-LK" speed={voiceSpeed} variant="subtle" onError={onToast} />
             </div>
           ))}
         </div>
@@ -159,7 +159,7 @@ export const EnglishFocusTab: React.FC<EnglishFocusTabProps> = ({
           ))}
         </div>
 
-        <p className="text-sm text-slate-700 sinhala-text">{focus.elocution.meaningSi}</p>
+        <p className="text-sm text-slate-700 sinhala-text">{focus.elocution.meaningSi}</p><VoiceButton text={focus.elocution.meaningSi} label="තේරුම සිංහලෙන් අහන්න" language="si-LK" speed={voiceSpeed} variant="subtle" onError={onToast} />
         <ul className="grid gap-2 sm:grid-cols-2">
           {focus.elocution.deliveryTipsSi.map((tip, i) => (
             <li key={i} className="rounded-xl bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-slate-700 sinhala-text">

@@ -27,6 +27,7 @@ import { SpeakingEvaluator } from './SpeakingEvaluator';
 import { TextbookPagesGallery } from './TextbookPagesGallery';
 import { VoiceButton } from './VoiceButton';
 import { TeacherAudioPanel } from './TeacherAudioPanel';
+import { LessonNoteImages } from './LessonNoteImages';
 import { MathsPracticeTab } from './MathsPracticeTab';
 import { EnglishFocusTab } from './EnglishFocusTab';
 import { ParentAnswerGate, useParentMode } from '../lib/parentMode';
@@ -108,6 +109,10 @@ export const LessonView: React.FC<LessonViewProps> = ({
   const [practicalResult, setPracticalResult] = useState<PracticalEvaluationResult | null>(null);
 
   const subject = SUBJECTS.find((s) => s.id === lesson.subjectId) || SUBJECTS[0];
+  const isEnglishLesson = lesson.subjectId === 'english';
+  // Voice rule: non-English = Sinhala only (English terms allowed);
+  // English subject = mixed Sinhala explanation + English.
+  const voiceLang = isEnglishLesson ? 'mixed' as const : 'si-LK' as const;
   const { parentUnlocked } = useParentMode();
 
   useEffect(() => {
@@ -347,8 +352,9 @@ export const LessonView: React.FC<LessonViewProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           <VoiceButton
-            text={`${lesson.title}. ${lesson.overviewSi}`}
-            label="Listen to Lesson Intro"
+            text={isEnglishLesson ? `${lesson.title}. ${lesson.overviewSi} ${lesson.overview}` : `${lesson.titleSi || lesson.title}. ${lesson.overviewSi}`}
+            label={isEnglishLesson ? 'Listen to Lesson Intro' : 'පාඩම අහන්න'}
+            language={voiceLang}
             speed={voiceSpeed}
             variant="primary"
             onError={onToast}
@@ -418,9 +424,9 @@ export const LessonView: React.FC<LessonViewProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-bold text-slate-900">Lesson Overview</h2>
               <VoiceButton
-                text={`${lesson.overview} ${lesson.overviewSi}`}
-                label="Listen"
-                language="mixed"
+                text={isEnglishLesson ? `${lesson.overviewSi} ${lesson.overview}` : lesson.overviewSi}
+                label={isEnglishLesson ? 'Listen' : 'අහන්න'}
+                language={voiceLang}
                 speed={voiceSpeed}
                 onError={onToast}
               />
@@ -440,8 +446,9 @@ export const LessonView: React.FC<LessonViewProps> = ({
                     <h3 className="mt-0.5 text-base font-bold text-slate-900">{sec.title}</h3>
                   </div>
                   <VoiceButton
-                    text={`${sec.title}. ${sec.explanationSi}`}
-                    label="Explain"
+                    text={isEnglishLesson ? `${sec.title}. ${sec.explanationSi} ${sec.contentEn}` : sec.explanationSi}
+                    label={isEnglishLesson ? 'Explain' : 'සිංහලෙන් අහන්න'}
+                    language={voiceLang}
                     speed={voiceSpeed}
                     onError={onToast}
                   />
@@ -465,8 +472,9 @@ export const LessonView: React.FC<LessonViewProps> = ({
                     </h3>
                   </div>
                   <VoiceButton
-                    text={`${note.heading}. ${note.contentSi}`}
-                    label="Explain in Sinhala"
+                    text={isEnglishLesson ? `${note.heading}. ${note.contentSi} ${note.contentEn}` : note.contentSi}
+                    label={isEnglishLesson ? 'Explain' : 'සිංහලෙන් අහන්න'}
+                    language={voiceLang}
                     speed={voiceSpeed}
                     onError={onToast}
                   />
@@ -476,6 +484,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
                   <p className="text-xs font-semibold text-[#1D4ED8] mb-1">Sinhala + English Explanation</p>
                   <p className="text-sm text-slate-800 sinhala-text">{note.contentSi}</p>
                 </div>
+                <LessonNoteImages lessonId={lesson.id} noteIndex={idx} />
               </div>
             ))}
           </div>
@@ -496,7 +505,8 @@ export const LessonView: React.FC<LessonViewProps> = ({
                     <p className="text-xs text-slate-500 mt-0.5">{v.example}</p>
                   </div>
                   <VoiceButton
-                    text={`${v.word}. ${v.meaningSi}. Example: ${v.example}`}
+                    text={isEnglishLesson ? `${v.word}. තේරුම තමයි, ${v.meaningSi}. Example: ${v.example}` : `${v.word}. තේරුම තමයි, ${v.meaningSi}.`}
+                    language={voiceLang}
                     variant="icon"
                     speed={voiceSpeed}
                     onError={onToast}
@@ -563,8 +573,9 @@ export const LessonView: React.FC<LessonViewProps> = ({
                     <strong>Hint:</strong> {act.hintSi}
                   </p>
                   <VoiceButton
-                    text={`${act.title}. ${act.instruction}. ${act.hintSi}`}
-                    label="Read Task"
+                    text={isEnglishLesson ? `${act.title}. ${act.instruction}. ${act.hintSi}` : act.hintSi}
+                    label={isEnglishLesson ? 'Read Task' : 'කාර්යය අහන්න'}
+                    language={voiceLang}
                     speed={voiceSpeed}
                     onError={onToast}
                   />
@@ -660,8 +671,9 @@ export const LessonView: React.FC<LessonViewProps> = ({
                     <strong>Hint:</strong> {act.hintSi}
                   </p>
                   <VoiceButton
-                    text={`${act.title}. ${act.instruction}. ${act.hintSi}`}
-                    label="Read Task"
+                    text={isEnglishLesson ? `${act.title}. ${act.instruction}. ${act.hintSi}` : act.hintSi}
+                    label={isEnglishLesson ? 'Read Task' : 'කාර්යය අහන්න'}
+                    language={voiceLang}
                     speed={voiceSpeed}
                     onError={onToast}
                   />
@@ -862,7 +874,8 @@ export const LessonView: React.FC<LessonViewProps> = ({
                   <h3 className="text-base font-bold text-slate-900">{ex.title}</h3>
                   <VoiceButton
                     text={parentUnlocked ? `${ex.problem}. ${ex.explanationSi}` : ex.problem}
-                    label="Listen"
+                    label={isEnglishLesson ? 'Listen' : 'අහන්න'}
+                    language={voiceLang}
                     speed={voiceSpeed}
                     onError={onToast}
                   />
@@ -935,9 +948,9 @@ export const LessonView: React.FC<LessonViewProps> = ({
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-xs font-medium text-slate-500 pt-2">Homework {i + 1}</p>
                     <VoiceButton
-                      text={`${hw.task}. Hint: ${hw.hintSi}${parentUnlocked && revealed ? `. Answer: ${hw.modelAnswer}` : ''}`}
-                      label={`Listen to homework ${i + 1}`}
-                      language="mixed"
+                      text={isEnglishLesson ? `${hw.task}. Hint: ${hw.hintSi}${parentUnlocked && revealed ? `. Answer: ${hw.modelAnswer}` : ''}` : `ගෙදර වැඩ. ඉඟිය: ${hw.hintSi}${parentUnlocked && revealed ? `. උත්තරය: ${hw.modelAnswer}` : ''}`}
+                      label={isEnglishLesson ? `Listen to homework ${i + 1}` : `ගෙදර වැඩ ${i + 1} අහන්න`}
+                      language={voiceLang}
                       speed={voiceSpeed}
                       variant="icon"
                       onError={onToast}
@@ -993,9 +1006,9 @@ export const LessonView: React.FC<LessonViewProps> = ({
                   </h2>
                 </div>
                 <VoiceButton
-                  text={`${currentMcq.question}. Options: ${currentMcq.options.join(', ')}`}
-                  label="Read question aloud"
-                  language="mixed"
+                  text={isEnglishLesson ? `${currentMcq.question}. Options: ${currentMcq.options.join(', ')}` : `${currentMcq.question}. උත්තර: ${currentMcq.options.join(', ')}`}
+                  label={isEnglishLesson ? 'Read question aloud' : 'ප්‍රශ්නය අහන්න'}
+                  language={voiceLang}
                   speed={voiceSpeed}
                   variant="icon"
                   onError={onToast}
@@ -1041,7 +1054,8 @@ export const LessonView: React.FC<LessonViewProps> = ({
                     {parentUnlocked && (
                       <VoiceButton
                         text={tutorHelp?.voiceScript || currentMcq.explanationSi}
-                        label="Explain with Voice"
+                        label={isEnglishLesson ? 'Explain with Voice' : 'හඬින් අහන්න'}
+                        language={voiceLang}
                         speed={voiceSpeed}
                         onError={onToast}
                       />
@@ -1099,8 +1113,9 @@ export const LessonView: React.FC<LessonViewProps> = ({
               <h2 className="mt-1 text-xl font-bold text-slate-900">{lesson.practicalTask.title}</h2>
             </div>
             <VoiceButton
-              text={`${lesson.practicalTask.prompt}. ${lesson.practicalTask.instructionSi}`}
-              label="Hear Instructions"
+              text={isEnglishLesson ? `${lesson.practicalTask.prompt}. ${lesson.practicalTask.instructionSi}` : lesson.practicalTask.instructionSi}
+              label={isEnglishLesson ? 'Hear Instructions' : 'උපදෙස් අහන්න'}
+              language={voiceLang}
               speed={voiceSpeed}
               onError={onToast}
             />
@@ -1150,7 +1165,8 @@ export const LessonView: React.FC<LessonViewProps> = ({
                 </p>
                 <VoiceButton
                   text={practicalResult.voiceScript || practicalResult.correctionsSi}
-                  label="Listen to Feedback"
+                  label={isEnglishLesson ? 'Listen to Feedback' : 'ප්‍රතිචාරය අහන්න'}
+                  language={voiceLang}
                   speed={voiceSpeed}
                   onError={onToast}
                 />

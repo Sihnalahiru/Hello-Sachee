@@ -146,7 +146,7 @@ export const VoiceTutor: React.FC<VoiceTutorProps> = ({
       setState('speaking');
       void playTeacherVoice(text, {
         ownerId: 'voice-tutor',
-        language: english ? 'en-US' : 'si-LK',
+        language: english ? 'mixed' : 'si-LK',
         speed: voiceSpeed * speedFactor,
         onEnd: () => setState('idle'),
         onError: (msg) => {
@@ -457,7 +457,7 @@ export const VoiceTutor: React.FC<VoiceTutorProps> = ({
       const due = dueReviewItems(memoryRef.current).length;
       speak(
         isEnglishContext
-          ? `Hello ${studentName}! I am your voice tutor. Tap the big microphone and ask me anything about this lesson. Or say "quiz me".`
+          ? `ආයුබෝවන් ${studentName}! මම ඔයාගේ ගුරුතුමා. Hello! I am your voice tutor. ලොකු mic එක ඔබලා සිංහලෙන් හරි English වලින් හරි අහන්න. Or say "quiz me".`
           : `ආයුබෝවන් ${studentName}! මම ඔයාගේ ගුරුතුමා. ලොකු mic එක ඔබලා සිංහලෙන් ඕනෑම දෙයක් අහන්න. ` +
               (due > 0
                 ? `අද review කරන්න කරුණු ${due}ක් තියෙනවා. "අද review" කියන්න.`
@@ -513,10 +513,11 @@ export const VoiceTutor: React.FC<VoiceTutorProps> = ({
           අරින්න, නැත්නම් පහළ type කරලා අහන්න. උත්තරය හඬින්ම ඇහෙයි.
         </p>
       )}
-      {!isEnglishContext && hasSinhalaVoice === false && (
+      {hasSinhalaVoice === false && (
         <p className="mx-4 mt-2 rounded-2xl bg-white/10 px-4 py-3 text-xs font-bold leading-5 text-blue-50 sinhala-text sm:mx-6">
-          මේ උපාංගයේ සිංහල හඬක් හමු වුණේ නැහැ. iPhone: Settings → Accessibility → Spoken Content →
-          Voices → Sinhala download කරන්න.
+          මේ උපාංගයේ සිංහල හඬක් නැහැ. ඒ නිසා ගුරුතුමා English හඬින් කියවන්නේ නැහැ. iPhone: Settings →
+          Accessibility → Spoken Content → Voices → Sinhala download කරන්න. Android: Settings →
+          Language &amp; input → Text-to-speech → Install voice data → සිංහල download කරන්න.
         </p>
       )}
 

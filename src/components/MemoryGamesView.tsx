@@ -459,11 +459,11 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
                 <p className="text-xs font-bold uppercase tracking-wider text-blue-700">Term</p>
                 <h3 className="mt-3 text-3xl font-black text-slate-900">{currentCard.term}</h3>
                 <p className="mt-3 text-xs text-slate-500">{currentCard.lessonTitle}</p>
-                <VoiceButton text={currentCard.term} label="Listen" language="en-US" speed={voiceSpeed} variant="subtle" onError={onToast} />
+                <VoiceButton text={currentCard.term} label="වචනය අහන්න" language="en-US" speed={voiceSpeed} variant="subtle" onError={onToast} />
                 <div className="my-5 border-t border-blue-100" />
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Recall check</p>
                 {cardRevealed ? (
-                  <><p className="mt-2 text-xl font-bold text-slate-900 sinhala-text">{currentCard.meaning}</p>{currentCard.example && <p className="mt-3 text-sm text-slate-600">{currentCard.example}</p>}</>
+                  <><p className="mt-2 text-xl font-bold text-slate-900 sinhala-text">{currentCard.meaning}</p><VoiceButton text={`තේරුම තමයි, ${currentCard.meaning}.`} label="තේරුම අහන්න" language="si-LK" speed={voiceSpeed} variant="subtle" onError={onToast} />{currentCard.example && <p className="mt-3 text-sm text-slate-600">{currentCard.example}</p>}</>
                 ) : (
                   <button onClick={() => setCardRevealed(true)} className="mt-3 min-h-11 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700">Reveal Sinhala meaning</button>
                 )}
@@ -492,7 +492,7 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
             </div>
           ) : rushQuestion ? (
             <div className="mt-7">
-              <div className="flex items-center justify-center gap-3 py-4"><h3 className="text-3xl font-black text-slate-900">{rushQuestion.term}</h3><VoiceButton text={rushQuestion.term} label="Listen" language="en-US" speed={voiceSpeed} variant="icon" onError={onToast} /></div>
+              <div className="flex items-center justify-center gap-3 py-4"><h3 className="text-3xl font-black text-slate-900">{rushQuestion.term}</h3><VoiceButton text={rushQuestion.term} label="වචනය අහන්න" language="en-US" speed={voiceSpeed} variant="icon" onError={onToast} /></div>
               <div className="grid gap-3 sm:grid-cols-2">
                 {rushQuestion.options.map((option, index) => <button key={`${option}-${index}`} onClick={() => answerRush(option)} className="min-h-14 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-900 hover:border-blue-300 hover:bg-blue-50 sinhala-text">{option}</button>)}
               </div>

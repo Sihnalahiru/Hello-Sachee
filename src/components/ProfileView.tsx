@@ -3,6 +3,7 @@ import { Bell, LogIn, LogOut, Save, ShieldCheck } from 'lucide-react';
 import { useParentMode } from '../lib/parentMode';
 import { UserProfile } from '../types';
 import { PWAInstallButton } from './PWAInstallButton';
+import { SinhalaVoiceSettings } from './SinhalaVoicePrompt';
 
 interface ProfileViewProps {
   profile: UserProfile;
@@ -126,6 +127,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* Target & Voice Settings */}
       <div className="hs-profile-card bg-white rounded-3xl border border-slate-200/90 p-6 space-y-5">
+        <SinhalaVoiceSettings voiceSpeed={voiceSpeed} />
         <label className="block">
           <span className="text-xs font-semibold text-slate-600">Student Name</span>
           <input

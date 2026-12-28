@@ -5,6 +5,40 @@ let speechQueueToken = 0;
 
 const audioCache = new Map<string, string>();
 const listeners = new Set<(activeOwnerId: string | null, status: 'idle' | 'loading' | 'playing') => void>();
+const missingSinhalaListeners = new Set<() => void>();
+
+export const SINHALA_VOICE_TEST_SENTENCE =
+  'ආයුබෝවන් පුතේ! මම ඔයාගේ සිංහල ගුරුතුමා. දැන් පාඩම සිංහලෙන් අහන්න පුළුවන්.';
+
+export const SINHALA_VOICE_MISSING_MESSAGE =
+  'සිංහල හඬ නැහැ — English හඬින් කියවන්නේ නැහැ. සිංහල හඬ download කරන්න. · No Sinhala voice installed, so nothing was played in English.';
+
+export const SINHALA_VOICE_INSTALL_STEPS = {
+  iphone: [
+    'iPhone Settings අරින්න.',
+    'Accessibility → Spoken Content → Voices යන්න.',
+    'Sinhala තෝරලා හඬ download කරන්න.',
+    'Hello Sachee එකට ඇවිත් "ආයෙත් පරීක්ෂා කරන්න" ඔබන්න.',
+  ],
+  android: [
+    'Android Settings අරින්න.',
+    'General management / System → Language & input → Text-to-speech යන්න.',
+    'Google Text-to-speech → Install voice data → සිංහල (Sri Lanka) download කරන්න.',
+    'Hello Sachee එකට ඇවිත් "ආයෙත් පරීක්ෂා කරන්න" ඔබන්න.',
+  ],
+};
+
+/** Fired when Sinhala speech was requested but no Sinhala voice exists. */
+export function onMissingSinhalaVoiceGlobal(listener: () => void): () => void {
+  missingSinhalaListeners.add(listener);
+  return () => {
+    missingSinhalaListeners.delete(listener);
+  };
+}
+
+function notifyMissingSinhalaVoice() {
+  for (const listener of missingSinhalaListeners) listener();
+}
 
 function notifyListeners(ownerId: string | null, status: 'idle' | 'loading' | 'playing') {
   for (const listener of listeners) {
@@ -77,22 +111,27 @@ export interface VoiceStatus {
   englishVoiceName: string | null;
 }
 
+function normalizeLang(lang: string): string {
+  return lang.toLowerCase().replace(/_/g, '-');
+}
+
 function findSinhalaVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   return (
-    voices.find((v) => v.lang.toLowerCase() === 'si-lk') ||
-    voices.find((v) => v.lang.toLowerCase().startsWith('si')) ||
-    voices.find((v) => v.name.toLowerCase().includes('sinhala')) ||
+    voices.find((v) => normalizeLang(v.lang) === 'si-lk') ||
+    voices.find((v) => normalizeLang(v.lang).startsWith('si-') || normalizeLang(v.lang) === 'si') ||
+    voices.find((v) => v.name.toLowerCase().includes('sinhala') || v.name.includes('සිංහල')) ||
+    voices.find((v) => (v.voiceURI || '').toLowerCase().includes('sinhala')) ||
     null
   );
 }
 
 function findEnglishVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   return (
-    voices.find((v) => v.lang.toLowerCase() === 'en-lk') ||
-    voices.find((v) => v.lang.toLowerCase() === 'en-in') ||
-    voices.find((v) => v.lang.toLowerCase() === 'en-gb') ||
-    voices.find((v) => v.lang.toLowerCase() === 'en-us') ||
-    voices.find((v) => v.lang.toLowerCase().startsWith('en')) ||
+    voices.find((v) => normalizeLang(v.lang) === 'en-lk') ||
+    voices.find((v) => normalizeLang(v.lang) === 'en-in') ||
+    voices.find((v) => normalizeLang(v.lang) === 'en-gb') ||
+    voices.find((v) => normalizeLang(v.lang) === 'en-us') ||
+    voices.find((v) => normalizeLang(v.lang).startsWith('en')) ||
     null
   );
 }
@@ -128,6 +167,30 @@ export function onVoicesChanged(listener: () => void): () => void {
   return () => synth.removeEventListener?.('voiceschanged', listener);
 }
 
+/** iOS populates the voice list asynchronously; wait briefly before judging. */
+export function waitForVoices(timeoutMs = 1800): Promise<VoiceStatus> {
+  const status = getVoiceStatus();
+  if (!status.supported || window.speechSynthesis.getVoices().length > 0) {
+    return Promise.resolve(status);
+  }
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      window.clearInterval(poll);
+      window.clearTimeout(timer);
+      resolve(getVoiceStatus());
+    };
+    const poll = window.setInterval(() => {
+      if (window.speechSynthesis.getVoices().length > 0) finish();
+    }, 150);
+    const timer = window.setTimeout(finish, timeoutMs);
+    window.speechSynthesis.addEventListener?.('voiceschanged', finish, { once: true });
+    window.speechSynthesis.getVoices();
+  });
+}
+
 function pickBestBrowserVoice(
   language: 'si-LK' | 'en-US' | 'mixed',
   text: string
@@ -136,14 +199,14 @@ function pickBestBrowserVoice(
   const voices = window.speechSynthesis.getVoices();
   if (!voices.length) return null;
 
-  const wantsSinhala = language === 'si-LK' || (language === 'mixed' && containsSinhala(text));
-  if (wantsSinhala) {
-    // Never read Sinhala text with an English voice — it garbles it.
-    // Returning null makes the utterance lang='si-LK' so the device can
-    // pick its own Sinhala voice if one is installed.
+  // Per-chunk rule (Lahiru, 28 Dec 2026): Sinhala text is spoken ONLY by a
+  // Sinhala voice. English terms/vocabulary in a Sinhala lesson, and the
+  // English parts of the English subject, use the English voice.
+  if (containsSinhala(text)) {
     return findSinhalaVoice(voices);
   }
-  return findEnglishVoice(voices) || voices[0] || null;
+  void language;
+  return findEnglishVoice(voices);
 }
 
 /** Split long text into sentence-sized chunks so TTS never truncates. */
@@ -196,9 +259,18 @@ function speakChunksWithBrowser(chunks: string[], options: SpeakOptions): boolea
   if (!chunks.length) return false;
   const { ownerId, language, speed } = options;
   const token = ++speechQueueToken;
-  const wantsSinhala = language === 'si-LK' || chunks.some(containsSinhala);
-  if (wantsSinhala && !getVoiceStatus().hasSinhalaVoice) {
+  // HARD GATE: if any chunk is Sinhala and the device has no Sinhala voice,
+  // play NOTHING. Previously we still spoke with lang='si-LK' and no voice,
+  // so iOS fell back to its default English voice reading Sinhala — exactly
+  // what Lahiru heard. Show the install prompt instead.
+  if (chunks.some(containsSinhala) && !getVoiceStatus().hasSinhalaVoice) {
+    currentOwnerId = null;
+    notifyListeners(null, 'idle');
+    notifyMissingSinhalaVoice();
     options.onMissingSinhalaVoice?.();
+    options.onError?.(SINHALA_VOICE_MISSING_MESSAGE);
+    options.onEnd?.();
+    return true; // handled — caller must not retry with another voice
   }
 
   let index = 0;
@@ -217,11 +289,17 @@ function speakChunksWithBrowser(chunks: string[], options: SpeakOptions): boolea
     if (voice) {
       utterance.voice = voice;
       utterance.lang = voice.lang;
+    } else if (containsSinhala(text)) {
+      // Unreachable behind the hard gate; never let the device substitute
+      // an English voice for Sinhala text.
+      index += 1;
+      speakNext();
+      return;
     } else {
-      utterance.lang = language === 'si-LK' || containsSinhala(text) ? 'si-LK' : 'en-US';
+      utterance.lang = 'en-US';
     }
     // Slightly slower than default for Sinhala teacher narration.
-    const baseRate = utterance.lang.toLowerCase().startsWith('si') ? 0.92 : 0.98;
+    const baseRate = normalizeLang(utterance.lang).startsWith('si') ? 0.92 : 0.98;
     utterance.rate = Math.min(1.6, Math.max(0.6, baseRate * speed));
     utterance.pitch = 1.0;
     utterance.onstart = () => {
@@ -248,7 +326,7 @@ function speakChunksWithBrowser(chunks: string[], options: SpeakOptions): boolea
       } else {
         currentOwnerId = null;
         notifyListeners(null, 'idle');
-        options.onError?.('Device voice unavailable. Try again in a moment.');
+        options.onError?.('හඬ වැඩ කරන්නේ නැහැ. ටිකකින් ආයෙත් උත්සාහ කරන්න. · Device voice unavailable.');
         options.onEnd?.();
       }
     };
@@ -290,6 +368,9 @@ export async function playTeacherVoice(
   if (!text) return;
 
   stopVoicePlayback();
+  // Give iOS a moment to populate the voice list before the Sinhala gate
+  // decides there is no Sinhala voice.
+  if (containsSinhala(text)) await waitForVoices();
   const ownerId = options?.ownerId ?? `voice-${Date.now()}`;
   const language = options?.language || (containsSinhala(text) ? 'mixed' : 'en-US');
   const speed = options?.speed || 1.0;
@@ -367,7 +448,7 @@ export async function playTeacherVoice(
         if (!speakWithBrowserFallback(text, speakOptions)) {
           currentOwnerId = null;
           notifyListeners(null, 'idle');
-          options?.onError?.('Could not play audio clip.');
+          options?.onError?.('හඬ play කරන්න බැරි වුණා. · Could not play audio clip.');
           options?.onEnd?.();
         }
       };
@@ -378,14 +459,14 @@ export async function playTeacherVoice(
     }
 
     if (!speakWithBrowserFallback(text, speakOptions)) {
-      throw new Error('Voice model unavailable on this device.');
+      throw new Error('හඬ නැහැ. · Voice unavailable on this device.');
     }
   } catch {
     if (currentOwnerId !== ownerId) return;
     if (!speakWithBrowserFallback(text, speakOptions)) {
       currentOwnerId = null;
       notifyListeners(null, 'idle');
-      options?.onError?.('Voice playback unavailable right now.');
+      options?.onError?.('දැන් හඬ play කරන්න බැහැ. · Voice playback unavailable right now.');
       options?.onEnd?.();
     }
   }

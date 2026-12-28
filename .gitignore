@@ -17,3 +17,5 @@ public/textbook-pages/sinhala/
 public/textbook-pages/geography/
 public/textbook-pages/ict/
 public/textbook-pages/ictwb/
+# Generated in the Pages build from textbook PDFs (scripts/lesson-images.py)
+public/lesson-images/

@@ -363,3 +363,64 @@ Unverified: real Google sign-in/redirect return, authorized domain, rules
 deployment, iPhone mic/recognition/Sinhala voice, phone layout, install,
 notifications. Old AITeacherDrawer.tsx remains in repo unimported (snapshot
 push cannot delete files); it is excluded from the bundle.
+
+## Voice language fix + textbook note images (28 Dec 2026, local, NOT pushed)
+
+Lahiru reported from his phone that the whole app teaches in English. Rule
+restated: every subject except English = all spoken explanation in Sinhala
+with a Sinhala teacher voice (English only for lesson terms/vocabulary);
+English subject only = mixed Sinhala + English. Never read Sinhala text with
+an English voice; never fall back to English narration.
+
+### Root causes found
+1. Main: `src/lib/audio.ts` — when Sinhala speech was requested but no
+   Sinhala voice was installed, it still created an utterance with
+   `lang='si-LK'` and no explicit voice, so iOS substituted its default
+   English voice to read Sinhala text. That is what Lahiru heard.
+2. Many non-English listen buttons included English sentences (lesson
+   overview, activity title/instruction, vocabulary example sentence,
+   dashboard greeting, subject description, homework "Hint:/Answer:").
+3. SpeakingEvaluator used `en-US` for every subject except exactly
+   "Sinhala", so Maths/Science/Buddhism/etc. Sinhala passages were read
+   with an English voice; English Elocution also missed the check.
+4. English-subject teacher script was ~pure English (Sinhala-letter ratio
+   0.002); it is now mixed Sinhala explanations + English material
+   (ratio 0.291 overall, worst lesson 0.238).
+
+### Fix
+- audio.ts: waits for the async voice list (voiceschanged/poll, 1.8s),
+  matches si-LK/si_LK/si-* and voice names containing Sinhala/සිංහල.
+  Per-chunk rule: Sinhala text only ever uses a Sinhala voice; a pure
+  English term chunk may use an English voice. Hard gate: if any chunk
+  contains Sinhala and no Sinhala voice exists, nothing is spoken; a
+  Sinhala-first install prompt opens instead (global modal +
+  Settings/Profile voice section with detected-voice "හඬ: ..." indicator,
+  voice-test and re-check buttons, exact iPhone/Android steps).
+- teacherScript.ts: no English fallback text in Sinhala scripts; English
+  subject rebuilt as mixed teaching. Measured Sinhala-letter ratios
+  (Sinhala/(Sinhala+Latin)): Science .968, Buddhism 1.000, Civic .966,
+  History .982, Maths .956, Sinhala 1.000, Geography .980, ICT .884,
+  English .291 (mixed). Audit now fails non-English scripts below 0.80
+  and English outside 0.10-0.75, for teacher + notes-review scripts.
+- All speak() call sites audited/fixed: LessonView, SpeakingEvaluator,
+  Dashboard, Subjects, InteractivePractice, VoiceTutor/tutorBrain,
+  TeacherAudioPanel, Handwriting, MemoryGames (English term + Sinhala
+  meaning), EnglishFocus (English model + Sinhala tips), VoiceButton
+  labels. No `language="en-US"` remains outside English Focus and
+  vocabulary terms.
+
+### Textbook images beside study notes
+Embedded figures extracted from all 13 PDFs (pdfimages), filtered
+(decorative/tiny/banner/repeated/full-page dropped; 2,241 size-filtered),
+mapped to lessons by printed page range and to a note by page position.
+718 figures across 102/128 lessons (Science 167, English 112, Sinhala 83,
+Geography 76, History 76, Civic 70, ICT 68, Maths 42, Buddhism 24;
+Maths/Buddhism diagrams are mostly vector art, so fewer embedded images).
+Max 12/lesson. Shown inside the note card with Sinhala caption (book +
+lesson + printed page; English Figure caption added where the PDF text
+layer has one), lazy loading, tap-to-enlarge lightbox with zoom,
+self-hiding if missing. Binaries generated at deploy from committed
+manifest src/data/lessonImages.json via scripts/lesson-images.py
+(hooked into build + audit:subjects, gitignored public/lesson-images/).
+Caption limit: Sinhala PDFs use legacy FM-font encoding, so textbook
+Sinhala captions are not reliably extractable; captions are lesson-based.

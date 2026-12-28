@@ -1,8 +1,8 @@
-import { existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
 import { BUILTIN_LESSONS, SUBJECTS } from '../src/data/syllabus';
-import { buildTeacherScript } from '../src/lib/teacherScript';
+import { buildNotesReviewScript, buildTeacherScript } from '../src/lib/teacherScript';
 import { ENGLISH_FOCUS_UNITS } from '../src/data/englishFocus';
 import { MATHS_SKILLS, generateSet, isAnswerCorrect } from '../src/lib/mathsPractice';
 
@@ -166,25 +166,39 @@ for (const lesson of BUILTIN_LESSONS) {
   if (lesson.wbPageRange) checkBookPages(lesson.id, lesson.wbFolder || 'wb', lesson.wbPageRange);
 }
 
-// Teacher-class audio script: every in-scope lesson must produce a spoken
-// explanation — Sinhala for every subject except English, English for English.
+// Teacher-class audio script language rule (Lahiru, 28 Dec 2026, no
+// exceptions): every subject except English is spoken ENTIRELY in Sinhala
+// (English only for lesson terms/vocabulary); the English subject ONLY is
+// mixed Sinhala explanations + English. Ratio = Sinhala letters /
+// (Sinhala + Latin letters) over teacher + notes-review scripts.
+function sinhalaRatio(text: string): number {
+  const si = (text.match(/[\u0D80-\u0DFF]/g) || []).length;
+  const latin = (text.match(/[A-Za-z]/g) || []).length;
+  return si + latin === 0 ? 0 : si / (si + latin);
+}
 for (const lesson of BUILTIN_LESSONS) {
   if (!IN_SCOPE.has(lesson.subjectId)) continue;
-  const segments = buildTeacherScript(lesson);
-  const totalChars = segments.reduce((sum, s) => sum + s.text.length, 0);
-  if (segments.length < 5) {
-    errors.push(`Lesson "${lesson.id}" teacher script has ${segments.length} segments (< 5).`);
-  }
-  if (totalChars < 600) {
-    errors.push(`Lesson "${lesson.id}" teacher script is only ${totalChars} chars (< 600).`);
-  }
-  if (lesson.subjectId !== 'english') {
-    const sinhalaChars = segments.reduce(
-      (sum, s) => sum + (s.text.match(/[\u0D80-\u0DFF]/g) || []).length,
-      0
-    );
-    if (sinhalaChars < totalChars * 0.4) {
-      errors.push(`Lesson "${lesson.id}" teacher script is not mainly Sinhala (${sinhalaChars}/${totalChars} Sinhala chars).`);
+  for (const [kind, segments] of [
+    ['teacher', buildTeacherScript(lesson)],
+    ['notes-review', buildNotesReviewScript(lesson)],
+  ] as const) {
+    const totalChars = segments.reduce((sum, s) => sum + s.text.length, 0);
+    if (segments.length < 5) {
+      errors.push(`Lesson "${lesson.id}" ${kind} script has ${segments.length} segments (< 5).`);
+    }
+    if (totalChars < 600) {
+      errors.push(`Lesson "${lesson.id}" ${kind} script is only ${totalChars} chars (< 600).`);
+    }
+    const ratio = sinhalaRatio(segments.map((s) => s.text).join(' '));
+    if (lesson.subjectId !== 'english' && ratio < 0.8) {
+      errors.push(
+        `Lesson "${lesson.id}" ${kind} script Sinhala ratio ${ratio.toFixed(3)} < 0.80 — non-English subjects must be spoken in Sinhala (English terms only).`
+      );
+    }
+    if (lesson.subjectId === 'english' && (ratio < 0.1 || ratio > 0.75)) {
+      errors.push(
+        `Lesson "${lesson.id}" ${kind} script Sinhala ratio ${ratio.toFixed(3)} outside 0.10-0.75 — English subject must be mixed Sinhala + English.`
+      );
     }
   }
 }
@@ -216,6 +230,39 @@ for (const skill of MATHS_SKILLS) {
       }
       if (sum.solutionSi.length < 1) errors.push(`Maths practice ${skill.key} sum missing solution: "${sum.question}"`);
     }
+  }
+}
+
+
+// Textbook figure images beside study notes: manifest entries must point at
+// real lessons/notes and generated files must exist (generation runs before
+// this audit via package.json audit:subjects).
+{
+  const manifestPath = path.join(process.cwd(), 'src/data/lessonImages.json');
+  if (!existsSync(manifestPath)) {
+    errors.push('Lesson image manifest missing: src/data/lessonImages.json');
+  } else {
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, Array<{ file: string; noteIndex: number; captionSi: string }>>;
+    const byId = new Map(BUILTIN_LESSONS.map((l) => [l.id, l]));
+    let totalImages = 0;
+    const perSubject = new Map<string, number>();
+    for (const [lessonId, entries] of Object.entries(manifest)) {
+      const lesson = byId.get(lessonId);
+      if (!lesson) { errors.push(`Lesson images for unknown lesson ${lessonId}.`); continue; }
+      if (entries.length > 12) errors.push(`${lessonId} has ${entries.length} lesson images (> 12 cap).`);
+      for (const e of entries) {
+        totalImages += 1;
+        perSubject.set(lesson.subjectId, (perSubject.get(lesson.subjectId) || 0) + 1);
+        if (e.noteIndex < 0 || e.noteIndex >= lesson.notes.length) {
+          errors.push(`${lessonId} image ${e.file} noteIndex ${e.noteIndex} outside notes (${lesson.notes.length}).`);
+        }
+        if (!/[\u0D80-\u0DFF]/.test(e.captionSi)) errors.push(`${lessonId} image ${e.file} caption not Sinhala.`);
+        const imgPath = path.join(process.cwd(), 'public/lesson-images', lessonId, e.file);
+        if (!existsSync(imgPath)) errors.push(`Generated lesson image missing: public/lesson-images/${lessonId}/${e.file}`);
+      }
+    }
+    console.log(`Lesson note images: ${totalImages} figures across ${Object.keys(manifest).length} lessons (${[...perSubject.entries()].map(([k, v]) => `${k} ${v}`).join(', ')})`);
+    if (totalImages < 400) errors.push(`Only ${totalImages} lesson images in manifest (< 400); extraction regressed.`);
   }
 }
 

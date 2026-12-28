@@ -170,7 +170,7 @@ export const SpeakingEvaluator: React.FC<SpeakingEvaluatorProps> = ({
           <VoiceButton
             text={targetText}
             label="Hear Model Voice"
-            language={subjectName.toLowerCase() === 'sinhala' ? 'si-LK' : 'en-US'}
+            language={subjectName.toLowerCase().includes('english') ? 'mixed' : 'si-LK'}
             speed={voiceSpeed}
             onError={onToast}
           />
@@ -229,7 +229,8 @@ export const SpeakingEvaluator: React.FC<SpeakingEvaluatorProps> = ({
             </div>
             <VoiceButton
               text={result.voiceScript || result.feedbackSi}
-              label="Hear Teacher Feedback"
+              label="ගුරු ප්‍රතිචාරය අහන්න"
+              language={subjectName.toLowerCase().includes('english') ? 'mixed' : 'si-LK'}
               speed={voiceSpeed}
               variant="primary"
               onError={onToast}

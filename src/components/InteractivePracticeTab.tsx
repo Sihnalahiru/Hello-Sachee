@@ -132,8 +132,9 @@ const FillBlankCard: React.FC<{
           <p className="text-sm text-slate-700">{exercise.instruction}</p>
         </div>
         <VoiceButton
-          text={`${exercise.title}. ${exercise.instruction}`}
-          label="Read"
+          text={lesson.subjectId === 'english' ? `${exercise.title}. ${exercise.instruction}` : 'මේ අභ්‍යාසය හොඳට කියවලා උත්තර ලියන්න පුතේ. හිස්තැනට ගැළපෙන වචනය තෝරන්න.'}
+          label={lesson.subjectId === 'english' ? 'Read' : 'උපදෙස් අහන්න'}
+          language={lesson.subjectId === 'english' ? 'mixed' : 'si-LK'}
           speed={voiceSpeed}
           onError={onToast}
         />
@@ -385,6 +386,7 @@ const TrueFalseSection: React.FC<{
                     </p>
                     <VoiceButton
                       text={item.explanationSi}
+                      language={lesson.subjectId === 'english' ? 'mixed' : 'si-LK'}
                       variant="icon"
                       speed={voiceSpeed}
                       onError={onToast}

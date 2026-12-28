@@ -47,7 +47,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const firstMathsLesson = lessons.find((l) => l.subjectId === 'maths');
   const activeWeak = weakTopics.filter((w) => !w.resolved);
   const nextLesson = englishLessons.find((l) => !progressMap[l.id]?.completed) || englishLessons[0];
-  const greetingScript = `ආයුබෝවන් ${profile.studentName}! අද අපි අලුත් දෙයක් ඉගෙන ගනිමු. Your learning adventure starts here!`;
+  const greetingScript = `ආයුබෝවන් ${profile.studentName}! අද අපි අලුත් දෙයක් ඉගෙන ගනිමු. පාඩමක් තෝරලා පටන් ගමු පුතේ!`;
 
   return (
     <div className="hs-dashboard space-y-7 pb-8">
@@ -70,7 +70,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {nextLesson && <button onClick={() => onOpenLesson(nextLesson, 'notes')} className="hs-primary-btn">
                 <Play className="h-4 w-4 fill-current" /> Continue learning <ArrowRight className="h-4 w-4" />
               </button>}
-              <VoiceButton text={greetingScript} label="Listen" speed={voiceSpeed} onError={onToast} />
+              <VoiceButton text={greetingScript} label="අහන්න" language="si-LK" speed={voiceSpeed} onError={onToast} />
             </div>
             {!isSignedIn && <button onClick={onSignIn} className="mt-4 text-xs font-bold text-[#875B14] underline underline-offset-4">Sign in to sync your adventure progress</button>}
           </div>
@@ -182,7 +182,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="mt-3 divide-y divide-[#F0E8DC]">
           {activeWeak.slice(0, 3).map((weak) => {
             const target = lessons.find((l) => l.id === weak.lessonId);
-            return <div key={weak.topicId} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-extrabold text-[#514638]">{weak.topicTitle}</p>{parentUnlocked && <p className="mt-0.5 text-xs text-[#968978] sinhala-text line-clamp-1">{weak.lastExplanationSi}</p>}</div><div className="flex items-center gap-2"><VoiceButton text={parentUnlocked ? `${weak.topicTitle}. ${weak.lastExplanationSi || weak.lastMistakeQuestion}` : weak.topicTitle} label="Listen" variant="icon" language="mixed" speed={voiceSpeed} onError={onToast} /><button onClick={() => target ? onOpenLesson(target, 'mcq') : onNavigate('practice')} className="hs-small-btn">Practice</button></div></div>;
+            return <div key={weak.topicId} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-extrabold text-[#514638]">{weak.topicTitle}</p>{parentUnlocked && <p className="mt-0.5 text-xs text-[#968978] sinhala-text line-clamp-1">{weak.lastExplanationSi}</p>}</div><div className="flex items-center gap-2"><VoiceButton text={parentUnlocked ? (weak.lastExplanationSi || 'මේ කොටස ආයෙත් පුහුණු වෙමු පුතේ.') : 'මේ කොටස ආයෙත් පුහුණු වෙමු පුතේ.'} label="අහන්න" variant="icon" language="si-LK" speed={voiceSpeed} onError={onToast} /><button onClick={() => target ? onOpenLesson(target, 'mcq') : onNavigate('practice')} className="hs-small-btn">Practice</button></div></div>;
           })}
         </div>
       </section>}

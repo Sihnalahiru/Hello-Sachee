@@ -13,7 +13,7 @@ interface VoiceButtonProps {
 
 export const VoiceButton: React.FC<VoiceButtonProps> = ({
   text,
-  label = 'Listen',
+  label = 'අහන්න',
   language = 'mixed',
   speed = 1.0,
   variant = 'subtle',
@@ -47,6 +47,7 @@ export const VoiceButton: React.FC<VoiceButtonProps> = ({
       speed,
       onStart: () => setStatus('playing'),
       onEnd: () => setStatus('idle'),
+      onMissingSinhalaVoice: () => setStatus('idle'),
       onError: (msg) => {
         setStatus('idle');
         onError?.(msg);
@@ -59,8 +60,8 @@ export const VoiceButton: React.FC<VoiceButtonProps> = ({
       <button
         type="button"
         onClick={handleToggle}
-        title={status === 'playing' ? 'Stop audio' : label}
-        aria-label={status === 'playing' ? 'Stop audio' : label}
+        title={status === 'playing' ? 'නවත්වන්න' : label}
+        aria-label={status === 'playing' ? 'නවත්වන්න' : label}
         className={`inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-xl transition cursor-pointer shrink-0 ${
           status === 'playing'
             ? 'bg-[#1D4ED8] text-white'
@@ -84,7 +85,7 @@ export const VoiceButton: React.FC<VoiceButtonProps> = ({
     <button
       type="button"
       onClick={handleToggle}
-      aria-label={status === 'playing' ? 'Stop audio' : label}
+      aria-label={status === 'playing' ? 'නවත්වන්න' : label}
       className={`inline-flex items-center justify-center gap-2 rounded-xl font-medium transition whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] px-3.5 text-xs ${
         variant === 'primary'
           ? status === 'playing'
@@ -102,7 +103,7 @@ export const VoiceButton: React.FC<VoiceButtonProps> = ({
       ) : (
         <Volume2 className="w-3.5 h-3.5 shrink-0" />
       )}
-      <span>{status === 'loading' ? 'Loading...' : status === 'playing' ? 'Stop' : label}</span>
+      <span>{status === 'loading' ? 'පොඩ්ඩක් ඉන්න…' : status === 'playing' ? 'නවත්වන්න' : label}</span>
     </button>
   );
 };

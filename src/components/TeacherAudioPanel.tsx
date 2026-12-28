@@ -40,10 +40,15 @@ export const TeacherAudioPanel: React.FC<TeacherAudioPanelProps> = ({ lesson, vo
   const [paused, setPaused] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [hasSinhalaVoice, setHasSinhalaVoice] = useState<boolean | null>(null);
+  const [sinhalaVoiceName, setSinhalaVoiceName] = useState<string | null>(null);
   const runRef = useRef(0);
 
   useEffect(() => {
-    const update = () => setHasSinhalaVoice(getVoiceStatus().hasSinhalaVoice);
+    const update = () => {
+      const status = getVoiceStatus();
+      setHasSinhalaVoice(status.hasSinhalaVoice);
+      setSinhalaVoiceName(status.sinhalaVoiceName);
+    };
     update();
     const off = onVoicesChanged(update);
     // Voices can arrive a moment after first load.
@@ -76,7 +81,7 @@ export const TeacherAudioPanel: React.FC<TeacherAudioPanelProps> = ({ lesson, vo
       setPlayingIdx(idx);
       void playTeacherVoice(segments[idx].text, {
         ownerId: `teacher-${lesson.id}`,
-        language: isEnglish ? 'en-US' : 'si-LK',
+        language: isEnglish ? 'mixed' : 'si-LK',
         speed: voiceSpeed * speed,
         onEnd: () => {
           if (runRef.current === run) playSegment(idx + 1);
@@ -124,8 +129,9 @@ export const TeacherAudioPanel: React.FC<TeacherAudioPanelProps> = ({ lesson, vo
             </h2>
             <p className="text-xs text-slate-600 sinhala-text">
               {isEnglish
-                ? 'The full lesson explained aloud in English, part by part.'
+                ? 'සිංහලෙන් පැහැදිලි කරලා English වචන English වලින්ම අහන්න. · Sinhala explanations with English words.'
                 : 'මුළු පාඩමම සිංහලෙන්, ගුරුවරයෙක් පන්තියේ කියලා දෙනවා වගේ අහන්න.'}
+              {hasSinhalaVoice && sinhalaVoiceName ? ` හඬ: ${sinhalaVoiceName}` : ''}
             </p>
           </div>
         </div>
@@ -204,13 +210,14 @@ export const TeacherAudioPanel: React.FC<TeacherAudioPanelProps> = ({ lesson, vo
         </div>
       </div>
 
-      {!isEnglish && hasSinhalaVoice === false && (
+      {hasSinhalaVoice === false && (
         <div className="flex gap-2 rounded-2xl border border-amber-300 bg-white/80 p-3 text-xs leading-5 text-amber-900">
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
           <p className="sinhala-text">
-            මේ උපාංගයේ සිංහල හඬක් (Sinhala voice) හමු වුණේ නැහැ. හඬේ ගුණාත්මකභාවය උපාංගයේ
-            ස්ථාපිත හඬ මත රඳා පවතිනවා. iPhone එකේ නම් Settings → Accessibility → Spoken Content →
-            Voices → Sinhala ගිහින් සිංහල හඬ බාගත කරන්න. එතකොට පාඩම පැහැදිලි සිංහල හඬින් ඇහෙයි.
+            මේ උපාංගයේ සිංහල හඬක් නැහැ. ඒ නිසා පාඩම English හඬින් කියවන්නේ නැහැ. iPhone: Settings →
+            Accessibility → Spoken Content → Voices → Sinhala download කරන්න. Android: Settings →
+            Language &amp; input → Text-to-speech → Install voice data → සිංහල download කරන්න. ඊට
+            පස්සේ Settings එකේ "හඬ test කරන්න" ඔබලා බලන්න.
           </p>
         </div>
       )}

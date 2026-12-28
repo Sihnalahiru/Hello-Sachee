@@ -34,6 +34,7 @@ import { DashboardView } from './components/DashboardView';
 import type { LessonTab } from './components/LessonView';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 import { SubjectsView } from './components/SubjectsView';
+import { SinhalaVoicePrompt } from './components/SinhalaVoicePrompt';
 
 // Heavy views lazy-load so first paint on a phone is fast. Lesson data still
 // ships with the app (offline), but view code splits into separate chunks.
@@ -1157,6 +1158,8 @@ function AppInner() {
           </button>
         </div>
       </nav>
+
+      <SinhalaVoicePrompt />
 
       {/* Toast Notification */}
       {toast && (

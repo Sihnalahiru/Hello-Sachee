@@ -103,7 +103,7 @@ export const SubjectsView: React.FC<SubjectsViewProps> = ({ lessons, progressMap
               <span className={`grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br ${(visual[selectedSubject] || visual.english).tint} text-3xl`}>{(visual[selectedSubject] || visual.english).emoji}</span>
               <div><p className="text-[10px] font-black uppercase tracking-[.15em] text-[#C28735]">{(visual[selectedSubject] || visual.english).label}</p><h2 className="text-xl font-black text-[#493F32]">{activeSubject.name}</h2><p className="text-xs text-[#958776] sinhala-text">{activeSubject.nameSi}</p></div>
             </div>
-            <div className="flex items-center gap-2"><VoiceButton text={`${activeSubject.name}, ${activeSubject.nameSi}. ${activeSubject.description}`} label="Listen" variant="icon" language="mixed" speed={voiceSpeed} onError={onToast} /></div>
+            <div className="flex items-center gap-2"><VoiceButton text={activeSubject.id === 'english' ? `${activeSubject.nameSi}. ${activeSubject.description}` : `${activeSubject.nameSi} විෂය. පාඩම් ${activeSubject.totalUnits}ක් තියෙනවා. පාඩමක් තෝරලා සිංහලෙන් අහන්න පුතේ.`} label="අහන්න" variant="icon" language={activeSubject.id === 'english' ? 'mixed' : 'si-LK'} speed={voiceSpeed} onError={onToast} /></div>
           </div>
           <p className="text-sm text-[#817566]">{activeSubject.description}</p>
           {activePdfs.length > 0 && <div className="rounded-2xl border border-[#EADCC5] bg-[#FFFCF6] p-4">

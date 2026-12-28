@@ -328,8 +328,9 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
           <p className="text-xs text-slate-600 sinhala-text">{instructionSi}</p>
         </div>
         <VoiceButton
-          text={`${title}. ${instructionSi}`}
-          label="Hear Task"
+          text={instructionSi}
+          label="කාර්යය අහන්න"
+          language="si-LK"
           speed={voiceSpeed}
           onError={onToast}
         />
@@ -505,7 +506,8 @@ export const HandwritingCanvas: React.FC<HandwritingCanvasProps> = ({
             </div>
             <VoiceButton
               text={result.voiceScript || result.feedbackSi}
-              label="Listen to Feedback"
+              label="ප්‍රතිචාරය අහන්න"
+              language="mixed"
               speed={voiceSpeed}
               onError={onToast}
             />

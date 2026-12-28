@@ -331,31 +331,31 @@ export function composeGroundedAnswer(params: {
   const target = lesson!;
   const isEnglish = target.subjectId === 'english';
   const explanation = isEnglish
-    ? shortChunk(hit?.snippetEn || target.overview)
-    : shortChunk(hit?.snippetSi || target.overviewSi || target.overview);
+    ? `${shortChunk(hit?.snippetSi || target.overviewSi, 260)} ${shortChunk(hit?.snippetEn || target.overview, 300)}`
+    : shortChunk(hit?.snippetSi || target.overviewSi);
   const vocabLine = hit?.matchedVocab
     ? isEnglish
-      ? `Key word: ${hit.matchedVocab.word}. Example: ${hit.matchedVocab.example}`
+      ? `වැදගත් වචනය: ${hit.matchedVocab.word}. තේරුම තමයි, ${hit.matchedVocab.meaningSi}. Example: ${hit.matchedVocab.example}`
       : `වැදගත් වචනය: ${hit.matchedVocab.word} කියන්නේ ${hit.matchedVocab.meaningSi}.`
     : target.vocabulary[0]
       ? isEnglish
-        ? `Key word: ${target.vocabulary[0].word}.`
+        ? `වැදගත් වචනය: ${target.vocabulary[0].word}. තේරුම තමයි, ${target.vocabulary[0].meaningSi}.`
         : `වැදගත් වචනය: ${target.vocabulary[0].word} කියන්නේ ${target.vocabulary[0].meaningSi}.`
       : '';
   const weakNote = weakTopics.some((w) => !w.resolved && w.lessonId === target.id)
     ? isEnglish
-      ? 'This is one of your weak areas, so let us go slowly.'
+      ? 'මේක ඔයාට ටිකක් අමාරු තැනක්, ඒ නිසා අපි හෙමින් යමු.'
       : 'මේක ඔයාට ටිකක් අමාරු තැනක්, ඒ නිසා අපි හෙමින් යමු.'
     : '';
 
   const spoken = isEnglish
     ? [
-        `Great question, Sachee! This is from ${target.title}.`,
+        `හොඳ ප්‍රශ්නයක් පුතේ! මේක ${target.title} පාඩමෙන්. Great question, Sachee!`,
         weakNote,
         explanation,
         vocabLine,
-        'Memory hook: say the key word out loud three times.',
-        'Now say it back to me in your own words. I am listening.',
+        'මතක තියාගන්න ලේසි ක්‍රමයක්: වැදගත් වචනය තුන් වතාවක් හයියෙන් කියන්න. Say the key word out loud three times.',
+        'දැන් ඔයාගේ වචනවලින් මට කියලා බලන්න. Now say it back to me. I am listening.',
       ].filter(Boolean).join(' ')
     : [
         `හොඳ ප්‍රශ්නයක් පුතේ! මේක ${target.titleSi || target.title} පාඩමෙන්.`,
