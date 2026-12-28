@@ -27,7 +27,7 @@ function buildPageList(folder: string, range?: [number, number]) {
   for (let p = start; p <= end; p++) {
     list.push({
       bookPage: p,
-      url: `/textbook-pages/${folder}/p${String(p).padStart(3, '0')}.jpg`,
+      url: `${import.meta.env.BASE_URL}textbook-pages/${folder}/p${String(p).padStart(3, '0')}.jpg`,
     });
   }
   return list;
