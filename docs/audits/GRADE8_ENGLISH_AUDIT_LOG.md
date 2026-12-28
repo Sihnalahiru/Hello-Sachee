@@ -365,3 +365,11 @@
 - Compared GitHub blob SHA values across each directory: no exact duplicate binary assets were found within PB or within WB. This check does not compare visually similar pages across folders or detect near-duplicates.
 - Scope limitation: JPEG marker/header checks and Git blob identity do not fully decode or render pixels, measure text readability, detect blur/rotation/cropping, or prove the images correspond to the correct printed pages. A visual legibility and page-identity review remains separate.
 - No app source files or image assets were modified. This batch adds only technical QA findings to the audit log.
+
+
+### Batch 33 – Representative visual page-render review
+- Opened and visually reviewed 14 distributed page images directly from the repository: PB p001, p015, p030, p045, p060, p075, p090, p109; WB p001, p015, p030, p045, p060, p078.
+- On this representative sample, page orientation is upright, page boundaries are present, text and exercise regions are visible, and no obvious blank page, severe blur, gross crop, or obvious rendering corruption was observed.
+- The sampled images retain their printed page identifiers and recognizable lesson/activity layouts. Several pages intentionally continue content from an adjacent page (for example, PB p045 begins with a continuation step; WB p078 shows the later picture sequence entries); these are not classified as defects based on the sampled image alone.
+- No image files were changed. This is a 14-page visual sample, not a complete visual inspection of all 187 page images. Fine-print readability on smaller screens, OCR accuracy, and exact page-by-page source matching remain unverified for the full set.
+- No app source files or textbook image assets were modified; only this audit record was appended.
