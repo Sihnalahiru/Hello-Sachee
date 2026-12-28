@@ -540,3 +540,13 @@
 - The repository has only the `.github/workflows/deploy-pages.yml` workflow; no CI/lint workflow run was returned for this push. TypeScript build and live-app rendering remain unverified in this turn.
 - Content limitation: the seven events are mapped from the visible PB pp. 84–85 sequence and the printed word bank. Teacher narration/audio is not supplied on these pages, so no audio-specific dialogue or extra plot details have been invented.
 - Unit 7 is not yet certified fully audited; other logged content and source-PDF fidelity issues remain open.
+
+### Batch 50 – Major Hello Sachee UI redesign (learning-world visual direction)
+- User supplied a mobile-app visual reference and requested a full UI/app upgrade in that direction. This batch switches the main dashboard from the previous neutral study-admin layout to a warm, colourful, child-friendly learning-adventure experience while retaining the existing Grade 8 lesson data and app actions.
+- Rebuilt `src/components/DashboardView.tsx` with: welcome/continue-learning hero; daily quest progress; XP and streak highlights; four progress metrics; a stylised learning-path map with unit stops; colourful subject tiles; brain-game and speaking/listening launch cards; weak-topic practice; and daily reminder action.
+- Added a reusable dashboard visual layer in `src/index.css`: warm parchment background, soft pastel panels, rounded colourful subject cards, journey map/path, action buttons, responsive mobile sizing, and touch-friendly controls.
+- Updated `src/App.tsx` app shell colours and mobile bottom navigation styling to match the warmer visual language. Existing view routing, sign-in, lesson opening, progress data, PWA install, offline indicator, notifications, and AI teacher drawer were preserved.
+- Removed unused icon imports after the dashboard rewrite.
+- Commits to `main`: dashboard `03fe222b1bbbd169229f12edd6d860ce4ec4ad1e`; design system `b1bcf5ce17ae4cd0a452c979603b6278c03ae092`; app shell `4b82b5bdaea7503b82af71aee4f58f0ea046efd3`; import cleanup `bb2f34ff0d35945959e75096aead8807140bc1c7`.
+- Verified the latest source files on `main` contain the redesigned dashboard, matching CSS classes, and refreshed shell colours. GitHub Actions build/deploy run for latest commit was queued at the time of this audit entry; successful build and live-device rendering are not yet certified.
+- Scope: this is the first major visual redesign pass, not a claim that every screen has been converted. Lesson, subject-list, textbook-library, games, profile/settings, and lesson-detail screens still need matching component-level redesign and regression checks. No curriculum data was intentionally changed in this batch.
