@@ -135,12 +135,14 @@ export default function App() {
     if (!authReady || !user) return;
     const uid = user.uid;
     const todayKey = getTodayKey();
+    let cancelled = false;
 
     async function loadUserData() {
       // 1. Profile
       const profilePath = `users/${uid}`;
       try {
         const snap = await getDoc(doc(db, 'users', uid));
+        if (cancelled) return;
         if (snap.exists()) {
           const d = snap.data();
           setProfile({
@@ -166,15 +168,18 @@ export default function App() {
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
+          if (cancelled) return;
           setProfile(fresh);
         }
       } catch (err) {
+        if (cancelled) return;
         handleFirestoreError(err, OperationType.GET, profilePath);
       }
 
       // 2. Daily Stat
       try {
         const dsSnap = await getDoc(doc(db, 'users', uid, 'dailyStats', todayKey));
+        if (cancelled) return;
         if (dsSnap.exists()) {
           const d = dsSnap.data();
           setTodayStat({
@@ -185,6 +190,7 @@ export default function App() {
           });
         }
       } catch (err) {
+        if (cancelled) return;
         handleFirestoreError(err, OperationType.GET, `users/${uid}/dailyStats/${todayKey}`);
       }
 
@@ -196,6 +202,7 @@ export default function App() {
           limit(100)
         );
         const pSnap = await getDocs(pQuery);
+        if (cancelled) return;
         const nextMap: Record<string, LessonProgress> = {};
         pSnap.forEach((docSnap) => {
           const d = docSnap.data();
@@ -213,6 +220,7 @@ export default function App() {
         });
         setProgressMap(nextMap);
       } catch (err) {
+        if (cancelled) return;
         handleFirestoreError(err, OperationType.LIST, `users/${uid}/progress`);
       }
 
@@ -224,6 +232,7 @@ export default function App() {
           limit(50)
         );
         const wSnap = await getDocs(wQuery);
+        if (cancelled) return;
         const list: WeakTopic[] = [];
         wSnap.forEach((docSnap) => {
           const d = docSnap.data();
@@ -241,6 +250,7 @@ export default function App() {
         });
         setWeakTopics(list);
       } catch (err) {
+        if (cancelled) return;
         handleFirestoreError(err, OperationType.LIST, `users/${uid}/weakTopics`);
       }
 
@@ -252,6 +262,7 @@ export default function App() {
           limit(50)
         );
         const cSnap = await getDocs(cQuery);
+        if (cancelled) return;
         const loaded: LessonData[] = [];
         cSnap.forEach((docSnap) => {
           const d = docSnap.data();
@@ -287,6 +298,7 @@ export default function App() {
         });
         setCustomLessons(loaded);
       } catch (err) {
+        if (cancelled) return;
         handleFirestoreError(err, OperationType.LIST, `users/${uid}/customLessons`);
       }
 
@@ -298,6 +310,7 @@ export default function App() {
           limit(20)
         );
         const gSnap = await getDocs(gQuery);
+        if (cancelled) return;
         const scores: Record<string, GameScore> = {};
         gSnap.forEach((docSnap) => {
           const d = docSnap.data();
@@ -309,14 +322,20 @@ export default function App() {
         });
         setGameScores(scores);
       } catch (err) {
+        if (cancelled) return;
         handleFirestoreError(err, OperationType.LIST, `users/${uid}/gameScores`);
       }
     }
 
     loadUserData().catch((err) => {
+      if (cancelled) return;
       console.error('Data load error:', err);
       showToast('Could not sync cloud data right now.');
     });
+
+    return () => {
+      cancelled = true;
+    };
   }, [authReady, user, showToast]);
 
   // Daily study push notification check (when app stays open/installed)
