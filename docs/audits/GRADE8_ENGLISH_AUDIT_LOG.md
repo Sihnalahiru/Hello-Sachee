@@ -601,3 +601,13 @@
 - Source mapping was checked against repository page renders only; the original master PDF and teacher audio were not independently supplied/verified in this batch.
 - Code commit: `94b652c8e7c52dfb26f3f79817f186517b766457`. Confirmed the new matching record contains eight unique picture numbers and the dedicated writing prompt is present in the active Unit 8 JSON.
 - TypeScript/build/deploy verification remains dependent on the latest GitHub Actions run; do not treat this content commit as build-verified until the CI result is checked.
+
+
+### Batch 56 – Unit 9 historical accuracy: Sir Edmund Hillary biography
+- Continued the Unit 9 audit without repeating the completed page-image visual review, Unit 7 Hans activity work, or Unit 8 diary mapping.
+- Re-checked the active Unit 9 Activity 9.7 record and its fact-sheet summary. Found that the model answer conflated Hillary's South Pole and North Pole journeys by saying both were part of the Commonwealth Trans-Antarctic Expedition, and described the Everest achievement as if Hillary alone reached the summit.
+- Preserved the seven printed biography prompts and added an explicit historical clarification: Hillary reached the South Pole overland with the New Zealand party of the Commonwealth Trans-Antarctic Expedition on 4 January 1958; he reached the North Pole in 1985 by ski plane with Neil Armstrong. The two journeys were separate. The model answer now credits Hillary and Tenzing Norgay together as the first climbers to reach Everest's summit.
+- Updated the Activity 9.7 model answer and added a bilingual note separating textbook prompt wording from historically clarified facts. No unrelated Unit 9 answers or audio-dependent activities were changed.
+- External fact-check: Antarctica New Zealand's Edmund Hillary biography and the New Zealand History profile support the 1958 South Pole expedition and later North Pole journey; the UIAA biography identifies the 1985 North Pole flight with Neil Armstrong. Sources: https://adam.antarcticanz.govt.nz/nodes/view/32959 ; https://nzhistory.govt.nz/culture/edmund-hillary/everest-to-south-pole ; https://www.theuiaa.org/sir-edmund-hillary/ .
+- Code commit: `a13022efab58e615e6a29026d8f101f948902ea4`. GitHub Actions validation/build/deployment must be checked for this commit before claiming the update is production-verified.
+- Limitation: teacher audio and the original master PDF were not independently verified in this batch. The correction is limited to the biography facts and does not certify all Unit 9 content.
