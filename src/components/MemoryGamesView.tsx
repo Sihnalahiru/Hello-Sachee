@@ -199,10 +199,13 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
 
   const nextQuizQuestion = () => {
     if (quizIndex + 1 >= quizDeck.length) {
-      const finalScore = Math.round((quizScore / Math.max(1, quizDeck.length)) * 100);
+      // Include the answer selected on the final question; React state updates
+      // from chooseQuizAnswer are asynchronous and quizScore may still be stale.
+      const finalCorrect = quizScore + (quizChoice === currentQuiz?.correctIndex ? 1 : 0);
+      const finalScore = Math.round((finalCorrect / Math.max(1, quizDeck.length)) * 100);
       setQuizFinished(true);
       onSaveGameScore(scoreKey('quiz-arena'), finalScore);
-      onToast(`Quiz finished · ${quizScore}/${quizDeck.length} correct`);
+      onToast(`Quiz finished · ${finalCorrect}/${quizDeck.length} correct`);
       return;
     }
     setQuizIndex((index) => index + 1);
