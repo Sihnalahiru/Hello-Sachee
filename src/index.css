@@ -276,3 +276,30 @@
   .hs-practice-card, .hs-profile-card, .hs-textbook-reader { border-radius: 20px !important; }
   .hs-exercise-item { padding: 13px; }
 }
+
+
+/* Batch 52 — games, textbook import and exam practice polish */
+.hs-games, .hs-textbooks { color: #493F32; }
+.hs-game-board, .hs-game-stat, .hs-upload-panel {
+  border: 1px solid #F0E7D9 !important; border-radius: 24px !important;
+  box-shadow: 0 8px 24px rgba(92,70,39,.055);
+}
+.hs-game-stat { background: #FFFEFB; }
+.hs-games .bg-slate-100, .hs-game-switch { background: #F7F0E5; }
+.hs-games .text-slate-900, .hs-textbooks .text-slate-900 { color: #493F32; }
+.hs-games .border-slate-200\/90, .hs-textbooks .border-slate-200\/90 { border-color: #F0E7D9; }
+.hs-games button:focus-visible, .hs-textbooks button:focus-visible,
+.hs-textbooks input:focus-visible, .hs-textbooks select:focus-visible {
+  outline: 3px solid #E9AD50; outline-offset: 3px;
+}
+.hs-textbooks h1 { color: #493A29; }
+.hs-upload-panel { background: #FFFEFB; }
+.hs-lesson [class*="bg-[#1D4ED8]"] { background-color: #E9843E; }
+.hs-lesson [class*="hover:bg-[#1E40AF]"]:hover { background-color: #D97532; }
+.hs-lesson [class*="border-[#1D4ED8]"] { border-color: #E9AD50; }
+.hs-lesson [class*="text-[#1D4ED8]"] { color: #B8792D; }
+.hs-lesson [class*="focus:ring-[#1D4ED8]"]:focus { --tw-ring-color: rgba(233,173,80,.3); }
+@media (max-width: 640px) {
+  .hs-game-board, .hs-upload-panel { border-radius: 20px !important; }
+  .hs-game-stat { padding: 12px; border-radius: 18px !important; }
+}
