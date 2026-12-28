@@ -6,12 +6,12 @@ import { SCIENCE_UNITS_9_TO_12 } from './scienceUnits9to12';
 import { SCIENCE_UNITS_13_TO_15 } from './scienceUnits13to15';
 import { applySyllabusExpansions } from './expansion';
 
-export const HERO_IMAGE = '/src/assets/images/hero_sachee_study_1798097466048.jpg';
-export const IMG_WINGS = '/src/assets/images/lesson_english_wings_1798097467274.jpg';
-export const IMG_NATURE = '/src/assets/images/lesson_english_nature_1798097467375.jpg';
-export const IMG_COMMUNITY = '/src/assets/images/lesson_english_community_1798097466737.jpg';
-export const IMG_SCIENCE_CELL = '/src/assets/images/lesson_science_cell_1798097466786.jpg';
-export const APP_LOGO = '/src/assets/images/app_logo_mark_1798097467375.jpg';
+export const HERO_IMAGE = `${import.meta.env.BASE_URL}src/assets/images/hero_sachee_study_1798097466048.jpg`;
+export const IMG_WINGS = `${import.meta.env.BASE_URL}src/assets/images/lesson_english_wings_1798097467274.jpg`;
+export const IMG_NATURE = `${import.meta.env.BASE_URL}src/assets/images/lesson_english_nature_1798097467375.jpg`;
+export const IMG_COMMUNITY = `${import.meta.env.BASE_URL}src/assets/images/lesson_english_community_1798097466737.jpg`;
+export const IMG_SCIENCE_CELL = `${import.meta.env.BASE_URL}src/assets/images/lesson_science_cell_1798097466786.jpg`;
+export const APP_LOGO = `${import.meta.env.BASE_URL}src/assets/images/app_logo_mark_1798097467375.jpg`;
 
 export const SUBJECTS: SubjectInfo[] = [
   {
