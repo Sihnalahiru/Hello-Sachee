@@ -1,0 +1,205 @@
+# Grade 8 English Pupil's Book & Workbook Audit Log
+
+**Repository:** `Sihnalahiru/Hello-Sachee`  
+**Branch:** `main`  
+**Audit record:** Batches 01–20  
+**Status:** Preliminary audit log; not a final completeness certification  
+**Scope:** Active app data, TypeScript/JSON source structure, and original page-image comparisons performed during the audit sessions.
+
+> Important: This document records audit observations and follow-up tasks. A finding described as a gap in an activity record does not automatically prove that the content is absent everywhere in the app. Cross-search the full active dataset before implementing a correction. Listening answers require the original audio/script. Historical facts require independent verification. Do not replace source content with guessed answers.
+
+## 1. Audit-wide architecture observations
+
+- The app uses a mixed data architecture: U1–U5 are loaded from `src/data/englishUnits1to5.ts`; U6 and U8–U10 use JSON records under `src/data/englishComplete/`; U7 is loaded from `src/data/englishUnits6to10.ts`.
+- The active-unit merge in `src/data/englishComplete/index.ts` means stale TypeScript records for JSON-backed units must not be counted as active content.
+- Page-range configuration recorded during the audit:
+  - U1 PB 1–11 / WB 1–7
+  - U2 PB 12–22 / WB 8–15
+  - U3 PB 23–33 / WB 16–26
+  - U4 PB 34–48 / WB 27–36
+  - U5 PB 49–61 / WB 37–44
+  - U6 PB 62–70 / WB 45–50
+  - U7 PB 71–85 / WB 51–60
+  - U8 PB 86–96 / WB 61–71
+  - U9 PB 97–103 / WB 72–73
+  - U10 PB 104–109 / WB 74–78
+- The current TypeScript content model does not provide individual source-page fields for vocabulary, worked examples, homework, and MCQ records. Item-level traceability is therefore limited.
+- The page-range map and existence of page images do not prove that every original exercise, question, answer, illustration, or audio task is represented.
+
+## 2. Findings by audit batch
+
+### Batch 01 – Initial architecture and Unit 1 review
+- U1 activity records combine multiple printed activities in some cases. Preserve sub-activity identity when building navigation or progress tracking.
+- PB Activity 1.4 title/instruction describes an MCQ-style task, but the listed activity items were not a conventional MCQ option set.
+- PB Activities 1.5–1.6 describe sequencing 11 bag-packing steps; the activity record did not expose 11 individually numbered steps.
+- PB Activity 1.8 poem response included an ambiguous alternative answer (“visit (or help)”); verify against the exact source context.
+- The poem appears in both section content and reading-passage data; avoid accidental duplicate display.
+
+### Batch 02 – Active data grouping and unit structure
+- Multiple activity records group printed sub-activities (examples include U1–U5 and U7). Grouping may be valid, but each printed sub-activity and its questions must remain recoverable.
+- Active data source split: U1–U5 TypeScript; U6/U8/U9/U10 JSON; U7 TypeScript. Do not double-count inactive legacy records.
+- JSON activity and exercise arrays were inspected for U6/U8/U9/U10; counts and group labels were recorded in the conversation audit.
+
+### Batch 03 – Activity numbering and page references
+- U4 Workbook labels include WB Activities 01–03, 04, 05/06/08, 09/11/12, 13/14. Printed activities 07 and 10 need explicit confirmation against original pages; do not infer they are missing solely from grouped labels.
+- U6 Workbook active data lists Activities 01, 02, 03, 05, 06, 07. Original numbering skips 04; this was later checked against pages 45–50 and treated as a printed numbering gap, not an app omission.
+- U9/U10 workbook references use bare page labels such as `p.72` rather than consistently including the `WB` prefix.
+- U10 PB range metadata has a discrepancy: one source record extends to p.110 while the active page range and page images end at p.109. Page 110 was previously noted as blank; verify before changing metadata.
+
+### Batch 04 – MCQ structure
+- Recorded MCQ counts: U1 8, U2 8, U3 6, U4 6, U5 6, U6 10, U7 6, U8 10, U9 10, U10 10 (80 total in the inspected active data).
+- The checked JSON MCQs for U6/U8/U9/U10 had four options, valid correctIndex values, non-empty questions and Sinhala explanations, and no duplicate options.
+- This is structural validation only; answer correctness against the original book was not certified.
+
+### Batch 05 – Exercise answer/data checks (U6/U8/U9/U10)
+- U6 word-sort record maps `world` to the sound group containing `sold`; this looks like a phonics mismatch and requires correction after checking the exact target sound. Do not substitute a guessed word without source confirmation.
+- U8 Future Passive word-bank exercise may reuse `will be closed`; verify whether the printed task permits reuse.
+- U9 frequency percentages are approximate teaching aids, not exact textbook definitions. Label them as approximations.
+- Other inspected exercise arrays had no empty records; structural plausibility is not source-level proof.
+
+### Batch 06 – Exercise answers U1–U5
+- U4 WB Activities 13/14 model answer is an instruction to follow the chronological boxes on WB p.35 rather than a complete model answer.
+- U1 WB Activity 05 has an answer marked “verify with teacher audio”; keep it unverified until the recording/script is checked.
+- U2 WB Activity 08 word-sort hint mentions extra /fr/, /fl/, /dr/ words not represented in the main answer; verify the original WB page before deciding whether they belong.
+- Other checked U4 silent-letter and U5 comparative/superlative mappings appeared structurally plausible.
+
+### Batch 07 – Sinhala vocabulary U1–U5
+- Vocabulary entries checked in U1–U5 had Sinhala meanings.
+- U4 vocabulary record combines `whisk/whistle` in one entry. Split into separate terms and correct the Sinhala meaning of `whistle`.
+- U3 `swayed` has a possible Sinhala meaning/context mismatch; the example sentence itself may contain a source/transcription issue. Verify against the original reading before editing.
+- A prior automated scan suggesting empty explanations was disproved by a targeted re-check; do not treat it as a confirmed missing field.
+
+### Batch 08 – Sinhala vocabulary U6/U8/U9/U10
+- Structural check reported 74 vocabulary entries, all with Sinhala meanings; no exact duplicate vocabulary words or slash-combined vocabulary entries were found in the checked JSON units.
+- Review the contextual Sinhala meanings for `pageant` (U8), `conquer` (U9), and `recital` (U10). These are proofreading recommendations, not confirmed wrong translations.
+- Section and MCQ Sinhala explanations were present in the checked records.
+
+### Batch 09 – Source traceability and page mapping
+- The data model lacks individual source-page fields for vocabulary, worked examples, homework, and MCQs; consider adding source metadata if item-level auditing is a product requirement.
+- U6 Workbook Activity 04 was initially flagged from numbering, then resolved in Batch 10: the printed sequence itself skips from Activity 03 to Activity 05.
+- U8 PB Activity 8.3 title/source identity should be checked because the record title and page reference appeared inconsistent.
+- U9/U10 bare workbook page references are a metadata-format inconsistency.
+- U10 p.110 reference needs final confirmation; do not extend the active range without checking the PDF page.
+
+### Batch 10 – Original Workbook U6/U8
+- U6 Workbook pages 45–50: printed numbering moves from Activity 03 to Activity 05; Activity 04 is not an app omission based on the inspected pages.
+- U6 sound-sort answer `world` matched with `sold` was flagged as likely incorrect; phonics-based alternative needs source confirmation.
+- U8 Workbook pages 61–71: activities 01–08 were mapped in the app.
+- U8 listening activities remain audio-dependent; do not treat sample scripts or guessed answers as official answers.
+- U8 consonant-blend task may have alternative valid answers (e.g. more than one blend can form a word); quiz acceptance should allow all source-valid alternatives.
+
+### Batch 11 – Original Workbook U9/U10
+- U9 WB Activity 02 word-bank items appear to require words absent from the printed bank (e.g. `feel` vs `feels`, and an added `on`). Preserve the distinction between source wording and a corrected grammatical model answer; annotate likely source typos rather than silently altering the source.
+- U9 listening answers remain unverified without audio/script.
+- U10 Activities 01–04 were mapped against WB pages 74–78; Past Perfect, direct-speech punctuation, and picture sequencing were reviewed.
+- U10 picture sequence was treated as a suggested reconstruction, not a confirmed listening answer.
+- U10 supplementary verb-sorting practice should be labelled as supplementary rather than original printed exercise content.
+
+### Batch 12 – Original Pupil’s Book U6/U7
+- U6 PB activities 6.1–6.9 were mapped across pages 62–70. Comprehension, riddle, story, shadowgraphy, roti-making, and passive-voice content were reviewed.
+- U6 Activity 6.8 is a listening/drawing task; any app-provided sample script must be labelled supplementary unless matched to the original recording.
+- U7 grouped activity records make sub-activity traceability and separate progress tracking harder.
+- Keep U7 festival entries distinct (e.g. Doll Festival, Boys’ Day, Maypole tradition) and verify dates/context against the printed source.
+- U7 reading coverage beyond page 81 was not fully reconciled in this batch.
+
+### Batch 13 – U7 final pages and U8 PB pages 86–93
+- U7 Activity 7.10 (Peter Smith story) needs its six original comprehension questions and answer set explicitly mapped and verified.
+- U7 Activity 7.11 pronunciation/rhyme exercise needs full word/pair coverage checked.
+- U7 Activity 7.12 (Hans story) needs the original picture sequence and a complete story model; a short sample alone is not equivalent to the full task.
+- U8 Activity 8.3 should distinguish the exact workbook-linked task from supplementary verb practice.
+- U8 Activity 8.6 newspaper-section categories and the six Kandy article sentence-ordering items were represented in the checked data.
+- U8 Disneyland reading answers should be contextualised as answers to the historical source text, not current facts.
+
+### Batch 14 – U8 final pages and U9/U10 PB
+- U8 diary task needs a fully traceable mapping between dates, pictures, places, activities, and feelings.
+- U8 airport-announcement listening fields require original audio/script verification.
+- U9 picture-based frequency answers may infer facts not observable in the pictures; label such answers as sample possibilities, not uniquely correct facts.
+- U9 Sir Edmund Hillary historical statement requires independent fact-checking; distinguish textbook comprehension from historical accuracy.
+- U10 dialogue answer about invited schools should clarify “five other schools besides the host school” versus six schools including the host school.
+- U10 supplementary story model should be labelled as a sample answer, not original textbook story content.
+
+### Batch 15 – U1 Pupil’s Book pages 1–11
+- PB Activity 1.3 Part A in the app used a different set of five grammar sentences from the original word-order questions.
+- PB Activity 1.3 Part B did not expose all five original items in the activity record; only a partial set of examples was observed.
+- PB Activity 1.9 app questions differed from the five original pen-friend letter comprehension questions. Restore/map the original questions and preserve the original writing task intent.
+- Separate original textbook activities from supplementary grammar or writing practice.
+
+### Batch 16 – U2 Pupil’s Book pages 12–22
+- PB Activities 2.1/2.2: five original True/False statements were not present in the inspected grouped activity record.
+- PB Activity 2.3: the six-flightless-bird comparison grid needs all required columns (name, habitat, physical features, food, other information), not only a generic summary.
+- PB Activity 2.4: five story vocabulary/one-word meaning answers need explicit mapping; check the Antonym Jar and dictionary tasks separately.
+- PB Activity 2.6: seven original modal-verb blanks should be represented individually.
+- PB Activity 2.7: preserve the three positive and three negative sentence-writing tasks.
+- PB Activity 2.9 poem word extraction needs a complete source check before declaring it missing.
+
+### Batch 17 – U3 Pupil’s Book pages 23–33
+- PB Activities 3.1/3.2: original dialogue comprehension questions and `as/since/so` blanks need explicit item mapping.
+- PB Activity 3.3: ten original sentence pairs (five in Part A and five in Part B) were not exposed in the inspected activity record.
+- PB Activity 3.4: three heading matches and five comprehension questions need explicit mapping.
+- PB Activity 3.5: five story comprehension questions need explicit mapping.
+- PB Activity 3.6: nine contracted-form pairs should be represented as a complete table.
+- PB Activity 3.7: original plural-form sentence prompts need full coverage, not only a list of answers.
+- PB Activity 3.9: the model answer about an India-rubber ball appears to belong to a different shadow poem, not R. L. Stevenson’s “My Shadow”. Replace only after verifying all six questions against the printed poem.
+
+### Batch 18 – U4 Pupil’s Book pages 34–48
+- PB Activity 4.2 page reference was recorded as pp.35–37, while inspected content appears to span pp.36–38; verify exact printed activity boundaries before updating metadata.
+- Seethawaka Gardens article model answer is only a partial opening in the inspected activity record; include all source facts in a complete model article.
+- PB Activity 4.3 matching pairs are represented, but the open-ended request to find additional examples from the text needs separate coverage.
+- PB Activity 4.4 poem questions/rhyming tasks need an explicit answer key.
+- PB Activity 4.5 nine-step Magic Sword sequencing instructions need individual mapping.
+- PB Activity 4.6 five compost-making steps need a step-by-step answer record.
+- PB Activity 4.7 building-grid task is audio-dependent; original recording/script is required.
+- PB Activity 4.8 song support coverage requires a separate check.
+
+### Batch 19 – U5 Pupil’s Book pages 49–61
+- PB Activity 5.1: original four True/False statements and five MCQs should be mapped explicitly; current activity record mainly contains summary facts.
+- PB Activity 5.2: complete suffix table for six base words needs valid forms and answer guidance.
+- PB Activity 5.2: Poorni’s puppy story has six blanks; represent prompts and answers individually.
+- PB Activity 5.3: six questions from the Japan speech need explicit answer mapping.
+- PB Activity 5.4: five-object “smallest things” table needs complete country/size/special-feature data.
+- PB Activity 5.6: the full planet comparative/superlative worksheet answer key is not represented by the short three-fact model answer.
+- PB Activity 5.7: rhyme identification, favourite-line response, and original poem-writing task should be separated.
+- PB Activity 5.8: six reading questions and synonym task need explicit answer mapping.
+- PB Activity 5.9 airport announcement is audio-dependent; original recording/script is required.
+
+### Batch 20 – U1 Workbook pages 1–7
+- WB Activities 01/02: a data attribution error was identified. “Visit grandmother” on Wednesday afternoon belongs to Kevin’s weekly plan, not Chamitha’s. Re-check the full weekly grid before editing.
+- WB Activity 03 dialogue completion: five phrase placements matched the inspected source.
+- WB Activity 04: all 32 /pl/ and /pr/ words and ten picture labels were present; a separate sorted answer table would improve exercise presentation.
+- WB Activity 05: four listening MCQs are present, but the radio information card is not fully resolved in app data and Question 2 remains explicitly audio-unverified.
+
+## 3. Priority correction queue
+
+### P0 – Correctness / source mismatch
+1. U3 PB Activity 3.9 poem answer mismatch.
+2. U1 WB Activities 01/02 weekly-plan person attribution.
+3. U1 PB Activity 1.3 and 1.9 original-question mismatches.
+4. U2/U3/U4/U5 original activity item sets that were not exposed in their grouped activity records.
+5. U6 sound-sort `world`/`sold` mismatch, after checking target sound and source.
+6. U9 word-bank/source wording discrepancies.
+
+### P1 – Missing detail / answer completeness
+1. U2 six-bird comparison grid and modal blanks.
+2. U3 sentence-pair, reading, contracted-form, and plural prompts.
+3. U4 Seethawaka article, nine-step sequence, compost steps, poem answer key.
+4. U5 suffix table, puppy story, Japan speech questions, smallest-things grid, planet worksheet, and reading questions.
+5. U7 Peter comprehension, pronunciation/rhyme task, and Hans picture story.
+6. U8 diary picture-to-entry mapping.
+
+### P2 – Metadata / UX / supplementary labels
+1. Add item-level source references to vocabulary, examples, homework, and MCQs.
+2. Standardise WB pageRef formatting.
+3. Clarify U4 Activity 4.2 and U10 p.110 page references after source verification.
+4. Label supplementary examples, model stories, sample listening scripts, and approximate frequency percentages.
+5. Support alternative valid answers in open-ended and phonics tasks.
+6. Separate grouped printed activities for navigation and progress tracking.
+
+## 4. Verification rules for the next audit phase
+
+- Search all active content before marking an item globally missing.
+- Compare exact printed activity wording, numbering, item count, page, and answer separately.
+- Keep “original textbook content”, “supplementary practice”, “teacher/audio-dependent”, and “sample answer” as distinct classifications.
+- Do not invent listening answers or treat reconstructed picture sequences as verified.
+- Do not silently correct textbook typos; preserve source wording and add a clearly labelled corrected/accepted answer where appropriate.
+- Re-run structural validation and app-level tests after any future content corrections.
+- This log does not certify 100% completeness. Original PDF page-by-page and audio verification remain outstanding.
