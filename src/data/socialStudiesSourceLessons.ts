@@ -1,7 +1,8 @@
 import { LessonData, SubjectId } from '../types';
 
 // Chapter index transcribed from the official Grade 8 Sinhala textbook contents pages.
-// The PDF remains the authoritative source; OCR text has not been treated as verified translation.
+// Chapter index and page boundaries checked against Sinhala OCR of the source PDFs.
+// Original PDFs remain authoritative; OCR is not presented as a verified translation.
 const chapters: Record<'buddhism' | 'civic' | 'history', {title:string; page:number; code:string}[]> = {
   "buddhism": [
     {
@@ -230,7 +231,7 @@ function makeLessons(subjectId: 'buddhism' | 'civic' | 'history'): LessonData[] 
   const book = books[subjectId];
   return list.map((chapter, index) => {
     const next = list[index + 1];
-    const endPrinted = next ? next.page - 1 : subjectId === 'buddhism' ? 161 : subjectId === 'civic' ? 149 : 78;
+    const endPrinted = next ? next.page - 1 : subjectId === 'buddhism' ? 153 : subjectId === 'civic' ? 149 : 78;
     const startPdf = chapter.page + 10;
     const endPdf = Math.max(startPdf, endPrinted + 10);
     const title = chapter.title;
