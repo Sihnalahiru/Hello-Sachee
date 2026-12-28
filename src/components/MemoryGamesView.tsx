@@ -157,7 +157,7 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="hs-games space-y-6 pb-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
@@ -168,7 +168,7 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
+        <div className="hs-game-switch inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
           {[
             { id: 'match', label: 'Match Pairs' },
             { id: 'flashcards', label: 'Flashcards' },
@@ -189,19 +189,19 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
 
       {/* Best Scores Strip */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4">
+        <div className="hs-game-stat bg-white rounded-2xl border border-slate-200/90 p-4">
           <p className="text-xs text-slate-500">Match Pairs Best</p>
           <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
             {gameScores['match-pairs']?.bestScore || 0}
           </p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4">
+        <div className="hs-game-stat bg-white rounded-2xl border border-slate-200/90 p-4">
           <p className="text-xs text-slate-500">Cards Mastered</p>
           <p className="mt-1 text-xl font-bold font-mono tabular-nums text-emerald-700">
             {masteredCount}
           </p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4">
+        <div className="hs-game-stat bg-white rounded-2xl border border-slate-200/90 p-4">
           <p className="text-xs text-slate-500">Rapid Recall Best</p>
           <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#1D4ED8]">
             {gameScores['rapid-recall']?.bestScore || 0}
@@ -211,7 +211,7 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
 
       {/* GAME 1: MATCH PAIRS */}
       {mode === 'match' && (
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-5">
+        <div className="hs-game-board bg-white rounded-3xl border border-slate-200/90 p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-slate-600 font-mono tabular-nums">
               Matched {matchedPairIds.length}/{tiles.length / 2} · Moves {matchMoves}
