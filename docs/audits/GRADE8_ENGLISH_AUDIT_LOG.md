@@ -504,3 +504,14 @@
 - Final deduplicated repository image visual inspection coverage: 187 of 187 images (109 PB and 78 WB). This completes individual visual inspection of every page-image asset currently present in both configured folders.
 - Scope limitation: completion means all repository JPEG page renders have been opened and visually checked for basic orientation, visible boundaries, and obvious rendering defects. It does not establish original-PDF page fidelity, complete textual/OCR accuracy, exercise-answer correctness, audio correctness, or device-specific small-screen usability.
 - No application source files or textbook image assets were modified. Only this final visual-audit record was appended.
+
+
+### Batch 47 – PB Unit 7 Activity 7.10 source-question mapping and MCQ completion
+- After completing visual inspection of all 187 repository page images, resumed the separate content-completeness audit; this batch does not repeat the image review.
+- Re-opened the repository renders for PB pp. 81–82 and cross-searched the active Unit 7 dataset in `src/data/englishUnits6to10.ts`. The PB Activity 7.10 page prints six comprehension questions for “A City Boy on the Farm”; the existing Unit 7 MCQ set contained only four general story/workbook questions and did not explicitly map those six printed PB questions.
+- Added six source-linked MCQs with unique IDs `u7-pb710-q1` through `u7-pb710-q6`, covering: Peter's home after his parents' death; why he was left alone; what he saw behind the stables; how he fought the fire; who brought the sheep home; and the referent of “he” in line 6 of the third paragraph.
+- Answers were taken from the narrative on PB pp. 81–82, not inferred from unrelated workbook questions. Sinhala explanations were added for each item. The sixth question wording was aligned to the printed prompt.
+- The previous four Unit 7 MCQs were retained; the six new records supplement them rather than replacing or duplicating them.
+- Changes committed to `main`: `9ee6968c2384ef89cf208236f0745dc369171cc0` (initial six-question addition) and `dfa6c1e16eab9dc6264446c3bfb67f1ad1257339` (exact source-wording alignment).
+- Validation performed in this batch: confirmed the six unique IDs and their presence in the committed source file. A local TypeScript/lint or production build has not been run in this turn; GitHub Actions status must be checked separately before treating the code change as build-verified.
+- Remaining Unit 7 content work is not certified complete: the separate pronunciation/rhyme coverage, Hans picture-sequence story model, and other previously logged unit issues remain open for their own source checks.
