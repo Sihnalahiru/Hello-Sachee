@@ -45,7 +45,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 pb-8 max-w-2xl">
+    <div className="hs-profile space-y-6 pb-8 max-w-2xl">
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
           Study Settings
@@ -56,7 +56,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       </div>
 
       {/* Account Card */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="hs-profile-card bg-white rounded-3xl border border-slate-200/90 p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-slate-500">Cloud Sync (Firebase)</p>
           <h2 className="mt-1 text-base font-bold text-slate-900">
@@ -80,7 +80,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         ) : (
           <button
             onClick={onSignIn}
-            className="inline-flex items-center gap-2 min-h-[42px] px-5 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-[42px] px-5 rounded-xl bg-[#E9843E] text-white text-sm font-semibold hover:bg-[#D97532] cursor-pointer"
           >
             <LogIn className="w-4 h-4" />
             <span>Sign in with Google</span>
@@ -89,7 +89,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       </div>
 
       {/* Target & Voice Settings */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-5">
+      <div className="hs-profile-card bg-white rounded-3xl border border-slate-200/90 p-6 space-y-5">
         <label className="block">
           <span className="text-xs font-semibold text-slate-600">Student Name</span>
           <input
@@ -154,7 +154,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <button
             onClick={handleSave}
             disabled={saving}
-            className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-xl bg-[#E9843E] text-white text-sm font-semibold hover:bg-[#D97532] cursor-pointer"
           >
             <Save className="w-4 h-4" />
             <span>{saving ? 'Saving...' : 'Save Settings'}</span>
@@ -163,7 +163,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       </div>
 
       {/* Push Notifications & PWA Install */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4">
+      <div className="hs-profile-card bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4">
         <h2 className="text-base font-bold text-slate-900">Phone App & Push Notifications</h2>
         <p className="text-xs text-slate-600">
           Install Hello Sachee on your phone’s home screen and enable notifications so Sachee gets a daily reminder at {reminderTime}.
