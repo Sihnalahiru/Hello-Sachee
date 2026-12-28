@@ -550,3 +550,13 @@
 - Commits to `main`: dashboard `03fe222b1bbbd169229f12edd6d860ce4ec4ad1e`; design system `b1bcf5ce17ae4cd0a452c979603b6278c03ae092`; app shell `4b82b5bdaea7503b82af71aee4f58f0ea046efd3`; import cleanup `bb2f34ff0d35945959e75096aead8807140bc1c7`.
 - Verified the latest source files on `main` contain the redesigned dashboard, matching CSS classes, and refreshed shell colours. GitHub Actions build/deploy run for latest commit was queued at the time of this audit entry; successful build and live-device rendering are not yet certified.
 - Scope: this is the first major visual redesign pass, not a claim that every screen has been converted. Lesson, subject-list, textbook-library, games, profile/settings, and lesson-detail screens still need matching component-level redesign and regression checks. No curriculum data was intentionally changed in this batch.
+
+### Batch 51 – Subject Explorer + Lesson Workspace visual upgrade
+- Continued the user-approved warm, colourful learning-adventure direction. Did not repeat Batch 50 dashboard work or previously completed textbook page visual audits.
+- Rebuilt `src/components/SubjectsView.tsx` with a learning-library hero, subject/lesson progress overview, nine pastel subject tiles, active-subject state, Sinhala subject labels, voice playback, term filters, lesson search, upload entry points, and responsive lesson cards with completion/mastery indicators.
+- Updated `src/components/LessonView.tsx` root and lesson header styling hooks without changing lesson content, tab logic, quiz scoring, tutor calls, speaking evaluation, workbook/practical activities, or PDF/image loading.
+- Extended `src/index.css` with the matching subject library, selected-subject, search, lesson-card, and lesson-workspace styles, including mobile breakpoints and visible keyboard focus.
+- Commits to `main`: SubjectsView `01d71e2f544a4238bcbcaf9771cd57bb88a99dd9`; LessonView styling hooks `20e00be1025fbc2cc7273dd9572807d6ca1848fc`; shared styling `3dea9bfa8402305c290068f3e274f36fc0c16bcd`.
+- No syllabus/lesson source data was intentionally changed. No previously completed content audit was repeated.
+- Verification scope: source files and commit updates were retrieved from GitHub. Automated build/lint and actual iOS/Android browser rendering remain pending until the latest GitHub Actions run completes and device testing is performed.
+- Remaining visual work: lesson tab/navigation polish, MCQ/CBT screens, interactive practice, textbook library, games, profile/settings, and full responsive/accessibility regression testing.
