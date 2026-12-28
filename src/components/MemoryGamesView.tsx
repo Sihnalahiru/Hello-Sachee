@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, CheckCircle2, Clock3, Flame, Layers3, RotateCcw, Sparkles, Trophy, Zap } from 'lucide-react';
 import { GameScore, LessonData, SubjectId } from '../types';
-import { SUBJECTS } from '../data/syllabus';
+import { SUBJECTS } from '../data/subjects';
 import { VoiceButton } from './VoiceButton';
+import { ParentAnswerGate, useParentMode } from '../lib/parentMode';
 
 interface MemoryGamesViewProps {
   lessons: LessonData[];
@@ -72,6 +73,7 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
   onToast,
 }) => {
   const [mode, setMode] = useState<GameMode>('quiz');
+  const { parentUnlocked } = useParentMode();
   const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>('all');
   const scoreScope = subjectFilter === 'all' ? 'all' : subjectFilter;
   const scoreKey = (gameId: string) => `${gameId}-${scoreScope}`;
@@ -383,7 +385,7 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
                 {currentQuiz.options.map((option, index) => {
                   const correct = index === currentQuiz.correctIndex;
                   const chosen = quizChoice === index;
-                  const style = quizChoice === null ? 'border-slate-200 bg-slate-50 hover:border-blue-300 hover:bg-blue-50' : correct ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : chosen ? 'border-rose-300 bg-rose-50 text-rose-900' : 'border-slate-200 bg-white text-slate-400';
+                  const style = quizChoice === null ? 'border-slate-200 bg-slate-50 hover:border-blue-300 hover:bg-blue-50' : (parentUnlocked || chosen) && correct ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : chosen ? 'border-rose-300 bg-rose-50 text-rose-900' : 'border-slate-200 bg-white text-slate-400';
                   return (
                     <button key={`${currentQuiz.id}-${index}`} disabled={quizChoice !== null} onClick={() => chooseQuizAnswer(index)} className={`min-h-14 rounded-2xl border p-4 text-left text-sm font-semibold transition disabled:cursor-default ${style}`}>
                       <span className="mr-2 text-xs opacity-60">{String.fromCharCode(65 + index)}.</span>{option}
@@ -394,9 +396,16 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
               {quizChoice !== null && (
                 <div className="mt-5 rounded-2xl bg-slate-50 p-4">
                   <p className={`text-sm font-bold ${quizChoice === currentQuiz.correctIndex ? 'text-emerald-700' : 'text-rose-700'}`}>
-                    {quizChoice === currentQuiz.correctIndex ? 'Correct answer!' : `Correct answer: ${currentQuiz.options[currentQuiz.correctIndex]}`}
+                    {quizChoice === currentQuiz.correctIndex
+                      ? 'හරි! ✅ Correct!'
+                      : parentUnlocked
+                        ? `Correct answer: ${currentQuiz.options[currentQuiz.correctIndex]}`
+                        : 'වැරදියි පුතේ, ආයෙත් උත්සාහ කරන්න. ❌'}
                   </p>
-                  {currentQuiz.explanationSi && <p className="mt-2 text-sm leading-6 text-slate-700 sinhala-text">{currentQuiz.explanationSi}</p>}
+                  {parentUnlocked && currentQuiz.explanationSi && <p className="mt-2 text-sm leading-6 text-slate-700 sinhala-text">{currentQuiz.explanationSi}</p>}
+                  {!parentUnlocked && quizChoice !== currentQuiz.correctIndex && (
+                    <div className="mt-3"><ParentAnswerGate label="හරි උත්තරය දෙමාපියන්ට පමණයි" /></div>
+                  )}
                   <button onClick={nextQuizQuestion} className="mt-4 min-h-11 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700">
                     {quizIndex + 1 === quizDeck.length ? 'Finish challenge' : 'Next question'}
                   </button>

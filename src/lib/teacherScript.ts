@@ -46,11 +46,139 @@ function ensureSentence(text: string): string {
   return /[.!?…।]$/.test(trimmed) ? trimmed : `${trimmed}.`;
 }
 
-export function buildTeacherScript(lesson: LessonData): TeacherSegment[] {
-  return lesson.subjectId === 'english' ? englishScript(lesson) : sinhalaScript(lesson);
+export function buildTeacherScript(
+  lesson: LessonData,
+  options?: { parentUnlocked?: boolean }
+): TeacherSegment[] {
+  const parentUnlocked = Boolean(options?.parentUnlocked);
+  return lesson.subjectId === 'english'
+    ? englishScript(lesson)
+    : sinhalaScript(lesson, parentUnlocked);
 }
 
-function sinhalaScript(lesson: LessonData): TeacherSegment[] {
+/**
+ * Study-notes review: every note and section read aloud fully in Sinhala
+ * (English lessons in English with Sinhala explanations where present),
+ * with pause-and-recall prompts between sections so the child memorizes.
+ * Answer-bearing content (example solutions, check answers) is parent-only.
+ */
+export function buildNotesReviewScript(
+  lesson: LessonData,
+  options?: { parentUnlocked?: boolean }
+): TeacherSegment[] {
+  const parentUnlocked = Boolean(options?.parentUnlocked);
+  if (lesson.subjectId === 'english') {
+    const segments: TeacherSegment[] = [
+      {
+        id: 'review-intro',
+        title: 'Notes review',
+        text: `Let's review the study notes for ${lesson.title}. Listen carefully. After each part, I will pause so you can say the key idea back to yourself.`,
+      },
+    ];
+    lesson.notes.forEach((note, i) => {
+      segments.push({
+        id: `review-note-${i}`,
+        title: note.heading,
+        text: [
+          `Part ${i + 1}. ${note.heading}.`,
+          ensureSentence(englishText(note.contentEn)),
+          hasSinhala(note.contentSi) ? `සිංහලෙන් කිව්වොත්, ${ensureSentence(note.contentSi)}` : '',
+          'Now pause. Say the main idea in your own words. Then continue.',
+        ].filter(Boolean).join(' '),
+      });
+    });
+    (lesson.sections || []).forEach((section, i) => {
+      segments.push({
+        id: `review-section-${i}`,
+        title: section.title,
+        text: [
+          `Next part. ${section.title}.`,
+          ensureSentence(englishText(section.contentEn)),
+          hasSinhala(section.explanationSi) ? `සිංහල පැහැදිලි කිරීම, ${ensureSentence(section.explanationSi)}` : '',
+          'Pause and recall: what are the key words here?',
+        ].filter(Boolean).join(' '),
+      });
+    });
+    segments.push({
+      id: 'review-end',
+      title: 'Review complete',
+      text: `Great reviewing, Sachee! You listened to all the notes for ${lesson.title}. Now try the practice questions.`,
+    });
+    return segments.filter((s) => s.text.trim().length > 0);
+  }
+
+  const title = sinhalaText(lesson.titleSi, lesson.title);
+  const segments: TeacherSegment[] = [
+    {
+      id: 'review-intro',
+      title: 'සටහන් සමාලෝචනය',
+      text: `ආයුබෝවන් පුතේ! දැන් අපි ${title} පාඩමේ අධ්‍යයන සටහන් ඔක්කොම සිංහලෙන් අහමු. හැම කොටසකටම පස්සේ මම පොඩ්ඩක් නවතිනවා. එතකොට ඔයාට ප්‍රධාන කරුණ තනියම කියාගන්න පුළුවන්. එහෙම කළාම හොඳට මතක හිටිනවා.`,
+    },
+  ];
+  lesson.notes.forEach((note, i) => {
+    const body = sinhalaText(note.contentEn, note.contentSi);
+    const simple = sinhalaText(note.contentSi);
+    segments.push({
+      id: `review-note-${i}`,
+      title: note.heading,
+      text: [
+        `කොටස ${i + 1}. ${note.heading}.`,
+        ensureSentence(body),
+        simple && simple !== body && simple.length > 20
+          ? `සරලවම කිව්වොත්, ${ensureSentence(simple)}`
+          : '',
+        'දැන් පොඩ්ඩක් නවතින්න. මේ කොටසේ ප්‍රධාන කරුණ ඔයාගේ වචනවලින් කියාගන්න. ඊට පස්සේ ඉදිරියට යමු.',
+      ].filter(Boolean).join(' '),
+    });
+  });
+  (lesson.sections || []).forEach((section, i) => {
+    const body = sinhalaText(section.contentEn, section.explanationSi);
+    const simple = sinhalaText(section.explanationSi);
+    segments.push({
+      id: `review-section-${i}`,
+      title: section.title,
+      text: [
+        `ඊළඟ කොටස. ${section.title}.`,
+        ensureSentence(body),
+        simple && simple !== body && simple.length > 20
+          ? `ඒ කියන්නේ, ${ensureSentence(simple)}`
+          : '',
+        'මතකද බලන්න: මේ කොටසේ වැදගත්ම වචන මොනවද? හිතින් කියාගන්න.',
+      ].filter(Boolean).join(' '),
+    });
+  });
+  const vocab = lesson.vocabulary.slice(0, 10);
+  if (vocab.length) {
+    segments.push({
+      id: 'review-vocab',
+      title: 'වචන මතකය',
+      text: [
+        'දැන් වචන ටික මතකද බලමු. මම වචනය කියනවා, ඔයා තේරුම හිතින් කියාගන්න.',
+        ...vocab.map((v) => `${v.word}. තේරුම තමයි, ${ensureSentence(v.meaningSi)}`),
+      ].join(' '),
+    });
+  }
+  if (parentUnlocked && lesson.examples[0]) {
+    const example = lesson.examples[0];
+    segments.push({
+      id: 'review-example-parent',
+      title: 'උදාහරණ විසඳුම (දෙමාපියන්ට)',
+      text: [
+        'දෙමාපියන් සඳහා උදාහරණ විසඳුම.',
+        ensureSentence(sinhalaText(example.problem)),
+        ensureSentence(sinhalaText(example.solutionSteps, example.explanationSi)),
+      ].filter(Boolean).join(' '),
+    });
+  }
+  segments.push({
+    id: 'review-end',
+    title: 'සමාලෝචනය අවසන්',
+    text: `හොඳයි පුතේ! ${title} සටහන් ඔක්කොම අහලා ඉවරයි. දැන් ප්‍රශ්න ටික කරලා බලන්න. වැරදුණොත් කමක් නැහැ, අපි ආයෙත් පුහුණු වෙමු.`,
+  });
+  return segments.filter((s) => s.text.trim().length > 0);
+}
+
+function sinhalaScript(lesson: LessonData, parentUnlocked: boolean): TeacherSegment[] {
   const segments: TeacherSegment[] = [];
   const title = sinhalaText(lesson.titleSi, lesson.title);
 
@@ -91,13 +219,19 @@ function sinhalaScript(lesson: LessonData): TeacherSegment[] {
     segments.push({
       id: 'example',
       title: 'උදාහරණයක් බලමු',
-      text: [
-        'දැන් උදාහරණයක් අරගෙන බලමු.',
-        ensureSentence(sinhalaText(example.problem)),
-        ensureSentence(sinhalaText(example.solutionSteps, example.explanationSi)),
-        ensureSentence(sinhalaText(example.explanationSi)),
-        'තේරුණාද? උදාහරණය ආයෙත් බලලා තනියම උත්සාහ කරලා බලන්න.',
-      ].filter(Boolean).join(' '),
+      text: parentUnlocked
+        ? [
+            'දැන් උදාහරණයක් අරගෙන බලමු.',
+            ensureSentence(sinhalaText(example.problem)),
+            ensureSentence(sinhalaText(example.solutionSteps, example.explanationSi)),
+            ensureSentence(sinhalaText(example.explanationSi)),
+            'තේරුණාද? උදාහරණය ආයෙත් බලලා තනියම උත්සාහ කරලා බලන්න.',
+          ].filter(Boolean).join(' ')
+        : [
+            'දැන් උදාහරණයක් අරගෙන බලමු.',
+            ensureSentence(sinhalaText(example.problem)),
+            'මුලින්ම ඔයා තනියම හදලා බලන්න පුතේ. විසඳුම බලන්න පුළුවන් අම්මටයි තාත්තටයි විතරයි. හිරවුණොත් ඉඟියක් ඉල්ලන්න.',
+          ].filter(Boolean).join(' '),
     });
   }
 
@@ -119,13 +253,19 @@ function sinhalaScript(lesson: LessonData): TeacherSegment[] {
     segments.push({
       id: 'check',
       title: 'පොඩි ප්‍රශ්නයක්',
-      text: [
-        'දැන් මම ප්‍රශ්නයක් අහන්නම්. හිතලා උත්තර දෙන්න.',
-        ensureSentence(check.question),
-        `උත්තරය තමයි, ${ensureSentence(check.options[check.correctIndex] || '')}`,
-        ensureSentence(check.explanationSi),
-        'හරි උත්තරය දුන්නා නම් හොඳයි!',
-      ].join(' '),
+      text: parentUnlocked
+        ? [
+            'දැන් මම ප්‍රශ්නයක් අහන්නම්. හිතලා උත්තර දෙන්න.',
+            ensureSentence(check.question),
+            `උත්තරය තමයි, ${ensureSentence(check.options[check.correctIndex] || '')}`,
+            ensureSentence(check.explanationSi),
+            'හරි උත්තරය දුන්නා නම් හොඳයි!',
+          ].join(' ')
+        : [
+            'දැන් මම ප්‍රශ්නයක් අහන්නම්. හිතලා උත්තර දෙන්න.',
+            ensureSentence(check.question),
+            'උත්තරය හිතින් කියාගන්න. හරි උත්තරය බලන්න පුළුවන් දෙමාපියන්ට විතරයි. පාඩමේ ප්‍රශ්න කොටසට ගිහින් උත්තර දීලා බලන්න.',
+          ].join(' '),
     });
   }
 

@@ -4,6 +4,7 @@ import { LessonData } from '../types';
 import { ENGLISH_FOCUS_UNITS } from '../data/englishFocus';
 import { VoiceButton } from './VoiceButton';
 import { SpeakingEvaluator } from './SpeakingEvaluator';
+import { ParentAnswerGate, useParentMode } from '../lib/parentMode';
 
 interface EnglishFocusTabProps {
   lesson: LessonData;
@@ -31,6 +32,7 @@ export const EnglishFocusTab: React.FC<EnglishFocusTabProps> = ({
   const [writing, setWriting] = useState('');
   const [showModel, setShowModel] = useState(false);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
+  const { parentUnlocked } = useParentMode();
 
   useEffect(() => {
     try {
@@ -240,15 +242,17 @@ export const EnglishFocusTab: React.FC<EnglishFocusTabProps> = ({
           <p className="mt-1 text-xs text-slate-500">Your writing is saved on this device automatically.</p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowModel((v) => !v)}
-          className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl bg-emerald-600 text-white text-sm font-black hover:bg-emerald-700 cursor-pointer"
-        >
-          {showModel ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          {showModel ? 'Hide model answer' : 'Show model answer'}
-        </button>
-        {showModel && (
+        <ParentAnswerGate label="Model answer එක දෙමාපියන්ට පමණයි">
+          <button
+            type="button"
+            onClick={() => setShowModel((v) => !v)}
+            className="inline-flex items-center gap-2 min-h-[48px] px-4 rounded-xl bg-emerald-600 text-white text-sm font-black hover:bg-emerald-700 cursor-pointer"
+          >
+            {showModel ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {showModel ? 'Hide model answer' : 'Show model answer (Parent)'}
+          </button>
+        </ParentAnswerGate>
+        {parentUnlocked && showModel && (
           <div className="rounded-2xl border border-emerald-200 bg-white p-5">
             <p className="whitespace-pre-line text-sm leading-7 text-slate-800">{focus.writing.modelAnswer}</p>
             <div className="mt-3">

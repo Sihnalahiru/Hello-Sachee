@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   User,
 } from 'firebase/auth';
@@ -23,25 +25,71 @@ import {
   Gamepad2,
   GraduationCap,
   Home,
+  Mic,
   Settings,
+  ShieldCheck,
   X,
 } from 'lucide-react';
-import { AITeacherDrawer } from './components/AITeacherDrawer';
 import { DashboardView } from './components/DashboardView';
-import { LessonTab, LessonView } from './components/LessonView';
-import { MemoryGamesView } from './components/MemoryGamesView';
+import type { LessonTab } from './components/LessonView';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
-import { ProfileView } from './components/ProfileView';
 import { SubjectsView } from './components/SubjectsView';
-import { APP_LOGO, BUILTIN_LESSONS } from './data/syllabus';
+
+// Heavy views lazy-load so first paint on a phone is fast. Lesson data still
+// ships with the app (offline), but view code splits into separate chunks.
+const LessonView = React.lazy(() =>
+  import('./components/LessonView').then((m) => ({ default: m.LessonView }))
+);
+const MemoryGamesView = React.lazy(() =>
+  import('./components/MemoryGamesView').then((m) => ({ default: m.MemoryGamesView }))
+);
+const ProfileView = React.lazy(() =>
+  import('./components/ProfileView').then((m) => ({ default: m.ProfileView }))
+);
+const VoiceTutor = React.lazy(() =>
+  import('./components/VoiceTutor').then((m) => ({ default: m.VoiceTutor }))
+);
+const ParentDashboard = React.lazy(() =>
+  import('./components/ParentDashboard').then((m) => ({ default: m.ParentDashboard }))
+);
+
+const ViewLoading: React.FC = () => (
+  <div className="grid min-h-[40vh] place-items-center" role="status" aria-label="Loading">
+    <div className="text-center">
+      <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-amber-200 border-t-amber-600" />
+      <p className="mt-3 text-sm font-black text-slate-600 sinhala-text">පොඩ්ඩක් ඉන්න පුතේ…</p>
+    </div>
+  </div>
+);
+import { APP_LOGO } from './data/subjects';
 import {
   auth,
+  authPersistenceReady,
   db,
+  describeAuthError,
+  describeFirestoreError,
   googleProvider,
   handleFirestoreError,
   OperationType,
+  shouldUseRedirectSignIn,
   testFirestoreConnection,
 } from './lib/firebase';
+import {
+  loadProgressSnapshot,
+  mergeGameScores,
+  mergeProfile,
+  mergeProgressMaps,
+  mergeTodayStat,
+  mergeWeakTopics,
+  saveProgressSnapshot,
+} from './lib/localProgress';
+import { ParentModeProvider, useParentMode } from './lib/parentMode';
+import {
+  TutorMemory,
+  loadTutorMemory,
+  mergeTutorMemory,
+  saveTutorMemory,
+} from './lib/tutorBrain';
 import {
   requestStudyNotificationPermission,
   sendStudyNotification,
@@ -89,23 +137,44 @@ const DEFAULT_PROFILE: UserProfile = {
 };
 
 export default function App() {
+  return (
+    <ParentModeProvider>
+      <AppInner />
+    </ParentModeProvider>
+  );
+}
+
+function AppInner() {
+  const { parentUnlocked, requestUnlock, setAccountEmail } = useParentMode();
+  const [parentDashboardOpen, setParentDashboardOpen] = useState(false);
+  const initialSnapshotRef = useRef(loadProgressSnapshot());
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
   const [view, setView] = useState<AppView>('dashboard');
   const [selectedLesson, setSelectedLesson] = useState<LessonData | null>(null);
   const [lessonTab, setLessonTab] = useState<LessonTab>('notes');
-  const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
-  const [todayStat, setTodayStat] = useState<DailyStat>({
-    dateKey: getTodayKey(),
-    questionsAnswered: 0,
-    correctCount: 0,
-    targetMet: false,
+  const [profile, setProfile] = useState<UserProfile>(() => ({
+    ...DEFAULT_PROFILE,
+    ...(initialSnapshotRef.current?.profile || {}),
+    uid: 'guest',
+  }));
+  const [todayStat, setTodayStat] = useState<DailyStat>(() => {
+    const saved = initialSnapshotRef.current?.todayStat;
+    return saved && saved.dateKey === getTodayKey()
+      ? saved
+      : { dateKey: getTodayKey(), questionsAnswered: 0, correctCount: 0, targetMet: false };
   });
-  const [progressMap, setProgressMap] = useState<Record<string, LessonProgress>>({});
-  const [weakTopics, setWeakTopics] = useState<WeakTopic[]>([]);
+  const [progressMap, setProgressMap] = useState<Record<string, LessonProgress>>(
+    () => initialSnapshotRef.current?.progressMap || {}
+  );
+  const [weakTopics, setWeakTopics] = useState<WeakTopic[]>(
+    () => initialSnapshotRef.current?.weakTopics || []
+  );
   const [customLessons, setCustomLessons] = useState<LessonData[]>([]);
-  const [gameScores, setGameScores] = useState<Record<string, GameScore>>({});
+  const [gameScores, setGameScores] = useState<Record<string, GameScore>>(
+    () => initialSnapshotRef.current?.gameScores || {}
+  );
 
   const [toast, setToast] = useState<string | null>(null);
   const [teacherOpen, setTeacherOpen] = useState(false);
@@ -126,27 +195,60 @@ export default function App() {
   const activeUidRef = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     testFirestoreConnection();
+    // Complete a redirect sign-in (iOS/PWA path) before trusting auth state.
+    void (async () => {
+      try {
+        await authPersistenceReady;
+        const result = await getRedirectResult(auth);
+        if (result?.user) {
+          showToast('ආයුබෝවන්! Login එක save වුණා. Sign out කරනකම් login එක තියෙනවා. · Signed in for good.');
+        }
+      } catch (err) {
+        showToast(describeAuthError(err));
+      }
+    })();
     const unsub = onAuthStateChanged(auth, (u) => {
       const nextUid = u?.uid || null;
-      if (activeUidRef.current !== nextUid) {
+      const previousUid = activeUidRef.current;
+      if (previousUid !== nextUid) {
         activeUidRef.current = nextUid;
-        setProfile({ ...DEFAULT_PROFILE, uid: nextUid || 'guest', lastStudyDate: getTodayKey() });
-        setTodayStat({
-          dateKey: getTodayKey(),
-          questionsAnswered: 0,
-          correctCount: 0,
-          targetMet: false,
-        });
-        setProgressMap({});
-        setWeakTopics([]);
-        setCustomLessons([]);
-        setGameScores({});
+        // Guest -> signed-in keeps local progress; cloud load merges into it
+        // (no data loss on first connect). Switching between two different
+        // accounts, or signing out, clears account-scoped state.
+        const switchingAccounts = Boolean(previousUid && nextUid && previousUid !== nextUid);
+        const signingOut = Boolean(previousUid && !nextUid);
+        if (switchingAccounts || signingOut) {
+          setProfile({ ...DEFAULT_PROFILE, uid: nextUid || 'guest', lastStudyDate: getTodayKey() });
+          setTodayStat({
+            dateKey: getTodayKey(),
+            questionsAnswered: 0,
+            correctCount: 0,
+            targetMet: false,
+          });
+          setProgressMap({});
+          setWeakTopics([]);
+          setCustomLessons([]);
+          setGameScores({});
+        } else if (nextUid) {
+          setProfile((current) => ({ ...current, uid: nextUid }));
+        }
       }
       setUser(u);
+      setAccountEmail(u?.email || null);
       setAuthReady(true);
     });
     return unsub;
-  }, []);
+  }, [setAccountEmail, showToast]);
+
+  // Keep an on-device snapshot so progress survives app close even as guest.
+  useEffect(() => {
+    saveProgressSnapshot({ profile, todayStat, progressMap, weakTopics, gameScores });
+  }, [profile, todayStat, progressMap, weakTopics, gameScores]);
+
+  // Parent dashboard closes itself the moment Parent Mode locks/auto-locks.
+  useEffect(() => {
+    if (!parentUnlocked) setParentDashboardOpen(false);
+  }, [parentUnlocked]);
 
   // Load user's Firestore data when signed in
   useEffect(() => {
@@ -163,7 +265,7 @@ export default function App() {
         if (cancelled) return;
         if (snap.exists()) {
           const d = snap.data();
-          setProfile({
+          const cloudProfile: UserProfile = {
             uid,
             studentName: String(d.studentName || 'Sachee'),
             grade: String(d.grade || 'Grade 8'),
@@ -174,20 +276,22 @@ export default function App() {
             voiceSpeed: Number(d.voiceSpeed) || 1.0,
             reminderTime: String(d.reminderTime || '17:30'),
             notificationsEnabled: Boolean(d.notificationsEnabled),
-          });
-        } else {
-          const fresh: UserProfile = {
-            ...DEFAULT_PROFILE,
-            uid,
-            lastStudyDate: todayKey,
           };
+          // Merge local + cloud, keep the best of both.
+          setProfile((local) => mergeProfile(local, cloudProfile));
+        } else {
+          // First connect: keep whatever the child earned as guest.
+          let fresh: UserProfile = { ...DEFAULT_PROFILE, uid, lastStudyDate: todayKey };
+          setProfile((local) => {
+            fresh = mergeProfile(local, fresh);
+            return fresh;
+          });
           await setDoc(doc(db, 'users', uid), {
             ...fresh,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
           if (cancelled) return;
-          setProfile(fresh);
         }
       } catch (err) {
         if (cancelled) return;
@@ -200,12 +304,13 @@ export default function App() {
         if (cancelled) return;
         if (dsSnap.exists()) {
           const d = dsSnap.data();
-          setTodayStat({
+          const cloudStat: DailyStat = {
             dateKey: todayKey,
             questionsAnswered: Number(d.questionsAnswered) || 0,
             correctCount: Number(d.correctCount) || 0,
             targetMet: Boolean(d.targetMet),
-          });
+          };
+          setTodayStat((local) => mergeTodayStat(local, cloudStat));
         }
       } catch (err) {
         if (cancelled) return;
@@ -236,7 +341,7 @@ export default function App() {
             masteryPercent: Number(d.masteryPercent) || 0,
           };
         });
-        setProgressMap(nextMap);
+        setProgressMap((local) => mergeProgressMaps(local, nextMap));
       } catch (err) {
         if (cancelled) return;
         handleFirestoreError(err, OperationType.LIST, `users/${uid}/progress`);
@@ -266,7 +371,7 @@ export default function App() {
             resolved: Boolean(d.resolved),
           });
         });
-        setWeakTopics(list);
+        setWeakTopics((local) => mergeWeakTopics(local, list));
       } catch (err) {
         if (cancelled) return;
         handleFirestoreError(err, OperationType.LIST, `users/${uid}/weakTopics`);
@@ -338,7 +443,7 @@ export default function App() {
             gamesPlayed: Number(d.gamesPlayed) || 0,
           };
         });
-        setGameScores(scores);
+        setGameScores((local) => mergeGameScores(local, scores));
       } catch (err) {
         if (cancelled) return;
         handleFirestoreError(err, OperationType.LIST, `users/${uid}/gameScores`);
@@ -348,8 +453,28 @@ export default function App() {
     loadUserData().catch((err) => {
       if (cancelled) return;
       console.error('Data load error:', err);
-      showToast('Could not sync cloud data right now.');
+      showToast(describeFirestoreError(err));
     });
+
+    // Tutor adaptive memory: merge cloud copy (if any) into on-device memory.
+    void (async () => {
+      try {
+        const snap = await getDoc(doc(db, 'users', uid, 'tutorMemory', 'main'));
+        if (cancelled || !snap.exists()) return;
+        const cloud = snap.data() as Partial<TutorMemory>;
+        const merged = mergeTutorMemory(loadTutorMemory(), {
+          askedTopics: cloud.askedTopics || {},
+          srs: Array.isArray(cloud.srs) ? cloud.srs : [],
+          sessions: Number(cloud.sessions) || 0,
+          lastSessionAt: Number(cloud.lastSessionAt) || 0,
+          quizCorrect: Number(cloud.quizCorrect) || 0,
+          quizTotal: Number(cloud.quizTotal) || 0,
+        });
+        saveTutorMemory(merged);
+      } catch {
+        // Rules may not allow tutorMemory yet; on-device memory still works.
+      }
+    })();
 
     return () => {
       cancelled = true;
@@ -376,31 +501,83 @@ export default function App() {
     return () => window.clearInterval(interval);
   }, [profile.notificationsEnabled, profile.reminderTime, profile.studentName, profile.dailyTarget, todayStat.questionsAnswered]);
 
+  // Lesson data (~4.5 MB) loads as its own chunk after first paint; the
+  // splash/premium shell shows immediately on a phone.
+  const [builtinLessons, setBuiltinLessons] = useState<LessonData[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    void import('./data/syllabus').then((m) => {
+      if (!cancelled) setBuiltinLessons(m.BUILTIN_LESSONS);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const allLessons = useMemo(
-    () => [...BUILTIN_LESSONS, ...customLessons],
-    [customLessons]
+    () => [...builtinLessons, ...customLessons],
+    [builtinLessons, customLessons]
   );
 
   const handleSignIn = async () => {
     try {
+      // Lifetime persistence must be set BEFORE sign-in.
+      await authPersistenceReady;
+      if (shouldUseRedirectSignIn()) {
+        // iOS Safari / installed PWA: popups fail, redirect survives.
+        showToast('Google එකට යනවා… ආපහු ආවම login එක save වෙලා තියෙයි.');
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
       await signInWithPopup(auth, googleProvider);
-      showToast('Signed in! Sachee’s progress is now synced.');
+      showToast('ආයුබෝවන්! Login එක save වුණා. Sign out කරනකම් login එක තියෙනවා. · Signed in for good.');
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Sign-in cancelled.';
-      showToast(msg);
+      const code = (err as { code?: string })?.code || '';
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment'
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr) {
+          showToast(describeAuthError(redirectErr));
+          return;
+        }
+      }
+      showToast(describeAuthError(err));
     }
   };
 
+  // The ONLY sign-out in the app: this explicit button. Session otherwise
+  // persists for life (browserLocalPersistence) across reload/app close.
   const handleSignOut = async () => {
+    const ok = window.confirm(
+      'Sign out කරන්නද? Login එක අයින් වෙනවා, ආයෙත් Google එකෙන් sign in වෙන්න ඕනෑ.\nSign out? You will need to sign in again.'
+    );
+    if (!ok) return;
     await signOut(auth);
     setUser(null);
-    setProfile(DEFAULT_PROFILE);
-    setProgressMap({});
-    setWeakTopics([]);
-    setCustomLessons([]);
-    setGameScores({});
-    showToast('Signed out.');
+    showToast('Sign out වුණා. · Signed out.');
   };
+
+  const handleTutorMemoryChange = useCallback(
+    (memory: TutorMemory) => {
+      if (!user) return;
+      // Best-effort mirror; if Firestore rules don't allow tutorMemory yet,
+      // on-device memory still works and nothing breaks.
+      void setDoc(
+        doc(db, 'users', user.uid, 'tutorMemory', 'main'),
+        { uid: user.uid, ...memory, updatedAt: serverTimestamp() },
+        { merge: true }
+      ).catch(() => undefined);
+    },
+    [user]
+  );
+
+  const openParentDashboard = useCallback(() => {
+    if (parentUnlocked) setParentDashboardOpen(true);
+    else requestUnlock(() => setParentDashboardOpen(true));
+  }, [parentUnlocked, requestUnlock]);
 
   const handleSaveProfile = async (updates: Partial<UserProfile>) => {
     // Only persist editable preferences here. XP, streak and lastStudyDate are
@@ -805,14 +982,31 @@ export default function App() {
             onClick={() => setTeacherOpen(true)}
             className="w-full flex items-center justify-center gap-2 min-h-[44px] px-3.5 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition cursor-pointer whitespace-nowrap"
           >
-            <GraduationCap className="w-4 h-4 shrink-0" />
-            <span>AI Sensei</span>
+            <Mic className="w-4 h-4 shrink-0" />
+            <span className="sinhala-text">හඬ ගුරුතුමා</span>
+          </button>
+          <button
+            type="button"
+            onClick={openParentDashboard}
+            className={`w-full flex items-center justify-center gap-2 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold transition cursor-pointer whitespace-nowrap border ${
+              parentUnlocked
+                ? 'bg-violet-600 text-white border-violet-600'
+                : 'bg-violet-50 text-violet-800 border-violet-200 hover:bg-violet-100'
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span className="sinhala-text">දෙමාපිය · Parent</span>
           </button>
           <PWAInstallButton />
           <div className="px-2">
             <p className="text-xs font-semibold text-slate-900">{profile.studentName}</p>
             <p className="text-[11px] text-slate-500">
               {profile.grade} · {todayStat.questionsAnswered}/{profile.dailyTarget} today
+            </p>
+            <p className="text-[11px] font-semibold text-slate-500 sinhala-text">
+              {user
+                ? `Login save වෙලා ✓ ${user.email || ''}`
+                : 'Guest mode — Google login එකෙන් sync කරන්න'}
             </p>
           </div>
         </div>
@@ -821,7 +1015,7 @@ export default function App() {
       {/* Main Content Wrapper */}
       <div className="flex-1 lg:pl-64 flex flex-col min-h-screen w-full">
         {/* Mobile Compact Top App Bar (52px) */}
-        <header className="lg:hidden sticky top-0 z-30 h-[52px] bg-[#FFFEFA]/95 backdrop-blur-md border-b border-[#F0E7D9] px-4 flex items-center justify-between gap-4">
+        <header className="lg:hidden sticky top-0 z-30 min-h-[56px] pt-[env(safe-area-inset-top)] bg-[#FFFEFA]/95 backdrop-blur-md border-b border-[#F0E7D9] px-4 flex items-center justify-between gap-3">
           <button
             onClick={() => setView('dashboard')}
             className="flex items-center gap-2.5 cursor-pointer shrink-0"
@@ -839,18 +1033,19 @@ export default function App() {
             <button
               type="button"
               onClick={() => setTeacherOpen(true)}
-              aria-label="Open AI Sensei"
-              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-[#1D4ED8] text-white text-xs font-semibold hover:bg-[#1E40AF] transition cursor-pointer whitespace-nowrap shrink-0"
+              aria-label="Open voice tutor"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-[#1D4ED8] text-white text-xs font-black hover:bg-[#1E40AF] transition cursor-pointer whitespace-nowrap shrink-0"
             >
-              <GraduationCap className="w-3.5 h-3.5 shrink-0" />
-              <span>Sensei</span>
+              <Mic className="w-4 h-4 shrink-0" />
+              <span className="sinhala-text">ගුරුතුමා</span>
             </button>
             <PWAInstallButton compact />
           </div>
         </header>
 
         {/* Scrollable Content */}
-        <main className="flex-1 w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 pb-24 lg:pb-12">
+        <main key={view} className="hs-view-enter flex-1 w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 pb-28 lg:pb-12">
+          <React.Suspense fallback={<ViewLoading />}>
           {view === 'dashboard' && (
             <DashboardView
               profile={profile}
@@ -914,6 +1109,7 @@ export default function App() {
               onTestPush={handleTestPush}
             />
           )}
+          </React.Suspense>
         </main>
       </div>
 
@@ -930,15 +1126,35 @@ export default function App() {
                   setView(item.id);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className={`flex flex-col items-center justify-center min-h-[48px] transition cursor-pointer ${
-                  active ? 'text-[#1D4ED8]' : 'text-slate-500 hover:text-slate-900'
-                }`}
+                aria-current={active ? 'page' : undefined}
+                className="flex flex-col items-center justify-center min-h-[56px] transition cursor-pointer"
               >
-                <Icon className="w-[21px] h-[21px]" />
-                <span className="text-[10px] font-medium mt-1 tracking-tight">{item.label}</span>
+                <span
+                  className={`flex flex-col items-center justify-center rounded-2xl px-3.5 py-1.5 transition ${
+                    active ? 'bg-[#FFF0D0] text-[#B36D21]' : 'text-slate-500'
+                  }`}
+                >
+                  <Icon className="w-[21px] h-[21px]" />
+                  <span className="text-[10px] font-bold mt-0.5 tracking-tight">{item.label}</span>
+                </span>
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={openParentDashboard}
+            aria-label="Parent Mode"
+            className="flex flex-col items-center justify-center min-h-[56px] transition cursor-pointer"
+          >
+            <span
+              className={`flex flex-col items-center justify-center rounded-2xl px-3.5 py-1.5 transition ${
+                parentUnlocked ? 'bg-violet-600 text-white' : 'text-violet-700'
+              }`}
+            >
+              <ShieldCheck className="w-[21px] h-[21px]" />
+              <span className="text-[10px] font-bold mt-0.5 tracking-tight sinhala-text">දෙමාපිය</span>
+            </span>
+          </button>
         </div>
       </nav>
 
@@ -952,15 +1168,42 @@ export default function App() {
         </div>
       )}
 
-      <AITeacherDrawer
-        isOpen={teacherOpen}
-        onClose={() => setTeacherOpen(false)}
-        studentName={profile.studentName}
-        activeLesson={view === 'lesson' ? selectedLesson : null}
-        weakTopics={weakTopics}
-        voiceSpeed={profile.voiceSpeed}
-        onToast={showToast}
-      />
+      <React.Suspense fallback={null}>
+        {teacherOpen && (
+          <VoiceTutor
+            isOpen={teacherOpen}
+            onClose={() => setTeacherOpen(false)}
+            studentName={profile.studentName}
+            activeLesson={view === 'lesson' ? selectedLesson : null}
+            lessons={allLessons}
+            weakTopics={weakTopics}
+            voiceSpeed={profile.voiceSpeed}
+            onOpenLesson={(lesson) => {
+              setTeacherOpen(false);
+              openLesson(lesson, 'notes');
+            }}
+            onToast={showToast}
+            onMemoryChange={handleTutorMemoryChange}
+          />
+        )}
+        {parentDashboardOpen && (
+          <ParentDashboard
+            open={parentDashboardOpen}
+            onClose={() => setParentDashboardOpen(false)}
+            profile={profile}
+            todayStat={todayStat}
+            lessons={allLessons}
+            progressMap={progressMap}
+            weakTopics={weakTopics}
+            gameScores={gameScores}
+            accountEmail={user?.email || null}
+            onOpenLesson={(lesson) => {
+              setParentDashboardOpen(false);
+              openLesson(lesson, 'notes');
+            }}
+          />
+        )}
+      </React.Suspense>
 
       <OfflineIndicator />
     </div>

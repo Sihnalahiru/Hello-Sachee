@@ -16,7 +16,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { SUBJECTS } from '../data/syllabus';
+import { SUBJECTS } from '../data/subjects';
 import { LessonData, TeacherMessage, WeakTopic } from '../types';
 import { VoiceButton } from './VoiceButton';
 

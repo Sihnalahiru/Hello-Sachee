@@ -11,7 +11,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { SUBJECTS } from '../data/syllabus';
+import { SUBJECTS } from '../data/subjects';
 import { saveLessonImages, saveLessonPdf } from '../lib/textbookImages';
 import { LessonData, ScannedUnitInfo, SubjectId, TermLabel } from '../types';
 

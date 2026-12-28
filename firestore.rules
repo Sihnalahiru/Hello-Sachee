@@ -264,6 +264,27 @@ service cloud.firestore {
           ]);
         allow delete: if false;
       }
+
+      // Voice Tutor Adaptive Memory (asked topics + spaced repetition).
+      // Owner-only; size-capped so the doc stays small.
+      match /tutorMemory/{docId} {
+        allow get: if isValidId(userId) && isOwner(userId);
+        allow list: if false;
+        allow create, update: if isValidId(userId) && isOwner(userId)
+          && incoming().uid == userId
+          && incoming().keys().hasOnly([
+            'uid', 'askedTopics', 'srs', 'sessions', 'lastSessionAt',
+            'quizCorrect', 'quizTotal', 'updatedAt'
+          ])
+          && incoming().askedTopics is map
+          && incoming().srs is list
+          && incoming().srs.size() <= 300
+          && incoming().sessions is number
+          && incoming().quizCorrect is number
+          && incoming().quizTotal is number
+          && incoming().updatedAt == request.time;
+        allow delete: if isValidId(userId) && isOwner(userId);
+      }
     }
   }
 }

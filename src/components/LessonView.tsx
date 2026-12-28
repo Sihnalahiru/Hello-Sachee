@@ -12,7 +12,7 @@ import {
   RefreshCw,
   XCircle,
 } from 'lucide-react';
-import { SUBJECTS } from '../data/syllabus';
+import { SUBJECTS } from '../data/subjects';
 import { getLessonImages, getLessonPdf } from '../lib/textbookImages';
 import {
   HomeworkItem,
@@ -29,6 +29,7 @@ import { VoiceButton } from './VoiceButton';
 import { TeacherAudioPanel } from './TeacherAudioPanel';
 import { MathsPracticeTab } from './MathsPracticeTab';
 import { EnglishFocusTab } from './EnglishFocusTab';
+import { ParentAnswerGate, useParentMode } from '../lib/parentMode';
 
 export type LessonTab =
   | 'notes'
@@ -107,6 +108,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
   const [practicalResult, setPracticalResult] = useState<PracticalEvaluationResult | null>(null);
 
   const subject = SUBJECTS.find((s) => s.id === lesson.subjectId) || SUBJECTS[0];
+  const { parentUnlocked } = useParentMode();
 
   useEffect(() => {
     setExamples(lesson.examples);
@@ -202,7 +204,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
     const pct = Math.round((nextCorrect / nextAnswered) * 100);
     onUpdateSkillScore(lesson, 'mcq', pct);
 
-    if (!isCorrect) {
+    if (!isCorrect && parentUnlocked) {
       setLoadingTutor(true);
       try {
         const res = await fetch('/api/ai/tutor-explain', {
@@ -568,19 +570,20 @@ export const LessonView: React.FC<LessonViewProps> = ({
                   />
                 </div>
 
-                <button
-                  onClick={() => setShownActivityAns((p) => ({ ...p, [idx]: !showAns }))}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer min-h-[36px]"
-                >
-                  {showAns ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  <span>{showAns ? 'Hide Model Answer' : 'Show Model Answer'}</span>
-                </button>
-
-                {showAns && (
-                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-950 whitespace-pre-line">
-                    {act.modelAnswer}
-                  </div>
-                )}
+                <ParentAnswerGate label="Model answer එක දෙමාපියන්ට පමණයි">
+                  <button
+                    onClick={() => setShownActivityAns((p) => ({ ...p, [idx]: !showAns }))}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer min-h-[44px]"
+                  >
+                    {showAns ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    <span>{showAns ? 'Hide Model Answer' : 'Show Model Answer (Parent)'}</span>
+                  </button>
+                  {showAns && (
+                    <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-950 whitespace-pre-line">
+                      {act.modelAnswer}
+                    </div>
+                  )}
+                </ParentAnswerGate>
               </div>
             );
           })}
@@ -664,19 +667,20 @@ export const LessonView: React.FC<LessonViewProps> = ({
                   />
                 </div>
 
-                <button
-                  onClick={() => setShownWbAns((p) => ({ ...p, [idx]: !showAns }))}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer min-h-[36px]"
-                >
-                  {showAns ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  <span>{showAns ? 'Hide Model Answer' : 'Show Model Answer'}</span>
-                </button>
-
-                {showAns && (
-                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-950 whitespace-pre-line">
-                    {act.modelAnswer}
-                  </div>
-                )}
+                <ParentAnswerGate label="Model answer එක දෙමාපියන්ට පමණයි">
+                  <button
+                    onClick={() => setShownWbAns((p) => ({ ...p, [idx]: !showAns }))}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer min-h-[44px]"
+                  >
+                    {showAns ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    <span>{showAns ? 'Hide Model Answer' : 'Show Model Answer (Parent)'}</span>
+                  </button>
+                  {showAns && (
+                    <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-950 whitespace-pre-line">
+                      {act.modelAnswer}
+                    </div>
+                  )}
+                </ParentAnswerGate>
               </div>
             );
           })}
@@ -857,7 +861,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="text-base font-bold text-slate-900">{ex.title}</h3>
                   <VoiceButton
-                    text={`${ex.problem}. ${ex.explanationSi}`}
+                    text={parentUnlocked ? `${ex.problem}. ${ex.explanationSi}` : ex.problem}
                     label="Listen"
                     speed={voiceSpeed}
                     onError={onToast}
@@ -866,7 +870,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
                 <p className="text-sm font-medium text-slate-900 bg-slate-50 rounded-xl p-4">{ex.problem}</p>
                 {(() => {
                   const steps = ex.solutionSteps.split(/\n|(?<=\.)\s+(?=[A-Z\u0D80-\u0DFF0-9])/).map((s) => s.trim()).filter(Boolean);
-                  const visible = shownSteps[i] ?? (lesson.subjectId === 'maths' ? 0 : steps.length);
+                  const visible = parentUnlocked ? (shownSteps[i] ?? steps.length) : 0;
                   return (
                     <div className="space-y-2">
                       {steps.slice(0, visible).map((step, si) => (
@@ -875,13 +879,15 @@ export const LessonView: React.FC<LessonViewProps> = ({
                         </p>
                       ))}
                       {visible < steps.length && (
-                        <button
-                          type="button"
-                          onClick={() => setShownSteps((prev) => ({ ...prev, [i]: visible + 1 }))}
-                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-blue-50 text-[#1D4ED8] text-xs font-black cursor-pointer"
-                        >
-                          <Eye className="h-4 w-4" /> ඊළඟ පියවර බලන්න ({visible}/{steps.length})
-                        </button>
+                        <ParentAnswerGate label="විසඳුමේ පියවර දෙමාපියන්ට පමණයි">
+                          <button
+                            type="button"
+                            onClick={() => setShownSteps((prev) => ({ ...prev, [i]: visible + 1 }))}
+                            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-blue-50 text-[#1D4ED8] text-xs font-black cursor-pointer"
+                          >
+                            <Eye className="h-4 w-4" /> ඊළඟ පියවර බලන්න ({visible}/{steps.length})
+                          </button>
+                        </ParentAnswerGate>
                       )}
                       {visible >= steps.length && steps.length > 1 && (
                         <button
@@ -895,7 +901,9 @@ export const LessonView: React.FC<LessonViewProps> = ({
                     </div>
                   );
                 })()}
-                <p className="text-sm text-slate-800 sinhala-text pt-2 border-t border-slate-100">{ex.explanationSi}</p>
+                {parentUnlocked && (
+                  <p className="text-sm text-slate-800 sinhala-text pt-2 border-t border-slate-100">{ex.explanationSi}</p>
+                )}
               </div>
             ))}
           </section>
@@ -927,7 +935,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-xs font-medium text-slate-500 pt-2">Homework {i + 1}</p>
                     <VoiceButton
-                      text={`${hw.task}. Hint: ${hw.hintSi}${revealed ? `. Answer: ${hw.modelAnswer}` : ''}`}
+                      text={`${hw.task}. Hint: ${hw.hintSi}${parentUnlocked && revealed ? `. Answer: ${hw.modelAnswer}` : ''}`}
                       label={`Listen to homework ${i + 1}`}
                       language="mixed"
                       speed={voiceSpeed}
@@ -937,18 +945,20 @@ export const LessonView: React.FC<LessonViewProps> = ({
                   </div>
                   <p className="text-sm font-semibold text-slate-900">{hw.task}</p>
                   <p className="text-xs text-slate-600 sinhala-text">Hint: {hw.hintSi}</p>
-                  <button
-                    onClick={() => setShownAnswers((prev) => ({ ...prev, [i]: !revealed }))}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer min-h-[36px]"
-                  >
-                    {revealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                    <span>{revealed ? 'Hide Model Answer' : 'Show Model Answer'}</span>
-                  </button>
-                  {revealed && (
-                    <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-900 whitespace-pre-line">
-                      {hw.modelAnswer}
-                    </div>
-                  )}
+                  <ParentAnswerGate label="ගෙදර වැඩ උත්තරය දෙමාපියන්ට පමණයි">
+                    <button
+                      onClick={() => setShownAnswers((prev) => ({ ...prev, [i]: !revealed }))}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer min-h-[44px]"
+                    >
+                      {revealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      <span>{revealed ? 'Hide Model Answer' : 'Show Model Answer (Parent)'}</span>
+                    </button>
+                    {revealed && (
+                      <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-900 whitespace-pre-line">
+                        {hw.modelAnswer}
+                      </div>
+                    )}
+                  </ParentAnswerGate>
                 </div>
               );
             })}
@@ -999,7 +1009,8 @@ export const LessonView: React.FC<LessonViewProps> = ({
                   let style = 'border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/40 text-slate-900';
 
                   if (selectedOpt !== null) {
-                    if (isAnswer) style = 'border-emerald-500 bg-emerald-50 text-emerald-950';
+                    if (parentUnlocked && isAnswer) style = 'border-emerald-500 bg-emerald-50 text-emerald-950';
+                    else if (isPicked && isAnswer) style = 'border-emerald-500 bg-emerald-50 text-emerald-950';
                     else if (isPicked && !isAnswer) style = 'border-rose-400 bg-rose-50 text-rose-950';
                     else style = 'border-slate-200 bg-slate-50 text-slate-400';
                   }
@@ -1012,7 +1023,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
                       className={`w-full text-left flex items-center justify-between gap-3 p-4 min-h-[54px] rounded-2xl border transition cursor-pointer ${style}`}
                     >
                       <span className="text-sm font-medium">{opt}</span>
-                      {selectedOpt !== null && isAnswer && <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />}
+                      {selectedOpt !== null && isAnswer && (parentUnlocked || isPicked) && <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />}
                       {selectedOpt !== null && isPicked && !isAnswer && <XCircle className="w-5 h-5 text-rose-600 shrink-0" />}
                     </button>
                   );
@@ -1027,17 +1038,23 @@ export const LessonView: React.FC<LessonViewProps> = ({
                         ? 'Correct! Super work, Sachee!'
                         : "Don't worry — let's re-learn this together!"}
                     </p>
-                    <VoiceButton
-                      text={tutorHelp?.voiceScript || currentMcq.explanationSi}
-                      label="Explain with Voice"
-                      speed={voiceSpeed}
-                      onError={onToast}
-                    />
+                    {parentUnlocked && (
+                      <VoiceButton
+                        text={tutorHelp?.voiceScript || currentMcq.explanationSi}
+                        label="Explain with Voice"
+                        speed={voiceSpeed}
+                        onError={onToast}
+                      />
+                    )}
                   </div>
 
-                  <p className="text-sm text-slate-800 sinhala-text">
-                    {tutorHelp ? tutorHelp.explanationSi : currentMcq.explanationSi}
-                  </p>
+                  {parentUnlocked ? (
+                    <p className="text-sm text-slate-800 sinhala-text">
+                      {tutorHelp ? tutorHelp.explanationSi : currentMcq.explanationSi}
+                    </p>
+                  ) : (
+                    <ParentAnswerGate label="හරි උත්තරය සහ පැහැදිලි කිරීම දෙමාපියන්ට පමණයි" />
+                  )}
 
                   {loadingTutor && (
                     <p className="inline-flex items-center gap-2 text-xs text-slate-500">
@@ -1046,7 +1063,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
                     </p>
                   )}
 
-                  {tutorHelp && (
+                  {parentUnlocked && tutorHelp && (
                     <div className="pt-3 border-t border-slate-200 space-y-2 text-xs text-slate-700">
                       <p className="sinhala-text"><strong>Memory Trick:</strong> {tutorHelp.memoryTrick}</p>
                       <p><strong>Fresh Example:</strong> {tutorHelp.extraExample}</p>
@@ -1141,8 +1158,10 @@ export const LessonView: React.FC<LessonViewProps> = ({
               <p className="text-sm text-slate-700"><strong>Well done:</strong> {practicalResult.strengths}</p>
               <p className="text-sm text-slate-800 sinhala-text"><strong>How to improve:</strong> {practicalResult.correctionsSi}</p>
               <div className="pt-2 border-t border-slate-200">
-                <p className="text-xs font-semibold text-slate-500 mb-1">Model Answer</p>
-                <p className="text-sm text-slate-900 whitespace-pre-line">{practicalResult.modelAnswer}</p>
+                <ParentAnswerGate label="Model answer එක දෙමාපියන්ට පමණයි">
+                  <p className="text-xs font-semibold text-slate-500 mb-1">Model Answer</p>
+                  <p className="text-sm text-slate-900 whitespace-pre-line">{practicalResult.modelAnswer}</p>
+                </ParentAnswerGate>
               </div>
             </div>
           )}

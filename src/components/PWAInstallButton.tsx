@@ -13,7 +13,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
       <button
         onClick={install}
         className={`inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] text-white font-medium transition hover:bg-[#1E40AF] active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
-          compact ? 'px-3 py-2 text-xs min-h-[38px]' : 'px-4 py-2.5 text-sm min-h-[44px]'
+          compact ? 'px-3 py-2 text-xs min-h-[44px]' : 'px-4 py-2.5 text-sm min-h-[44px]'
         }`}
       >
         <Download className="w-4 h-4 shrink-0" />
@@ -28,7 +28,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
         <button
           onClick={() => setShowIOSGuide(true)}
           className={`inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-slate-800 font-medium transition hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer ${
-            compact ? 'px-3 py-2 text-xs min-h-[38px]' : 'px-4 py-2.5 text-sm min-h-[44px]'
+            compact ? 'px-3 py-2 text-xs min-h-[44px]' : 'px-4 py-2.5 text-sm min-h-[44px]'
           }`}
         >
           <Download className="w-4 h-4 shrink-0" />

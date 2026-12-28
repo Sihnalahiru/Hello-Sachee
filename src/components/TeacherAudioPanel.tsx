@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { GraduationCap, Pause, Play, Square, TriangleAlert } from 'lucide-react';
+import { GraduationCap, Pause, Play, Repeat, Square, TriangleAlert } from 'lucide-react';
 import { LessonData } from '../types';
-import { buildTeacherScript } from '../lib/teacherScript';
+import { buildNotesReviewScript, buildTeacherScript } from '../lib/teacherScript';
+import { useParentMode } from '../lib/parentMode';
 import {
   getVoiceStatus,
   onVoicesChanged,
@@ -25,7 +26,15 @@ interface TeacherAudioPanelProps {
  * installed on the device, so we say so plainly when none is found.
  */
 export const TeacherAudioPanel: React.FC<TeacherAudioPanelProps> = ({ lesson, voiceSpeed, onToast }) => {
-  const segments = useMemo(() => buildTeacherScript(lesson), [lesson]);
+  const { parentUnlocked } = useParentMode();
+  const [mode, setMode] = useState<'teacher' | 'review'>('teacher');
+  const segments = useMemo(
+    () =>
+      mode === 'review'
+        ? buildNotesReviewScript(lesson, { parentUnlocked })
+        : buildTeacherScript(lesson, { parentUnlocked }),
+    [lesson, mode, parentUnlocked]
+  );
   const isEnglish = lesson.subjectId === 'english';
   const [playingIdx, setPlayingIdx] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
@@ -53,7 +62,7 @@ export const TeacherAudioPanel: React.FC<TeacherAudioPanelProps> = ({ lesson, vo
       runRef.current += 1;
       stopVoicePlayback();
     };
-  }, [lesson.id]);
+  }, [lesson.id, mode]);
 
   const playFrom = (startIdx: number) => {
     const run = ++runRef.current;
@@ -120,15 +129,35 @@ export const TeacherAudioPanel: React.FC<TeacherAudioPanelProps> = ({ lesson, vo
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex rounded-xl bg-white p-1 text-xs font-bold" role="tablist" aria-label="Audio mode">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'teacher'}
+              onClick={() => setMode('teacher')}
+              className={`min-h-[40px] px-3 rounded-lg cursor-pointer sinhala-text ${mode === 'teacher' ? 'bg-amber-600 text-white' : 'text-slate-600'}`}
+            >
+              {isEnglish ? 'Teacher class' : 'ගුරු පන්තිය'}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'review'}
+              onClick={() => setMode('review')}
+              className={`min-h-[40px] px-3 rounded-lg cursor-pointer sinhala-text ${mode === 'review' ? 'bg-amber-600 text-white' : 'text-slate-600'}`}
+            >
+              {isEnglish ? 'Notes review' : 'සටහන් සමාලෝචනය'}
+            </button>
+          </div>
           <div className="flex rounded-xl bg-white p-1 text-xs font-bold">
-            {[0.85, 1, 1.15].map((s) => (
+            {[0.75, 0.85, 1, 1.15].map((s) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => setSpeed(s)}
                 aria-pressed={speed === s}
-                className={`min-h-[36px] px-2.5 rounded-lg cursor-pointer ${speed === s ? 'bg-amber-600 text-white' : 'text-slate-600'}`}
+                className={`min-h-[40px] px-2.5 rounded-lg cursor-pointer ${speed === s ? 'bg-amber-600 text-white' : 'text-slate-600'}`}
               >
                 {s}×
               </button>
@@ -152,6 +181,15 @@ export const TeacherAudioPanel: React.FC<TeacherAudioPanelProps> = ({ lesson, vo
               >
                 {paused ? <Play className="h-4 w-4 fill-current" /> : <Pause className="h-4 w-4 fill-current" />}
                 {paused ? (isEnglish ? 'Resume' : 'ඉදිරියට') : isEnglish ? 'Pause' : 'නවත්වන්න'}
+              </button>
+              <button
+                type="button"
+                onClick={() => playingIdx !== null && playFrom(playingIdx)}
+                aria-label={isEnglish ? 'Repeat this part' : 'මේ කොටස ආයෙත් අහන්න'}
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-black cursor-pointer sinhala-text"
+              >
+                <Repeat className="h-4 w-4" />
+                {isEnglish ? 'Repeat' : 'ආයෙත්'}
               </button>
               <button
                 type="button"

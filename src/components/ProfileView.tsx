@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Bell, LogIn, LogOut, Save } from 'lucide-react';
+import { Bell, LogIn, LogOut, Save, ShieldCheck } from 'lucide-react';
+import { useParentMode } from '../lib/parentMode';
 import { UserProfile } from '../types';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -29,6 +30,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [voiceSpeed, setVoiceSpeed] = useState(profile.voiceSpeed);
   const [reminderTime, setReminderTime] = useState(profile.reminderTime);
   const [saving, setSaving] = useState(false);
+  const { parentUnlocked, hasPin, requestUnlock, lockParentMode } = useParentMode();
 
   const handleSave = async () => {
     setSaving(true);
@@ -62,17 +64,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <h2 className="mt-1 text-base font-bold text-slate-900">
             {isSignedIn ? userEmail || 'Signed in with Google' : 'Guest Preview Mode'}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5 sinhala-text">
             {isSignedIn
-              ? 'All progress, weak topics, and uploaded textbook lessons sync automatically.'
-              : 'Sign in with Google to save Sachee’s progress safely across phone and laptop.'}
+              ? 'Login එක save වෙලා තියෙනවා ✓ Sign out කරනකම් logout වෙන්නේ නැහැ. Progress ඔක්කොම sync වෙනවා.'
+              : 'Google එකෙන් එක පාරක් sign in වුණාම, sign out කරනකම් login එක තියෙනවා. Progress phone එකෙයි laptop එකෙයි sync වෙනවා.'}
           </p>
         </div>
 
         {isSignedIn ? (
           <button
             onClick={onSignOut}
-            className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-[48px] px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign out</span>
@@ -80,10 +82,44 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         ) : (
           <button
             onClick={onSignIn}
-            className="inline-flex items-center gap-2 min-h-[42px] px-5 rounded-xl bg-[#E9843E] text-white text-sm font-semibold hover:bg-[#D97532] cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-xl bg-[#E9843E] text-white text-sm font-semibold hover:bg-[#D97532] cursor-pointer"
           >
             <LogIn className="w-4 h-4" />
             <span>Sign in with Google</span>
+          </button>
+        )}
+      </div>
+
+      {/* Parent Mode Card */}
+      <div className="hs-profile-card rounded-3xl border border-violet-200 bg-violet-50 p-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="max-w-md">
+          <p className="text-xs font-medium text-violet-700 sinhala-text">දෙමාපියන්ට පමණයි · Parents only</p>
+          <h2 className="mt-1 text-base font-bold text-slate-900 sinhala-text">
+            {parentUnlocked ? 'Parent Mode එක on වෙලා තියෙනවා' : 'උත්තර බලන්න Parent PIN එක ඕනෑ'}
+          </h2>
+          <p className="text-xs text-slate-600 mt-0.5 sinhala-text">
+            {hasPin
+              ? 'දරුවාට උත්තර, විසඳුම්, model answers පේන්නේ නැහැ. PIN එක ගැහුවම විතරක් දෙමාපියන්ට පේනවා. විනාඩි 5කින් auto-lock වෙනවා.'
+              : 'මුල් පාරට දෙමාපියන් 4-digit PIN එකක් හදන්න. ඊට පස්සේ උත්තර පේන්නේ PIN එක ගැහුවම විතරයි.'}
+          </p>
+        </div>
+        {parentUnlocked ? (
+          <button
+            type="button"
+            onClick={lockParentMode}
+            className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-xl bg-violet-700 text-white text-sm font-bold hover:bg-violet-800 cursor-pointer sinhala-text"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>Lock කරන්න</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => requestUnlock()}
+            className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-xl bg-violet-700 text-white text-sm font-bold hover:bg-violet-800 cursor-pointer sinhala-text"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>{hasPin ? 'Parent Mode අරින්න' : 'PIN එක හදන්න'}</span>
           </button>
         )}
       </div>

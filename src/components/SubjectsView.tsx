@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, ChevronRight, FileText, Search } from 'lucide-react';
-import { SUBJECTS } from '../data/syllabus';
+import { SUBJECTS } from '../data/subjects';
 import { LessonData, LessonProgress, SubjectId, TermLabel } from '../types';
 import { VoiceButton } from './VoiceButton';
 

@@ -9,7 +9,7 @@
     <meta property="og:description" content="Learn every Grade 8 lesson in clear Sinhala & English with native Sri Lankan voice, textbook images, daily targets, speaking evaluation, and memory games." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#1D4ED8" />
+    <meta name="theme-color" content="#E9843E" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -20,8 +20,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-[#F6F7F9] text-[#0F172A] antialiased selection:bg-[#1D4ED8]/15 selection:text-[#1E3A8A]">
+  <body class="bg-[#FFF9EF] text-[#443B30] antialiased selection:bg-[#E9843E]/20">
     <div id="root"></div>
+    <div id="app-splash" aria-hidden="true" style="position:fixed;inset:0;z-index:99998;display:grid;place-items:center;background:linear-gradient(160deg,#fff9ef,#fff0d0);font-family:system-ui,sans-serif;transition:opacity .35s ease">
+      <div style="text-align:center;padding:24px">
+        <div style="font-size:56px;line-height:1">🎒</div>
+        <p style="margin:14px 0 4px;font-size:26px;font-weight:900;color:#443b30">Hello Sachee</p>
+        <p style="margin:0;font-size:14px;font-weight:700;color:#b36d21">ආයුබෝවන් පුතේ! පාඩම් ලෑස්ති වෙනවා…</p>
+        <div style="margin:18px auto 0;width:44px;height:44px;border-radius:50%;border:5px solid #f0dfc2;border-top-color:#e9843e;animation:hsSplashSpin .8s linear infinite"></div>
+      </div>
+      <style>@keyframes hsSplashSpin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#app-splash div{animation:none!important}}</style>
+    </div>
     <section id="app-boot-fallback" role="alert" aria-live="assertive" hidden style="position:fixed;inset:0;z-index:99999;overflow:auto;background:#fff9ef;color:#443b30;padding:28px;font-family:system-ui,sans-serif">
       <div style="max-width:560px;margin:10vh auto;background:white;border:1px solid #eadcc7;border-radius:22px;padding:24px;box-shadow:0 12px 36px #00000012">
         <p style="font-size:12px;font-weight:800;letter-spacing:.12em;color:#b36d21">HELLO SACHEE · STARTUP RECOVERY</p>
@@ -43,6 +52,7 @@
           if (started || !fallback || !details) return;
           details.textContent = String(message || 'Unknown startup error');
           fallback.hidden = false;
+          document.getElementById('app-splash')?.remove();
         };
         window.addEventListener('error', (event) => {
           const target = event.target;
@@ -84,6 +94,11 @@
           started = true;
           document.documentElement.dataset.appReady = 'true';
           if (fallback) fallback.hidden = true;
+          const splash = document.getElementById('app-splash');
+          if (splash) {
+            splash.style.opacity = '0';
+            window.setTimeout(() => splash.remove(), 380);
+          }
         };
       })();
     </script>

@@ -258,3 +258,108 @@ served as static files, not precached). Teacher scripts spot-checked
 - Content is PDF-grounded study notes in our own words, not a human
   proofread of every lesson; audit proves structure/counts/links/images,
   maths answers are computed/verified as described.
+
+## Phase 3 — Parent-only answers, lifetime Firebase login, voice tutor, mobile premium (28 Dec 2026, local only, NOT pushed)
+
+Direction: student must not view answers (parents only); Firebase must connect
+properly and stay signed in for life until explicit sign-out; fully mobile
+premium app; AI tutor fully voice-command only; study-notes review read fully
+in Sinhala; tutor self-develops (adaptive) and teaches for memorization.
+
+### Parent-only answers
+Leaks found and gated (student sees correct/incorrect only; no correct option
+highlighted, no explanation/solution/model answer):
+- LessonView: activity/workbook/homework model answers, worked-example steps +
+  explanation, MCQ correct highlight + explanation + AI tutor explanation,
+  practical model answer.
+- InteractivePracticeTab: fill-blank Show Answers + wrong-answer reveal,
+  true/false correct highlight + answer + explanation, word-sort correct
+  category reveal.
+- MathsPracticeTab: solution button + wrong-answer reveal (hint stays).
+- EnglishFocusTab: writing model answer.
+- MemoryGamesView Quiz Arena: correct highlight + answer + explanation.
+- DashboardView weak-topic explanation text + voice.
+- Teacher audio script: example solution and check-question answer are now
+  student-safe; full version only in Parent Mode (verified across 118
+  non-English lessons by script check).
+- Voice tutor: Socratic hints in student mode, full answers only in Parent Mode.
+Retained student feedback (gameplay/learning, stated plainly): matching
+correct-pair locking, word-sort chip colours, flashcard vocabulary meanings,
+vocabulary in notes, and the textbook Book Pages/PDFs themselves (the book
+cannot be gated without removing book access).
+Parent Mode: 4-digit PIN set on first use, salted SHA-256 hash in localStorage
+(FNV fallback), 5 wrong attempts = 30s lockout, change PIN in Parent
+Dashboard, forgot-PIN reset by typing the signed-in Google email exactly
+(clearing site data is the last-resort reset). Unlock is memory-only: student
+mode on every launch, 5-minute inactivity auto-lock, clear unlocked pill.
+Plain limit: kid-deterrent gate on a static app, not real security — answers
+exist in the JS bundle. Parent Dashboard: today/streak/XP, per-subject
+progress, Maths weak units, weak topics with explanations, game scores,
+tutor insights, PIN change.
+
+### Firebase + lifetime login
+Root causes found: popup-only sign-in (fails on iOS Safari/PWA), no
+setPersistence, forced account chooser every time, raw English errors, guest
+progress in memory only and replaced (not merged) on first connect. Config is
+real but belongs to an AI Studio-generated project
+(gen-lang-client-0935230931) — Lahiru may not own its console.
+Fixes: browserLocalPersistence before sign-in, redirect on iOS/standalone/
+coarse-touch with getRedirectResult, popup->redirect fallback on
+popup-blocked, no forced account chooser, Sinhala+English errors with exact
+fix steps, onAuthStateChanged single source of truth, sign-out only via the
+explicit confirmed button, localStorage progress snapshot (guest survives app
+close), local+cloud merge keeping best values on first connect, tutor memory
+mirrored to Firestore (rules added for users/{uid}/tutorMemory).
+Lahiru console steps (own project recommended): create/use his Firebase
+project, enable Google provider, add authorized domain sihnalahiru.github.io,
+create Firestore, publish repo firestore.rules, paste web config into
+firebase-applet-config.json (if default Firestore DB, remove/adjust
+firestoreDatabaseId). Real Google sign-in unverified locally.
+
+### Voice tutor (fully voice-command only)
+Big mic, si-LK recognition (en-US in English lessons), Sinhala TTS answers,
+hands-free turns, command chips, typing only as collapsed fallback. Commands:
+පාඩම කියලා දෙන්න, ගණිතය/විද්‍යාව/etc පාඩම කියලා දෙන්න, ප්‍රශ්නයක් අහන්න,
+අද review, ආයෙත් කියන්න, හෙමින්/වේගයෙන්, නවත්වන්න (+ romanised/English
+forms). Answers grounded in lesson data first (search over titles/vocabulary/
+notes/sections), memorize method: simple explanation -> key word -> memory
+hook -> say-it-back recall; oral quiz checks spoken answers without revealing
+correct answers to the student. AI backend: Gemini key is server-side env only
+(server/gemini.ts), NOT in the bundle; GitHub Pages has no /api, so live tutor
+is offline lesson-grounded; backend used only when present, with Socratic
+rules in the prompt. Options for real AI later: parent-entered own key stored
+locally, Firebase Functions proxy, or keep offline tutor.
+Adaptive memory (on-device + Firestore mirror): asked topics, oral-quiz
+score, spaced-repetition items from missed quiz facts, daily review queue,
+weak-topic awareness; parent dashboard shows tutor insights. Plain: adaptive
+tracking, not model retraining. iOS recognition/Sinhala voice unverified on
+Lahiru's iPhone.
+
+### Study-notes review fully in Sinhala
+TeacherAudioPanel gains ගුරු පන්තිය / සටහන් සමාලෝචනය modes. Review reads
+every note + section aloud in Sinhala (English lessons: English + Sinhala
+explanations), pause-and-recall prompts, vocabulary recall, segment highlight,
+tap-to-play, repeat button, 0.75x-1.15x speed, pause/resume/stop.
+
+### Mobile premium + performance
+Bottom nav now 5 items incl. දෙමාපිය Parent (active pill, 56px), safe-area
+header/nav, 44px+ main touch targets, iOS input-zoom fix (16px inputs),
+overflow-x hidden, view-enter animation + reduced-motion, focus-visible,
+premium splash, warm theme #E9843E / background #FFF9EF, install button 44px.
+Code-split: Lesson/Games/Profile/VoiceTutor/ParentDashboard lazy; subject
+metadata split from lesson data; syllabus dynamic import after first paint.
+Initial App chunk 4,477 kB (gzip 944) -> 681 kB (gzip 206); syllabus chunk
+3,796 kB (gzip 738) lazy + precached for offline. Precache 27 entries
+4,920 KiB. PDFs/book pages runtime CacheFirst (offline-friendly).
+
+### Verification
+Lint clean; games audit PASS (128 lessons, 1,984 MCQs); subjects audit PASS
+after regenerating the 9 generated book-page folders (committed pb/wb/sci1/
+sci2 restored); production build PASS; dist has 13 PDFs, 13 book-page
+folders, manifest theme #E9843E, service worker. Script checks PASS: voice
+commands, grounded search, Socratic guard, recall prompt, student script
+answer-free, parent script complete, merge rules.
+Unverified: real Google sign-in/redirect return, authorized domain, rules
+deployment, iPhone mic/recognition/Sinhala voice, phone layout, install,
+notifications. Old AITeacherDrawer.tsx remains in repo unimported (snapshot
+push cannot delete files); it is excluded from the bundle.

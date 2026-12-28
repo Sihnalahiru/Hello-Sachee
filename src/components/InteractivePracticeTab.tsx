@@ -15,6 +15,7 @@ import {
 } from '../types';
 import { HandwritingCanvas } from './HandwritingCanvas';
 import { VoiceButton } from './VoiceButton';
+import { ParentAnswerGate, useParentMode } from '../lib/parentMode';
 
 type PracticeMode = 'fill' | 'tf' | 'match' | 'sort' | 'write';
 
@@ -65,6 +66,7 @@ const FillBlankCard: React.FC<{
   const [checked, setChecked] = useState(false);
   const [showAnswers, setShowAnswers] = useState(false);
   const [showHints, setShowHints] = useState<Record<number, boolean>>({});
+  const { parentUnlocked } = useParentMode();
 
   useEffect(() => {
     setValues(exercise.items.map(() => ''));
@@ -225,7 +227,7 @@ const FillBlankCard: React.FC<{
                     {showHints[idx] ? 'Hide Sinhala Hint' : 'Sinhala Hint'}
                   </button>
                 )}
-                {(showAnswers || (checked && !ok)) && (
+                {parentUnlocked && (showAnswers || (checked && !ok)) && (
                   <span className="text-xs font-semibold text-emerald-700">
                     Answer: {item.answer}
                   </span>
@@ -252,14 +254,16 @@ const FillBlankCard: React.FC<{
           >
             Check Answers
           </button>
-          <button
-            type="button"
-            onClick={() => setShowAnswers((v) => !v)}
-            className="hs-secondary-btn inline-flex items-center gap-1.5 min-h-[46px] px-4 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Eye className="w-4 h-4" />
-            <span>{showAnswers ? 'Hide Answers' : 'Show Answers'}</span>
-          </button>
+          <ParentAnswerGate label="උත්තර දෙමාපියන්ට පමණයි">
+            <button
+              type="button"
+              onClick={() => setShowAnswers((v) => !v)}
+              className="hs-secondary-btn inline-flex items-center gap-1.5 min-h-[46px] px-4 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Eye className="w-4 h-4" />
+              <span>{showAnswers ? 'Hide Answers' : 'Show Answers (Parent)'}</span>
+            </button>
+          </ParentAnswerGate>
           <button
             type="button"
             onClick={handleReset}
@@ -288,6 +292,7 @@ const TrueFalseSection: React.FC<{
   onToast: (msg: string) => void;
 }> = ({ items, lesson, voiceSpeed, onRecordAnswer, onToast }) => {
   const [picks, setPicks] = useState<Record<number, boolean>>({});
+  const { parentUnlocked } = useParentMode();
 
   useEffect(() => {
     setPicks({});
@@ -350,7 +355,7 @@ const TrueFalseSection: React.FC<{
                 const isCorrectBtn = item.answer === val;
                 let style = 'bg-slate-50 border-slate-200 text-slate-900 hover:bg-blue-50 hover:border-blue-300';
                 if (answered) {
-                  if (isCorrectBtn) style = 'bg-emerald-50 border-emerald-500 text-emerald-950';
+                  if ((parentUnlocked || isSelected) && isCorrectBtn) style = 'bg-emerald-50 border-emerald-500 text-emerald-950';
                   else if (isSelected && !isCorrectBtn) style = 'bg-rose-50 border-rose-400 text-rose-950';
                   else style = 'bg-slate-50 border-slate-200 text-slate-400';
                 }
@@ -363,7 +368,7 @@ const TrueFalseSection: React.FC<{
                     className={`min-h-[48px] rounded-xl border text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer ${style}`}
                   >
                     <span>{val ? 'True' : 'False'}</span>
-                    {answered && isCorrectBtn && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
+                    {answered && isCorrectBtn && (parentUnlocked || isSelected) && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
                     {answered && isSelected && !isCorrectBtn && <XCircle className="w-4 h-4 text-rose-600" />}
                   </button>
                 );
@@ -372,16 +377,27 @@ const TrueFalseSection: React.FC<{
 
             {answered && (
               <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs sm:text-sm text-slate-800 sinhala-text">
-                  <strong>{ok ? 'Correct!' : `Answer is ${item.answer ? 'True' : 'False'}.`}</strong>{' '}
-                  {item.explanationSi}
-                </p>
-                <VoiceButton
-                  text={item.explanationSi}
-                  variant="icon"
-                  speed={voiceSpeed}
-                  onError={onToast}
-                />
+                {parentUnlocked ? (
+                  <>
+                    <p className="text-xs sm:text-sm text-slate-800 sinhala-text">
+                      <strong>{ok ? 'Correct!' : `Answer is ${item.answer ? 'True' : 'False'}.`}</strong>{' '}
+                      {item.explanationSi}
+                    </p>
+                    <VoiceButton
+                      text={item.explanationSi}
+                      variant="icon"
+                      speed={voiceSpeed}
+                      onError={onToast}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <p className="text-xs sm:text-sm font-bold text-slate-800 sinhala-text">
+                      {ok ? 'හරි! ✅ Correct!' : 'වැරදියි පුතේ, ආයෙත් හිතලා බලන්න. ❌'}
+                    </p>
+                    <ParentAnswerGate label="පැහැදිලි කිරීම දෙමාපියන්ට පමණයි" />
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -544,6 +560,7 @@ const WordSortCard: React.FC<{
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
   const [placed, setPlaced] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState(false);
+  const { parentUnlocked } = useParentMode();
 
   useEffect(() => {
     setSelectedWord(null);
@@ -683,7 +700,7 @@ const WordSortCard: React.FC<{
                       title="Tap to remove"
                     >
                       {item.word}
-                      {checked && !ok ? ` (${item.category})` : ''}
+                      {checked && !ok && parentUnlocked ? ` (${item.category})` : ''}
                     </button>
                   );
                 })}

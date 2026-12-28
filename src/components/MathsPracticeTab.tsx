@@ -14,6 +14,7 @@ import {
   weakUnits,
 } from '../lib/mathsPractice';
 import { VoiceButton } from './VoiceButton';
+import { ParentAnswerGate, useParentMode } from '../lib/parentMode';
 
 interface MathsPracticeTabProps {
   lesson: LessonData;
@@ -51,6 +52,8 @@ export const MathsPracticeTab: React.FC<MathsPracticeTabProps> = ({ lesson, voic
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [shownSolution, setShownSolution] = useState<Record<string, boolean>>({});
   const [stats, setStats] = useState(loadMathsStats);
+  const [shownHint, setShownHint] = useState<Record<string, boolean>>({});
+  const { parentUnlocked } = useParentMode();
 
   const sums: MathsSum[] = useMemo(() => {
     if (mode === 'daily') return dailyDrill(todayKey());
@@ -208,12 +211,22 @@ export const MathsPracticeTab: React.FC<MathsPracticeTabProps> = ({ lesson, voic
               )}
               <button
                 type="button"
-                onClick={() => setShownSolution((prev) => ({ ...prev, [sum.id]: !prev[sum.id] }))}
+                onClick={() => setShownHint((prev) => ({ ...prev, [sum.id]: !prev[sum.id] }))}
                 className="inline-flex items-center gap-1.5 min-h-[48px] px-4 rounded-xl bg-amber-100 text-amber-900 text-sm font-black cursor-pointer"
               >
                 <Lightbulb className="h-4 w-4" />
-                {shownSolution[sum.id] ? 'විසඳුම සඟවන්න' : 'විසඳුම බලන්න'}
+                {shownHint[sum.id] ? 'ඉඟිය සඟවන්න' : 'ඉඟියක් දෙන්න'}
               </button>
+              <ParentAnswerGate label="විසඳුම දෙමාපියන්ට පමණයි">
+                <button
+                  type="button"
+                  onClick={() => setShownSolution((prev) => ({ ...prev, [sum.id]: !prev[sum.id] }))}
+                  className="inline-flex items-center gap-1.5 min-h-[48px] px-4 rounded-xl bg-violet-100 text-violet-900 text-sm font-black cursor-pointer"
+                >
+                  <Lightbulb className="h-4 w-4" />
+                  {shownSolution[sum.id] ? 'විසඳුම සඟවන්න' : 'විසඳුම බලන්න (Parent)'}
+                </button>
+              </ParentAnswerGate>
             </div>
             {isChecked && (
               <div
@@ -225,11 +238,16 @@ export const MathsPracticeTab: React.FC<MathsPracticeTabProps> = ({ lesson, voic
                 <p className="sinhala-text">
                   {correct
                     ? PRAISE[idx % PRAISE.length]
-                    : `කමක් නැහැ පුතේ, උත්සාහය වටිනවා! හරි උත්තරය: ${sum.answerText}`}
+                    : parentUnlocked
+                      ? `කමක් නැහැ පුතේ, උත්සාහය වටිනවා! හරි උත්තරය: ${sum.answerText}`
+                      : 'කමක් නැහැ පුතේ, උත්සාහය වටිනවා! ඉඟිය බලලා ආයෙත් හදලා බලන්න. 💪'}
                 </p>
               </div>
             )}
-            {shownSolution[sum.id] && (
+            {shownHint[sum.id] && (
+              <p className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-sm font-bold text-amber-900 sinhala-text">ඉඟිය: {sum.hintSi}</p>
+            )}
+            {parentUnlocked && shownSolution[sum.id] && (
               <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
                 <p className="text-xs font-black text-slate-500 sinhala-text">පියවරෙන් පියවර විසඳුම</p>
                 {sum.solutionSi.map((step, i) => (

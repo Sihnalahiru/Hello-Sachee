@@ -3,9 +3,10 @@ import {
   ArrowRight, Award, Brain, CalendarDays, ChevronRight,
   Flame, Headphones, MapPin, Play, Sparkles, Star, Target, Trophy, Zap,
 } from 'lucide-react';
-import { HERO_IMAGE, SUBJECTS } from '../data/syllabus';
+import { HERO_IMAGE, SUBJECTS } from '../data/subjects';
 import { AppView, DailyStat, LessonData, LessonProgress, UserProfile, WeakTopic } from '../types';
 import { VoiceButton } from './VoiceButton';
+import { useParentMode } from '../lib/parentMode';
 
 interface DashboardViewProps {
   profile: UserProfile;
@@ -38,6 +39,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   profile, todayStat, lessons, progressMap, weakTopics, voiceSpeed, isSignedIn,
   onSignIn, onOpenLesson, onNavigate, onEnableNotifications, onToast,
 }) => {
+  const { parentUnlocked } = useParentMode();
   const dailyPct = Math.min(100, Math.round((todayStat.questionsAnswered / Math.max(1, profile.dailyTarget)) * 100));
   const accuracy = todayStat.questionsAnswered ? Math.round((todayStat.correctCount / todayStat.questionsAnswered) * 100) : 0;
   const completedLessons = Object.values(progressMap).filter((p) => p.completed).length;
@@ -180,7 +182,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="mt-3 divide-y divide-[#F0E8DC]">
           {activeWeak.slice(0, 3).map((weak) => {
             const target = lessons.find((l) => l.id === weak.lessonId);
-            return <div key={weak.topicId} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-extrabold text-[#514638]">{weak.topicTitle}</p><p className="mt-0.5 text-xs text-[#968978] sinhala-text line-clamp-1">{weak.lastExplanationSi}</p></div><div className="flex items-center gap-2"><VoiceButton text={`${weak.topicTitle}. ${weak.lastExplanationSi || weak.lastMistakeQuestion}`} label="Listen" variant="icon" language="mixed" speed={voiceSpeed} onError={onToast} /><button onClick={() => target ? onOpenLesson(target, 'mcq') : onNavigate('practice')} className="hs-small-btn">Practice</button></div></div>;
+            return <div key={weak.topicId} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-extrabold text-[#514638]">{weak.topicTitle}</p>{parentUnlocked && <p className="mt-0.5 text-xs text-[#968978] sinhala-text line-clamp-1">{weak.lastExplanationSi}</p>}</div><div className="flex items-center gap-2"><VoiceButton text={parentUnlocked ? `${weak.topicTitle}. ${weak.lastExplanationSi || weak.lastMistakeQuestion}` : weak.topicTitle} label="Listen" variant="icon" language="mixed" speed={voiceSpeed} onError={onToast} /><button onClick={() => target ? onOpenLesson(target, 'mcq') : onNavigate('practice')} className="hs-small-btn">Practice</button></div></div>;
           })}
         </div>
       </section>}
