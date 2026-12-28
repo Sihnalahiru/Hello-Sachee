@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, RotateCcw, Trophy, Zap } from 'lucide-react';
-import { GameScore, LessonData } from '../types';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BookOpen, CheckCircle2, Clock3, Flame, Layers3, RotateCcw, Sparkles, Trophy, Zap } from 'lucide-react';
+import { GameScore, LessonData, SubjectId } from '../types';
+import { SUBJECTS } from '../data/syllabus';
 import { VoiceButton } from './VoiceButton';
 
 interface MemoryGamesViewProps {
@@ -11,7 +12,17 @@ interface MemoryGamesViewProps {
   onToast: (msg: string) => void;
 }
 
-type GameMode = 'match' | 'flashcards' | 'rush';
+type GameMode = 'match' | 'flashcards' | 'quiz' | 'rush';
+type SubjectFilter = 'all' | SubjectId;
+
+interface VocabCard {
+  id: string;
+  term: string;
+  meaning: string;
+  example: string;
+  subjectId: SubjectId;
+  lessonTitle: string;
+}
 
 interface MatchTile {
   id: string;
@@ -20,6 +31,39 @@ interface MatchTile {
   kind: 'term' | 'meaning';
 }
 
+interface QuizItem {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanationSi: string;
+  lessonTitle: string;
+  subjectId: SubjectId;
+}
+
+interface RushQuestion {
+  term: string;
+  correct: string;
+  options: string[];
+}
+
+const shuffle = <T,>(items: T[]): T[] => {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+
+const makeMatchDeck = (pool: VocabCard[]): MatchTile[] => {
+  const picked = shuffle(pool).slice(0, 6);
+  return shuffle(picked.flatMap((v) => [
+    { id: `${v.id}-term`, pairId: v.id, label: v.term, kind: 'term' as const },
+    { id: `${v.id}-meaning`, pairId: v.id, label: v.meaning, kind: 'meaning' as const },
+  ]));
+};
+
 export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
   lessons,
   gameScores,
@@ -27,397 +71,442 @@ export const MemoryGamesView: React.FC<MemoryGamesViewProps> = ({
   onSaveGameScore,
   onToast,
 }) => {
-  const [mode, setMode] = useState<GameMode>('match');
+  const [mode, setMode] = useState<GameMode>('quiz');
+  const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>('all');
 
-  // Build vocabulary pool from ALL built-in + uploaded textbook lessons!
-  const vocabPool = useMemo(
-    () =>
-      lessons.flatMap((l) =>
-        l.vocabulary.map((v, idx) => ({
-          id: `${l.id}-v-${idx}`,
-          term: v.word,
-          meaning: v.meaningSi,
-          example: v.example,
-          subjectId: l.subjectId,
-        }))
-      ),
-    [lessons]
+  const filteredLessons = useMemo(
+    () => subjectFilter === 'all' ? lessons : lessons.filter((lesson) => lesson.subjectId === subjectFilter),
+    [lessons, subjectFilter]
   );
 
-  // --- MATCH PAIRS STATE ---
-  const buildMatchDeck = () => {
-    const picked = [...vocabPool].sort(() => Math.random() - 0.5).slice(0, 6);
-    const tiles: MatchTile[] = picked.flatMap((v) => [
-      { id: `${v.id}-t`, pairId: v.id, label: v.term, kind: 'term' },
-      { id: `${v.id}-m`, pairId: v.id, label: v.meaning, kind: 'meaning' },
-    ]);
-    return tiles.sort(() => Math.random() - 0.5);
-  };
+  const vocabPool = useMemo<VocabCard[]>(
+    () => filteredLessons.flatMap((lesson) =>
+      lesson.vocabulary
+        .filter((item) => item.word.trim() && item.meaningSi.trim())
+        .map((item, index) => ({
+          id: `${lesson.id}-vocab-${index}`,
+          term: item.word,
+          meaning: item.meaningSi,
+          example: item.example,
+          subjectId: lesson.subjectId,
+          lessonTitle: lesson.title,
+        }))
+    ),
+    [filteredLessons]
+  );
 
-  const [tiles, setTiles] = useState<MatchTile[]>(() => buildMatchDeck());
+  const quizPool = useMemo<QuizItem[]>(
+    () => filteredLessons.flatMap((lesson) =>
+      lesson.mcqs
+        .filter((item) => item.question.trim() && item.options.length >= 2 && item.correctIndex >= 0 && item.correctIndex < item.options.length)
+        .map((item, index) => ({
+          id: item.id || `${lesson.id}-quiz-${index}`,
+          question: item.question,
+          options: item.options,
+          correctIndex: item.correctIndex,
+          explanationSi: item.explanationSi,
+          lessonTitle: lesson.title,
+          subjectId: lesson.subjectId,
+        }))
+    ),
+    [filteredLessons]
+  );
+
+  const [tiles, setTiles] = useState<MatchTile[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [matchedPairIds, setMatchedPairIds] = useState<string[]>([]);
   const [matchMoves, setMatchMoves] = useState(0);
-  const [lastSpoken, setLastSpoken] = useState<{ label: string; kind: 'term' | 'meaning'; speech: string } | null>(null);
-
-  const handleTileClick = (tile: MatchTile) => {
-    const pairEntry = vocabPool.find((v) => v.id === tile.pairId);
-    setLastSpoken({
-      label: tile.label,
-      kind: tile.kind,
-      speech: pairEntry && tile.kind === 'term' ? pairEntry.term : tile.label,
-    });
-
-    if (matchedPairIds.includes(tile.pairId)) return;
-    if (selectedIds.includes(tile.id)) return;
-    if (selectedIds.length === 2) return;
-
-    const next = [...selectedIds, tile.id];
-    setSelectedIds(next);
-
-    if (next.length === 2) {
-      setMatchMoves((m) => m + 1);
-      const t1 = tiles.find((t) => t.id === next[0]);
-      const t2 = tiles.find((t) => t.id === next[1]);
-      if (t1 && t2 && t1.pairId === t2.pairId && t1.kind !== t2.kind) {
-        const nextMatched = [...matchedPairIds, t1.pairId];
-        setMatchedPairIds(nextMatched);
-        setSelectedIds([]);
-        if (nextMatched.length === tiles.length / 2) {
-          const score = Math.max(20, 140 - matchMoves * 8);
-          onSaveGameScore('match-pairs', score);
-          onToast(`All pairs matched! Score: ${score}`);
-        }
-      } else {
-        setTimeout(() => setSelectedIds([]), 650);
-      }
-    }
-  };
+  const matchScoreSaved = useRef(false);
 
   const resetMatch = () => {
-    setTiles(buildMatchDeck());
+    setTiles(makeMatchDeck(vocabPool));
     setSelectedIds([]);
     setMatchedPairIds([]);
     setMatchMoves(0);
-    setLastSpoken(null);
+    matchScoreSaved.current = false;
   };
 
-  // --- FLASHCARDS STATE ---
-  const [cardIdx, setCardIdx] = useState(0);
-  const [flipped, setFlipped] = useState(false);
-  const [masteredCount, setMasteredCount] = useState(0);
-  const currentCard = vocabPool[cardIdx % Math.max(1, vocabPool.length)];
+  useEffect(() => {
+    resetMatch();
+    setCardIdx(0);
+    setMasteredIds([]);
+    setQuizDeck(shuffle(quizPool));
+    setQuizIndex(0);
+    setQuizScore(0);
+    setQuizChoice(null);
+    setQuizFinished(false);
+    setRushActive(false);
+    setRushTime(45);
+    setRushScore(0);
+  // Reset every game when the player changes the subject filter.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subjectFilter, vocabPool, quizPool]);
 
-  // --- RAPID RECALL RUSH STATE ---
+  useEffect(() => {
+    if (selectedIds.length !== 2) return;
+    const first = tiles.find((tile) => tile.id === selectedIds[0]);
+    const second = tiles.find((tile) => tile.id === selectedIds[1]);
+    if (!first || !second) {
+      setSelectedIds([]);
+      return;
+    }
+    if (first.pairId === second.pairId && first.kind !== second.kind) {
+      const nextMatched = [...matchedPairIds, first.pairId];
+      setMatchedPairIds(nextMatched);
+      setSelectedIds([]);
+      if (nextMatched.length === tiles.length / 2 && !matchScoreSaved.current) {
+        matchScoreSaved.current = true;
+        const score = Math.max(20, 140 - matchMoves * 8);
+        onSaveGameScore('match-pairs', score);
+        onToast(`Round complete! ${matchMoves} moves · ${score} points`);
+      }
+      return;
+    }
+    const timer = window.setTimeout(() => setSelectedIds([]), 750);
+    return () => window.clearTimeout(timer);
+  }, [selectedIds, tiles, matchedPairIds, matchMoves, onSaveGameScore, onToast]);
+
+  const [cardIdx, setCardIdx] = useState(0);
+  const [masteredIds, setMasteredIds] = useState<string[]>([]);
+  const currentCard = vocabPool.length ? vocabPool[cardIdx % vocabPool.length] : null;
+
+  const markCardMastered = () => {
+    if (!currentCard) return;
+    const alreadyMastered = masteredIds.includes(currentCard.id);
+    const nextMastered = alreadyMastered ? masteredIds : [...masteredIds, currentCard.id];
+    setMasteredIds(nextMastered);
+    onSaveGameScore('flashcards', nextMastered.length);
+    setCardIdx((index) => (index + 1) % vocabPool.length);
+  };
+
+  const [quizDeck, setQuizDeck] = useState<QuizItem[]>([]);
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [quizScore, setQuizScore] = useState(0);
+  const [quizChoice, setQuizChoice] = useState<number | null>(null);
+  const [quizFinished, setQuizFinished] = useState(false);
+  const currentQuiz = quizDeck[quizIndex];
+
+  const chooseQuizAnswer = (index: number) => {
+    if (quizChoice !== null || !currentQuiz) return;
+    setQuizChoice(index);
+    if (index === currentQuiz.correctIndex) setQuizScore((score) => score + 1);
+  };
+
+  const nextQuizQuestion = () => {
+    if (quizIndex + 1 >= quizDeck.length) {
+      const finalScore = Math.round((quizScore / Math.max(1, quizDeck.length)) * 100);
+      setQuizFinished(true);
+      onSaveGameScore('quiz-arena', finalScore);
+      onToast(`Quiz finished · ${quizScore}/${quizDeck.length} correct`);
+      return;
+    }
+    setQuizIndex((index) => index + 1);
+    setQuizChoice(null);
+  };
+
+  const restartQuiz = () => {
+    setQuizDeck(shuffle(quizPool));
+    setQuizIndex(0);
+    setQuizScore(0);
+    setQuizChoice(null);
+    setQuizFinished(false);
+  };
+
+  const buildRushQuestion = (): RushQuestion | null => {
+    if (vocabPool.length < 4) return null;
+    const distinct = shuffle(vocabPool.filter((item, index, all) =>
+      all.findIndex((candidate) => candidate.meaning === item.meaning) === index
+    ));
+    if (distinct.length < 4) return null;
+    const [target, ...rest] = distinct;
+    return {
+      term: target.term,
+      correct: target.meaning,
+      options: shuffle([target.meaning, ...rest.slice(0, 3).map((item) => item.meaning)]),
+    };
+  };
+
   const [rushActive, setRushActive] = useState(false);
   const [rushTime, setRushTime] = useState(45);
   const [rushScore, setRushScore] = useState(0);
   const [rushStreak, setRushStreak] = useState(0);
-  const [rushQ, setRushQ] = useState<{ term: string; correct: string; options: string[] } | null>(null);
-
-  const buildRushQuestion = () => {
-    if (vocabPool.length < 4) return null;
-    const shuffled = [...vocabPool].sort(() => Math.random() - 0.5);
-    const target = shuffled[0];
-    const distractors = shuffled.slice(1, 4).map((x) => x.meaning);
-    const options = [target.meaning, ...distractors].sort(() => Math.random() - 0.5);
-    return { term: target.term, correct: target.meaning, options };
-  };
+  const [rushQuestion, setRushQuestion] = useState<RushQuestion | null>(null);
+  const rushSaved = useRef(false);
 
   useEffect(() => {
     if (!rushActive) return;
     if (rushTime <= 0) {
       setRushActive(false);
-      onSaveGameScore('rapid-recall', rushScore);
-      onToast(`Time's up! Final score: ${rushScore}`);
+      if (!rushSaved.current) {
+        rushSaved.current = true;
+        onSaveGameScore('rapid-recall', rushScore);
+        onToast(`Time's up! Final score: ${rushScore}`);
+      }
       return;
     }
-    const timer = window.setTimeout(() => setRushTime((t) => t - 1), 1000);
+    const timer = window.setTimeout(() => setRushTime((time) => time - 1), 1000);
     return () => window.clearTimeout(timer);
   }, [rushActive, rushTime, rushScore, onSaveGameScore, onToast]);
 
   const startRush = () => {
+    const question = buildRushQuestion();
+    if (!question) {
+      onToast('This subject needs at least four different vocabulary meanings for Rapid Recall.');
+      return;
+    }
+    rushSaved.current = false;
     setRushScore(0);
     setRushStreak(0);
     setRushTime(45);
-    setRushQ(buildRushQuestion());
+    setRushQuestion(question);
     setRushActive(true);
   };
 
-  const handleRushAnswer = (opt: string) => {
-    if (!rushQ || !rushActive) return;
-    if (opt === rushQ.correct) {
-      const nextStreak = rushStreak + 1;
-      setRushStreak(nextStreak);
-      setRushScore((s) => s + 10 + Math.min(nextStreak * 2, 10));
+  const answerRush = (option: string) => {
+    if (!rushQuestion || !rushActive) return;
+    if (option === rushQuestion.correct) {
+      setRushStreak((streak) => streak + 1);
+      setRushScore((score) => score + 10 + Math.min((rushStreak + 1) * 2, 10));
     } else {
       setRushStreak(0);
     }
-    setRushQ(buildRushQuestion());
+    setRushQuestion(buildRushQuestion());
   };
+
+  const gameModes: { id: GameMode; title: string; subtitle: string; icon: React.ReactNode }[] = [
+    { id: 'quiz', title: 'Quiz Arena', subtitle: 'Real lesson questions', icon: <Trophy className="h-5 w-5" /> },
+    { id: 'match', title: 'Match Lab', subtitle: 'Pair terms and meanings', icon: <Layers3 className="h-5 w-5" /> },
+    { id: 'flashcards', title: 'Flashcard Lab', subtitle: 'Learn at your pace', icon: <BookOpen className="h-5 w-5" /> },
+    { id: 'rush', title: '45s Challenge', subtitle: 'Beat the clock', icon: <Zap className="h-5 w-5" /> },
+  ];
 
   return (
     <div className="hs-games space-y-6 pb-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            Memory Games
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 sinhala-text">
-            වචන, meanings සහ concepts සෙල්ලම් කරලා හොඳටම මතක තියාගමු Sachee!
-          </p>
-        </div>
-
-        <div className="hs-game-switch inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
-          {[
-            { id: 'match', label: 'Match Pairs' },
-            { id: 'flashcards', label: 'Flashcards' },
-            { id: 'rush', label: 'Rapid Recall' },
-          ].map((g) => (
-            <button
-              key={g.id}
-              onClick={() => setMode(g.id as GameMode)}
-              className={`px-3.5 py-2 min-h-[40px] rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
-                mode === g.id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {g.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Best Scores Strip */}
-      <div className="grid grid-cols-3 gap-4">
-        <div className="hs-game-stat bg-white rounded-2xl border border-slate-200/90 p-4">
-          <p className="text-xs text-slate-500">Match Pairs Best</p>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
-            {gameScores['match-pairs']?.bestScore || 0}
-          </p>
-        </div>
-        <div className="hs-game-stat bg-white rounded-2xl border border-slate-200/90 p-4">
-          <p className="text-xs text-slate-500">Cards Mastered</p>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-emerald-700">
-            {masteredCount}
-          </p>
-        </div>
-        <div className="hs-game-stat bg-white rounded-2xl border border-slate-200/90 p-4">
-          <p className="text-xs text-slate-500">Rapid Recall Best</p>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#1D4ED8]">
-            {gameScores['rapid-recall']?.bestScore || 0}
-          </p>
-        </div>
-      </div>
-
-      {/* GAME 1: MATCH PAIRS */}
-      {mode === 'match' && (
-        <div className="hs-game-board bg-white rounded-3xl border border-slate-200/90 p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-600 font-mono tabular-nums">
-              Matched {matchedPairIds.length}/{tiles.length / 2} · Moves {matchMoves}
-            </p>
-            <button
-              onClick={resetMatch}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-xl bg-slate-100 text-slate-800 hover:bg-slate-200 text-xs font-semibold cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Shuffle New Round</span>
-            </button>
-          </div>
-
-          {lastSpoken && (
-            <div className="rounded-2xl bg-slate-50 border border-slate-200/90 px-4 py-2.5 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[11px] font-medium text-slate-500">
-                  {lastSpoken.kind === 'term' ? 'Selected Word' : 'Selected Sinhala Meaning'}
-                </p>
-                <p
-                  className={`text-sm font-semibold text-slate-900 truncate ${
-                    lastSpoken.kind === 'meaning' ? 'sinhala-text' : ''
-                  }`}
-                >
-                  {lastSpoken.label}
-                </p>
-              </div>
-              <VoiceButton
-                text={lastSpoken.speech}
-                label="Hear it"
-                language={lastSpoken.kind === 'term' ? 'en-US' : 'si-LK'}
-                speed={voiceSpeed}
-                variant="subtle"
-                onError={onToast}
-              />
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#172554] via-[#1D4ED8] to-[#0E7490] p-6 sm:p-8 text-white shadow-lg">
+        <div className="absolute -right-10 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+              <Sparkles className="h-3.5 w-3.5" /> SACHEE LEARNING ARCADE
             </div>
-          )}
-
-          {matchedPairIds.length === tiles.length / 2 && (
-            <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex items-center gap-3 text-emerald-900">
-              <Trophy className="w-6 h-6 text-emerald-600 shrink-0" />
-              <div>
-                <p className="text-sm font-bold">Awesome memory, Sachee!</p>
-                <p className="text-xs">You matched all pairs in {matchMoves} moves. Tap Shuffle New Round to play again!</p>
-              </div>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            {tiles.map((tile) => {
-              const isMatched = matchedPairIds.includes(tile.pairId);
-              const isSelected = selectedIds.includes(tile.id);
-
-              return (
-                <button
-                  key={tile.id}
-                  onClick={() => handleTileClick(tile)}
-                  disabled={isMatched}
-                  className={`min-h-[88px] p-4 rounded-2xl border text-center transition flex flex-col items-center justify-center cursor-pointer ${
-                    isMatched
-                      ? 'bg-emerald-50 border-emerald-300 text-emerald-800 opacity-75'
-                      : isSelected
-                      ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white scale-[0.98]'
-                      : 'bg-slate-50 border-slate-200 text-slate-900 hover:border-blue-300 hover:bg-blue-50/50'
-                  }`}
-                >
-                  <span className={`text-[11px] font-medium mb-1 ${isSelected ? 'text-blue-100' : 'text-slate-400'}`}>
-                    {tile.kind === 'term' ? 'Word' : 'Sinhala'}
-                  </span>
-                  <span className={`text-sm font-semibold leading-snug ${tile.kind === 'meaning' ? 'sinhala-text' : ''}`}>
-                    {tile.label}
-                  </span>
-                </button>
-              );
-            })}
+            <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight">Play. Practice. Level up.</h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-blue-50 sinhala-text">
+              පාඩම්වල තියෙන සැබෑ ප්‍රශ්න සහ වචන එක්ක සෙල්ලම් කරලා දැනුම ශක්තිමත් කරගමු!
+            </p>
+          </div>
+          <div className="w-full sm:w-64">
+            <label htmlFor="game-subject-filter" className="mb-2 block text-xs font-semibold text-blue-100">Choose your subject</label>
+            <select
+              id="game-subject-filter"
+              value={subjectFilter}
+              onChange={(event) => setSubjectFilter(event.target.value as SubjectFilter)}
+              className="min-h-11 w-full rounded-xl border border-white/25 bg-white/95 px-3 text-sm font-semibold text-slate-900 outline-none focus:ring-2 focus:ring-white"
+            >
+              <option value="all">All available subjects</option>
+              {SUBJECTS.map((subject) => (
+                <option key={subject.id} value={subject.id}>{subject.name} · {subject.nameSi}</option>
+              ))}
+            </select>
           </div>
         </div>
-      )}
+      </section>
 
-      {/* GAME 2: FLASHCARD FLIP */}
-      {mode === 'flashcards' && currentCard && (
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 space-y-6">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-mono tabular-nums text-slate-500">
-              Card {(cardIdx % vocabPool.length) + 1} / {vocabPool.length}
-            </p>
-            <VoiceButton
-              text={`${currentCard.term}. ${currentCard.meaning}. ${currentCard.example}`}
-              label="Hear Pronunciation"
-              speed={voiceSpeed}
-              onError={onToast}
-            />
-          </div>
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <p className="text-xs text-slate-500">Available lessons</p>
+          <p className="mt-1 text-2xl font-extrabold text-slate-900">{filteredLessons.length}</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <p className="text-xs text-slate-500">Vocabulary cards</p>
+          <p className="mt-1 text-2xl font-extrabold text-slate-900">{vocabPool.length}</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <p className="text-xs text-slate-500">Practice questions</p>
+          <p className="mt-1 text-2xl font-extrabold text-slate-900">{quizPool.length}</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <p className="text-xs text-slate-500">Cards mastered</p>
+          <p className="mt-1 text-2xl font-extrabold text-emerald-700">{masteredIds.length}</p>
+        </div>
+      </section>
 
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {gameModes.map((game) => (
           <button
-            onClick={() => setFlipped((f) => !f)}
-            className="w-full min-h-[220px] rounded-3xl border border-slate-200 bg-slate-50 hover:bg-blue-50/40 p-8 flex flex-col items-center justify-center text-center transition cursor-pointer"
+            key={game.id}
+            onClick={() => setMode(game.id)}
+            className={`rounded-2xl border p-4 text-left transition ${mode === game.id ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-100' : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50'}`}
           >
-            {!flipped ? (
-              <>
-                <p className="text-xs font-medium text-slate-400 mb-3">Tap card to reveal Sinhala meaning</p>
-                <h2 className="text-3xl font-bold text-slate-900">{currentCard.term}</h2>
-              </>
-            ) : (
-              <>
-                <p className="text-xs font-medium text-[#1D4ED8] mb-2">Meaning</p>
-                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 sinhala-text">
-                  {currentCard.meaning}
-                </h2>
-                <p className="mt-4 text-sm text-slate-600 max-w-md">{currentCard.example}</p>
-              </>
-            )}
+            <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${mode === game.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>{game.icon}</span>
+            <span className="mt-3 block text-sm font-bold text-slate-900">{game.title}</span>
+            <span className="mt-1 block text-xs text-slate-500">{game.subtitle}</span>
           </button>
+        ))}
+      </section>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              onClick={() => {
-                setFlipped(false);
-                setCardIdx((i) => i + 1);
-              }}
-              className="min-h-[46px] px-6 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
-            >
-              Practice Again
-            </button>
-            <button
-              onClick={() => {
-                setMasteredCount((m) => m + 1);
-                onSaveGameScore('flashcards', masteredCount + 1);
-                setFlipped(false);
-                setCardIdx((i) => i + 1);
-              }}
-              className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Got It!</span>
-            </button>
+      {mode === 'quiz' && (
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-blue-700">Quiz Arena</p>
+              <h2 className="mt-1 text-xl font-extrabold text-slate-900">Test what you learned</h2>
+            </div>
+            <div className="rounded-xl bg-blue-50 px-4 py-2 text-sm font-bold text-blue-800">
+              {quizDeck.length ? `${quizFinished ? quizDeck.length : quizIndex + 1} / ${quizDeck.length}` : 'No questions'}
+            </div>
           </div>
-        </div>
+          {quizDeck.length === 0 ? (
+            <EmptyState message="No verified MCQ questions are available for this subject yet. Choose another subject with lesson questions." />
+          ) : quizFinished ? (
+            <div className="py-10 text-center">
+              <Trophy className="mx-auto h-12 w-12 text-amber-500" />
+              <h3 className="mt-3 text-2xl font-extrabold text-slate-900">Challenge complete!</h3>
+              <p className="mt-2 text-slate-600">You answered {quizScore} of {quizDeck.length} questions correctly.</p>
+              <p className="mt-1 text-3xl font-black text-blue-700">{Math.round((quizScore / quizDeck.length) * 100)}%</p>
+              <button onClick={restartQuiz} className="mt-5 min-h-11 rounded-xl bg-blue-600 px-6 text-sm font-bold text-white hover:bg-blue-700">Play another round</button>
+            </div>
+          ) : currentQuiz ? (
+            <div className="mt-6">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <span>{currentQuiz.lessonTitle}</span><span>Score: {quizScore}</span>
+              </div>
+              <h3 className="text-lg font-bold leading-relaxed text-slate-900">{currentQuiz.question}</h3>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {currentQuiz.options.map((option, index) => {
+                  const correct = index === currentQuiz.correctIndex;
+                  const chosen = quizChoice === index;
+                  const style = quizChoice === null ? 'border-slate-200 bg-slate-50 hover:border-blue-300 hover:bg-blue-50' : correct ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : chosen ? 'border-rose-300 bg-rose-50 text-rose-900' : 'border-slate-200 bg-white text-slate-400';
+                  return (
+                    <button key={`${currentQuiz.id}-${index}`} disabled={quizChoice !== null} onClick={() => chooseQuizAnswer(index)} className={`min-h-14 rounded-2xl border p-4 text-left text-sm font-semibold transition disabled:cursor-default ${style}`}>
+                      <span className="mr-2 text-xs opacity-60">{String.fromCharCode(65 + index)}.</span>{option}
+                    </button>
+                  );
+                })}
+              </div>
+              {quizChoice !== null && (
+                <div className="mt-5 rounded-2xl bg-slate-50 p-4">
+                  <p className={`text-sm font-bold ${quizChoice === currentQuiz.correctIndex ? 'text-emerald-700' : 'text-rose-700'}`}>
+                    {quizChoice === currentQuiz.correctIndex ? 'Correct answer!' : `Correct answer: ${currentQuiz.options[currentQuiz.correctIndex]}`}
+                  </p>
+                  {currentQuiz.explanationSi && <p className="mt-2 text-sm leading-6 text-slate-700 sinhala-text">{currentQuiz.explanationSi}</p>}
+                  <button onClick={nextQuizQuestion} className="mt-4 min-h-11 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700">
+                    {quizIndex + 1 === quizDeck.length ? 'Finish challenge' : 'Next question'}
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : null}
+        </section>
       )}
 
-      {/* GAME 3: RAPID RECALL RUSH */}
-      {mode === 'rush' && (
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 text-center space-y-6">
-          {!rushActive ? (
-            <div className="py-6 space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-blue-50 text-[#1D4ED8] flex items-center justify-center mx-auto">
-                <Zap className="w-7 h-7" />
-              </div>
-              <h2 className="text-xl font-bold text-slate-900">45-Second Rapid Recall</h2>
-              <p className="text-sm text-slate-600 max-w-md mx-auto">
-                Match as many English & Grade 8 subject words to their Sinhala meanings before the timer hits zero!
-              </p>
-              {rushScore > 0 && (
-                <p className="text-base font-bold font-mono tabular-nums text-[#1D4ED8]">
-                  Last Score: {rushScore}
-                </p>
+      {mode === 'match' && (
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><p className="text-xs font-bold uppercase tracking-wider text-blue-700">Match Lab</p><h2 className="mt-1 text-xl font-extrabold text-slate-900">Find the matching pairs</h2></div>
+            <div className="text-right text-xs text-slate-500">Pairs {matchedPairIds.length}/{tiles.length / 2} · Moves {matchMoves}</div>
+          </div>
+          {tiles.length === 0 ? (
+            <EmptyState message="No vocabulary cards are available for this subject yet. Choose another subject." />
+          ) : (
+            <>
+              {matchedPairIds.length === tiles.length / 2 && (
+                <div className="my-4 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">All pairs matched! Great work.</div>
               )}
-              <button
-                onClick={startRush}
-                className="min-h-[48px] px-8 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] cursor-pointer"
-              >
-                Start Sprint
-              </button>
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                {tiles.map((tile) => {
+                  const matched = matchedPairIds.includes(tile.pairId);
+                  const selected = selectedIds.includes(tile.id);
+                  return (
+                    <button key={tile.id} disabled={matched || selectedIds.length === 2} onClick={() => { if (!matched && !selected) { setMatchMoves((moves) => moves + 1); setSelectedIds((ids) => [...ids, tile.id]); } }} className={`min-h-24 rounded-2xl border p-3 text-center transition ${matched ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : selected ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-slate-50 text-slate-900 hover:border-blue-300'}`}>
+                      <span className={`mb-1 block text-[10px] font-bold uppercase tracking-wider ${selected ? 'text-blue-100' : 'text-slate-400'}`}>{tile.kind === 'term' ? 'Term' : 'Sinhala meaning'}</span>
+                      <span className={`text-sm font-semibold leading-snug ${tile.kind === 'meaning' ? 'sinhala-text' : ''}`}>{tile.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <button onClick={resetMatch} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-700 hover:bg-slate-50"><RotateCcw className="h-4 w-4" /> New shuffled round</button>
+            </>
+          )}
+        </section>
+      )}
+
+      {mode === 'flashcards' && (
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><p className="text-xs font-bold uppercase tracking-wider text-blue-700">Flashcard Lab</p><h2 className="mt-1 text-xl font-extrabold text-slate-900">Remember one card at a time</h2></div>
+            <span className="text-xs font-semibold text-slate-500">{vocabPool.length ? `Card ${cardIdx + 1} of ${vocabPool.length}` : 'No cards'}</span>
+          </div>
+          {!currentCard ? <EmptyState message="No vocabulary cards are available for this subject yet." /> : (
+            <>
+              <div className="mt-5 rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-7 text-center">
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-700">Term</p>
+                <h3 className="mt-3 text-3xl font-black text-slate-900">{currentCard.term}</h3>
+                <p className="mt-3 text-xs text-slate-500">{currentCard.lessonTitle}</p>
+                <VoiceButton text={currentCard.term} label="Listen" language="en-US" speed={voiceSpeed} variant="subtle" onError={onToast} />
+                <div className="my-5 border-t border-blue-100" />
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Sinhala meaning</p>
+                <p className="mt-2 text-xl font-bold text-slate-900 sinhala-text">{currentCard.meaning}</p>
+                {currentCard.example && <p className="mt-3 text-sm text-slate-600">{currentCard.example}</p>}
+              </div>
+              <div className="mt-4 flex flex-wrap justify-center gap-3">
+                <button onClick={() => setCardIdx((index) => (index + 1) % vocabPool.length)} className="min-h-11 rounded-xl border border-slate-200 px-5 text-sm font-bold text-slate-700">Review later</button>
+                <button onClick={markCardMastered} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white hover:bg-emerald-700"><CheckCircle2 className="h-4 w-4" /> I know this</button>
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
+      {mode === 'rush' && (
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><p className="text-xs font-bold uppercase tracking-wider text-blue-700">45-second challenge</p><h2 className="mt-1 text-xl font-extrabold text-slate-900">How many can you recall?</h2></div>
+            <div className="flex gap-3 text-sm font-bold"><span className="inline-flex items-center gap-1 text-rose-600"><Clock3 className="h-4 w-4" /> {rushTime}s</span><span className="inline-flex items-center gap-1 text-amber-600"><Flame className="h-4 w-4" /> {rushStreak}</span><span className="text-blue-700">{rushScore} pts</span></div>
+          </div>
+          {!rushActive ? (
+            <div className="py-9 text-center">
+              <Zap className="mx-auto h-12 w-12 text-blue-600" />
+              <p className="mx-auto mt-3 max-w-md text-sm text-slate-600">Choose the correct Sinhala meaning before the timer ends. Correct answers build your combo.</p>
+              <button disabled={vocabPool.length < 4} onClick={startRush} className="mt-5 min-h-12 rounded-xl bg-blue-600 px-7 text-sm font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300">Start challenge</button>
+              {vocabPool.length < 4 && <p className="mt-2 text-xs text-slate-500">At least four vocabulary cards are needed.</p>}
+            </div>
+          ) : rushQuestion ? (
+            <div className="mt-7">
+              <div className="flex items-center justify-center gap-3 py-4"><h3 className="text-3xl font-black text-slate-900">{rushQuestion.term}</h3><VoiceButton text={rushQuestion.term} label="Listen" language="en-US" speed={voiceSpeed} variant="icon" onError={onToast} /></div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {rushQuestion.options.map((option, index) => <button key={`${option}-${index}`} onClick={() => answerRush(option)} className="min-h-14 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-900 hover:border-blue-300 hover:bg-blue-50 sinhala-text">{option}</button>)}
+              </div>
             </div>
           ) : (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between text-sm font-mono tabular-nums">
-                <span className="font-bold text-rose-600">{rushTime}s left</span>
-                <span className="font-semibold text-slate-600">Combo ×{rushStreak}</span>
-                <span className="font-bold text-[#1D4ED8]">Score {rushScore}</span>
-              </div>
-
-              {rushQ && (
-                <>
-                  <div className="py-6">
-                    <p className="text-xs text-slate-400">Pick the matching meaning</p>
-                    <div className="mt-2 flex items-center justify-center gap-3">
-                      <h2 className="text-3xl font-bold text-slate-900">{rushQ.term}</h2>
-                      <VoiceButton
-                        text={rushQ.term}
-                        label="Pronounce word"
-                        language="mixed"
-                        speed={voiceSpeed}
-                        variant="icon"
-                        onError={onToast}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {rushQ.options.map((opt, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => handleRushAnswer(opt)}
-                        className="min-h-[58px] p-4 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-slate-900 text-sm font-semibold sinhala-text transition cursor-pointer"
-                      >
-                        {opt}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
+            <div className="py-10 text-center"><Trophy className="mx-auto h-10 w-10 text-amber-500" /><p className="mt-3 font-bold text-slate-900">Challenge ended</p><p className="mt-1 text-sm text-slate-600">Final score: {rushScore}</p><button onClick={startRush} className="mt-4 min-h-11 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white">Play again</button></div>
           )}
-        </div>
+        </section>
       )}
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-4">
+        <h3 className="text-sm font-bold text-slate-900">Personal best scores</h3>
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { id: 'quiz-arena', label: 'Quiz Arena' },
+            { id: 'match-pairs', label: 'Match Lab' },
+            { id: 'flashcards', label: 'Flashcards' },
+            { id: 'rapid-recall', label: '45s Challenge' },
+          ].map((item) => (
+            <div key={item.id} className="rounded-xl bg-slate-50 p-3">
+              <p className="text-xs text-slate-500">{item.label}</p>
+              <p className="mt-1 text-xl font-extrabold text-slate-900">{gameScores[item.id]?.bestScore || 0}</p>
+              <p className="text-[10px] text-slate-400">{gameScores[item.id]?.gamesPlayed || 0} rounds played</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };
+
+const EmptyState: React.FC<{ message: string }> = ({ message }) => (
+  <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-10 text-center">
+    <BookOpen className="mx-auto h-8 w-8 text-slate-400" />
+    <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-slate-600">{message}</p>
+  </div>
+);
