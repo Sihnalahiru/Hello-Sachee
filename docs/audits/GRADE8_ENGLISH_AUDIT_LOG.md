@@ -392,3 +392,13 @@
 - Listening tasks on WB p012 and p058 are visibly marked as listening activities; their audio content remains outside the scope of visual image QA.
 - Cumulative visual sample coverage: 49 distinct page images (34 PB pages and 15 WB pages). This batch begins the expanded WB visual sample; 63 WB pages remain unreviewed visually if counting the six WB pages sampled in Batch 33 plus these 15.
 - No source code or page-image assets were modified. Only the audit log was appended.
+
+
+### Batch 36 – Workbook visual review, second expanded sample
+- Visually opened 15 additional WB page images not included in the prior WB samples: p002, p005, p010, p016, p020, p025, p031, p036, p040, p046, p050, p055, p065, p070, and p076.
+- The sampled page images render upright, retain their printed page identifiers, and show intact text, diagrams, picture prompts, tables, and writing spaces. No obvious JPEG render corruption, severe blur, or gross cropping was observed.
+- WB p020 contains a large blank poster-design frame by instruction; WB p055 is a lined letter-writing response page. Both are intentional student-work spaces, not blank-page defects.
+- WB p065 has a guitar illustration extending across the edge of the advertisement frame; recorded as visible source layout, not treated as a defect without comparison to the original master PDF.
+- WB p010 and p050 contain extended student writing tasks; WB p076 contains a ten-item tense exercise. These are visually present and legible in the inspected page renders.
+- Cumulative visual sample coverage is 64 distinct images: 28 PB pages and 36 WB pages (including the 8 PB and 6 WB images from Batch 33, 20 additional PB images in Batch 34, 15 WB images in Batch 35, and 15 new WB images here). This corrects the PB/WB split stated in Batch 35; the overall total of 49 after Batch 35 was correct.
+- This remains a sample: 81 of 109 PB images and 42 of 78 WB images have not yet had individual visual inspection. No source code or page-image assets were modified; only this audit log was appended.
