@@ -525,7 +525,8 @@ export default function App() {
     score: number
   ) => {
     const cleanScore = Math.min(100, Math.max(0, Math.round(score)));
-    const prev = progressMap[lesson.id] || {
+    const lessonKey = safeId(lesson.id);
+    const previous = progressMap[lesson.id] || {
       lessonId: lesson.id,
       subjectId: lesson.subjectId,
       completed: false,
@@ -536,41 +537,64 @@ export default function App() {
       attemptsCount: 0,
       masteryPercent: 0,
     };
-
-    const next: LessonProgress = {
-      ...prev,
-      mcqBest: skill === 'mcq' ? Math.max(prev.mcqBest, cleanScore) : prev.mcqBest,
-      practicalBest: skill === 'practical' ? Math.max(prev.practicalBest, cleanScore) : prev.practicalBest,
-      speakingBest: skill === 'speaking' ? Math.max(prev.speakingBest, cleanScore) : prev.speakingBest,
-      readingBest: skill === 'reading' ? Math.max(prev.readingBest, cleanScore) : prev.readingBest,
-      attemptsCount: prev.attemptsCount + 1,
-      completed: false,
-      masteryPercent: 0,
+    const optimistic: LessonProgress = {
+      ...previous,
+      mcqBest: skill === 'mcq' ? Math.max(previous.mcqBest, cleanScore) : previous.mcqBest,
+      practicalBest: skill === 'practical' ? Math.max(previous.practicalBest, cleanScore) : previous.practicalBest,
+      speakingBest: skill === 'speaking' ? Math.max(previous.speakingBest, cleanScore) : previous.speakingBest,
+      readingBest: skill === 'reading' ? Math.max(previous.readingBest, cleanScore) : previous.readingBest,
+      attemptsCount: previous.attemptsCount + 1,
     };
-
-    const nonZero = [next.mcqBest, next.practicalBest, next.speakingBest, next.readingBest];
-    next.masteryPercent = Math.round(nonZero.reduce((a, b) => a + b, 0) / 4);
-    next.completed = next.mcqBest >= 60 || next.masteryPercent >= 50;
-
-    setProgressMap((m) => ({ ...m, [lesson.id]: next }));
+    optimistic.masteryPercent = Math.round(
+      (optimistic.mcqBest + optimistic.practicalBest + optimistic.speakingBest + optimistic.readingBest) / 4
+    );
+    optimistic.completed = optimistic.mcqBest >= 60 || optimistic.masteryPercent >= 50;
+    setProgressMap((current) => ({ ...current, [lesson.id]: optimistic }));
 
     if (!user) return;
+    const uid = user.uid;
+    const progressRef = doc(db, 'users', uid, 'progress', lessonKey);
     try {
-      await setDoc(doc(db, 'users', user.uid, 'progress', safeId(lesson.id)), {
-        uid: user.uid,
-        lessonId: safeId(lesson.id),
-        subjectId: lesson.subjectId,
-        completed: next.completed,
-        mcqBest: next.mcqBest,
-        practicalBest: next.practicalBest,
-        speakingBest: next.speakingBest,
-        readingBest: next.readingBest,
-        attemptsCount: next.attemptsCount,
-        masteryPercent: next.masteryPercent,
-        updatedAt: serverTimestamp(),
+      // Merge against the latest server record so rapid attempts or multiple
+      // devices cannot lose a higher skill score or undercount attempts.
+      const saved = await runTransaction(db, async (transaction) => {
+        const snapshot = await transaction.get(progressRef);
+        const data = snapshot.exists() ? snapshot.data() : {};
+        const next: LessonProgress = {
+          lessonId: lessonKey,
+          subjectId: lesson.subjectId,
+          completed: false,
+          mcqBest: Math.max(Number(data.mcqBest) || 0, skill === 'mcq' ? cleanScore : 0),
+          practicalBest: Math.max(Number(data.practicalBest) || 0, skill === 'practical' ? cleanScore : 0),
+          speakingBest: Math.max(Number(data.speakingBest) || 0, skill === 'speaking' ? cleanScore : 0),
+          readingBest: Math.max(Number(data.readingBest) || 0, skill === 'reading' ? cleanScore : 0),
+          attemptsCount: (Number(data.attemptsCount) || 0) + 1,
+          masteryPercent: 0,
+        };
+        next.masteryPercent = Math.round(
+          (next.mcqBest + next.practicalBest + next.speakingBest + next.readingBest) / 4
+        );
+        next.completed = next.mcqBest >= 60 || next.masteryPercent >= 50;
+        transaction.set(progressRef, {
+          uid,
+          ...next,
+          updatedAt: serverTimestamp(),
+        });
+        return next;
       });
+      setProgressMap((current) => ({
+        ...current,
+        [lesson.id]: {
+          ...saved,
+          mcqBest: Math.max(current[lesson.id]?.mcqBest || 0, saved.mcqBest),
+          practicalBest: Math.max(current[lesson.id]?.practicalBest || 0, saved.practicalBest),
+          speakingBest: Math.max(current[lesson.id]?.speakingBest || 0, saved.speakingBest),
+          readingBest: Math.max(current[lesson.id]?.readingBest || 0, saved.readingBest),
+          attemptsCount: Math.max(current[lesson.id]?.attemptsCount || 0, saved.attemptsCount),
+        },
+      }));
     } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, `users/${user.uid}/progress/${lesson.id}`);
+      handleFirestoreError(err, OperationType.WRITE, `users/${uid}/progress/${lessonKey}`);
     }
   };
 
